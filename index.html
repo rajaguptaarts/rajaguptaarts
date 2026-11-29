@@ -9307,8 +9307,8 @@
             </div>
           ) : null}
 
-          {/* Dynamic top padding below fixed header (+ ticker height on Home & Detail Page) */}
-          <main className={`flex-grow z-10 relative pb-12 md:pb-16 ${(view === 'gallery' || view === 'artwork_detail') && !isLoadingGallery && isDataLoaded ? 'pt-[92px] md:pt-[128px]' : 'pt-16 md:pt-24'}`}>
+          {/* Dynamic top padding below fixed header (+ ticker height on Home, Originals, Prints & Detail Page) */}
+          <main className={`flex-grow z-10 relative pb-12 md:pb-16 ${['gallery', 'originals', 'prints', 'artwork_detail'].includes(view) ? 'pt-[80px] md:pt-[128px]' : 'pt-14 md:pt-24'}`}>
             <div className={view === 'gallery' ? 'block' : 'hidden'}>
               {GalleryView()}
             </div>
