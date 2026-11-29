@@ -7655,72 +7655,36 @@
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10">
               <div className="space-y-6 md:space-y-8">
 
-                {/* 🎨 WEBSITE HEADER LOGO MANAGER */}
+                {/* 👤 ARTIST PHOTO MANAGER (ABOUT PAGE) */}
                 <div className="glass-panel rounded-2xl md:rounded-3xl shadow-sm border border-purple-200 bg-purple-50/40 overflow-hidden relative">
                   <button type="button" onClick={() => setIsLogoManagerOpen(!isLogoManagerOpen)} className="w-full text-left p-3 md:p-6 focus:outline-none flex justify-between items-center cursor-pointer hover:bg-purple-100/50 transition">
                      <h3 className="text-base md:text-xl font-black text-purple-900 flex items-center gap-2">
-                        🎨 Website Logo (Header)
+                        👤 Artist Photo (About Page)
                      </h3>
                      <svg className={`w-4 h-4 md:w-6 md:h-6 text-purple-700 transform transition-transform duration-300 flex-shrink-0 ${isLogoManagerOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                   </button>
 
                   <div className={`px-3 md:px-6 pb-4 md:pb-6 pt-1 md:pt-2 space-y-3 ${isLogoManagerOpen ? 'block' : 'hidden'}`}>
                     <p className="text-[10px] md:text-xs font-bold text-gray-500">
-                      Upload a transparent <strong>PNG</strong> logo (square ratio best). It updates live next to your brand name on all devices.
+                      Recommended: <span className="text-purple-700 font-black">4:5 Portrait Ratio</span> (auto-crops to 4:5 HD for the About the Artist page).
                     </p>
-
-                    {/* Live Header Preview */}
-                    <div className="bg-white rounded-xl border border-purple-100 p-3 md:p-4 flex items-center justify-center gap-2 shadow-xs">
-                      {siteLogo ? (
-                        <img src={siteLogo} alt="Current Logo" className="w-8 h-8 md:w-10 md:h-10 rounded-full object-contain flex-shrink-0" />
-                      ) : (
-                        <span className="text-[10px] md:text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded-md">No Logo</span>
-                      )}
-                      <span
-                        style={{ fontFamily: "'Cinzel Decorative', serif", fontWeight: 900 }}
-                        className="text-base md:text-2xl tracking-wide leading-none text-transparent bg-clip-text bg-gradient-to-r from-indigo-900 via-purple-700 to-pink-600"
-                      >
-                        Raja Gupta Act
-                      </span>
-                    </div>
-
+                    {artistPhoto ? (
+                      <img src={artistPhoto} alt="Artist" className="w-20 aspect-[4/5] md:w-24 rounded-xl object-cover border border-purple-200 shadow-sm mx-auto" />
+                    ) : null}
                     <div className="flex gap-2">
-                      <label className={`flex-1 text-center py-2.5 md:py-3 px-3 rounded-xl font-black text-xs md:text-sm text-white shadow-md transition ${isLogoUploading ? 'bg-gray-400 cursor-wait' : 'bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 active:scale-95 cursor-pointer'}`}>
-                        {isLogoUploading ? '⏳ Uploading...' : (siteLogo ? '🔄 Change Logo (PNG)' : '+ Upload Logo (PNG)')}
-                        <input type="file" accept="image/png,image/jpeg,image/webp" disabled={isLogoUploading} className="hidden" onChange={handleSiteLogoUpload} />
+                      <label className={`flex-1 text-center py-2 md:py-2.5 px-3 rounded-xl font-black text-xs md:text-sm text-white shadow-sm transition ${isArtistPhotoUploading ? 'bg-gray-400 cursor-wait' : 'bg-gray-900 hover:bg-purple-800 active:scale-95 cursor-pointer'}`}>
+                        {isArtistPhotoUploading ? '⏳ Uploading...' : (artistPhoto ? '🔄 Change Artist Photo' : '+ Upload Artist Photo')}
+                        <input type="file" accept="image/*" disabled={isArtistPhotoUploading} className="hidden" onChange={handleArtistPhotoUpload} />
                       </label>
-                      {siteLogo ? (
-                        <button type="button" onClick={removeSiteLogo} disabled={isLogoUploading} className="px-3.5 md:px-5 py-2.5 md:py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-black text-xs md:text-sm active:scale-95 transition cursor-pointer">
+                      {artistPhoto ? (
+                        <button type="button" onClick={removeArtistPhoto} disabled={isArtistPhotoUploading} className="px-3.5 py-2 md:py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-black text-xs md:text-sm active:scale-95 transition cursor-pointer">
                           Remove
                         </button>
                       ) : null}
                     </div>
-
-                    {/* Artist Photo Uploader (About Page) */}
-                    <div className="pt-4 mt-4 border-t border-purple-200/70 space-y-2.5">
-                      <div>
-                        <p className="text-xs md:text-sm font-black text-purple-900">👤 Artist Photo (About Page)</p>
-                        <p className="text-[10px] md:text-xs font-bold text-gray-500 mt-0.5">
-                          Recommended: <span className="text-purple-700 font-black">4:5 Portrait Ratio</span> (auto-crops to 4:5 HD)
-                        </p>
-                      </div>
-                      {artistPhoto ? (
-                        <img src={artistPhoto} alt="Artist" className="w-20 aspect-[4/5] md:w-24 rounded-xl object-cover border border-purple-200 shadow-sm mx-auto" />
-                      ) : null}
-                      <div className="flex gap-2">
-                        <label className={`flex-1 text-center py-2 md:py-2.5 px-3 rounded-xl font-black text-xs md:text-sm text-white shadow-sm transition ${isArtistPhotoUploading ? 'bg-gray-400 cursor-wait' : 'bg-gray-900 hover:bg-purple-800 active:scale-95 cursor-pointer'}`}>
-                          {isArtistPhotoUploading ? '⏳ Uploading...' : (artistPhoto ? '🔄 Change Artist Photo' : '+ Upload Artist Photo')}
-                          <input type="file" accept="image/*" disabled={isArtistPhotoUploading} className="hidden" onChange={handleArtistPhotoUpload} />
-                        </label>
-                        {artistPhoto ? (
-                          <button type="button" onClick={removeArtistPhoto} disabled={isArtistPhotoUploading} className="px-3.5 py-2 md:py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-black text-xs md:text-sm active:scale-95 transition cursor-pointer">
-                            Remove
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
                   </div>
                 </div>
+
 
 
                 <div className="glass-panel rounded-2xl md:rounded-3xl shadow-sm border border-gray-200 bg-emerald-50/30 overflow-hidden relative">
