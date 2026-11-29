@@ -4522,9 +4522,9 @@
                 </div>
               ) : null}
 
-              {/* ✨ STUDIO TRUST HIGHLIGHTS STRIP (HOME PAGE BOTTOM) */}
+              {/* ✨ STUDIO TRUST HIGHLIGHTS STRIP (HOME PAGE BOTTOM — 6 BALANCED HIGHLIGHTS) */}
               <div className="mt-10 md:mt-14 pt-8 md:pt-10 pb-2 border-t border-purple-200/80">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-5 md:gap-6 text-left">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-5 md:gap-x-6 md:gap-y-7 text-left">
                   {/* 1. 100% Handmade */}
                   <div className="flex items-start gap-2.5 md:gap-3.5">
                     <div className="w-9 h-9 md:w-12 md:h-12 rounded-full border border-purple-300 bg-white/80 flex items-center justify-center text-purple-700 flex-shrink-0 shadow-xs">
@@ -4538,11 +4538,44 @@
                     </div>
                   </div>
 
-                  {/* 2. Safe Shipping */}
+                  {/* 2. Free India Delivery (Truck Icon) */}
                   <div className="flex items-start gap-2.5 md:gap-3.5">
                     <div className="w-9 h-9 md:w-12 md:h-12 rounded-full border border-purple-300 bg-white/80 flex items-center justify-center text-purple-700 flex-shrink-0 shadow-xs">
-                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M1 4h14v12H1z" />
+                        <path d="M15 8h4l4 4v4h-8V8z" />
+                        <circle cx="5.5" cy="18.5" r="2.2" />
+                        <circle cx="18.5" cy="18.5" r="2.2" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[10px] md:text-xs font-black uppercase tracking-wide text-gray-900 leading-tight">Free India Delivery</h3>
+                      <p className="text-[10px] md:text-xs text-gray-500 mt-1 leading-snug">Free delivery across India on every order</p>
+                    </div>
+                  </div>
+
+                  {/* 3. Worldwide Shipping (Clean Globe Icon) */}
+                  <div className="flex items-start gap-2.5 md:gap-3.5">
+                    <div className="w-9 h-9 md:w-12 md:h-12 rounded-full border border-purple-300 bg-white/80 flex items-center justify-center text-purple-700 flex-shrink-0 shadow-xs">
+                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="9.5" />
+                        <path d="M2.5 12h19" />
+                        <path d="M12 2.5a14.5 14.5 0 010 19 14.5 14.5 0 010-19z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[10px] md:text-xs font-black uppercase tracking-wide text-gray-900 leading-tight">Worldwide Shipping</h3>
+                      <p className="text-[10px] md:text-xs text-gray-500 mt-1 leading-snug">Free worldwide shipping on all Original Artworks</p>
+                    </div>
+                  </div>
+
+                  {/* 4. Safe Shipping (Clean Parcel / Box Icon) */}
+                  <div className="flex items-start gap-2.5 md:gap-3.5">
+                    <div className="w-9 h-9 md:w-12 md:h-12 rounded-full border border-purple-300 bg-white/80 flex items-center justify-center text-purple-700 flex-shrink-0 shadow-xs">
+                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16Z" />
+                        <path d="M3.27 6.96L12 12.01l8.73-5.05" />
+                        <path d="M12 22.08V12" />
                       </svg>
                     </div>
                     <div className="min-w-0">
@@ -4551,11 +4584,12 @@
                     </div>
                   </div>
 
-                  {/* 3. Secure Payment */}
+                  {/* 5. Secure Payment (Crisp Symmetrical Shield + Check Icon) */}
                   <div className="flex items-start gap-2.5 md:gap-3.5">
                     <div className="w-9 h-9 md:w-12 md:h-12 rounded-full border border-purple-300 bg-white/80 flex items-center justify-center text-purple-700 flex-shrink-0 shadow-xs">
-                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" />
+                        <path d="M9 12.2l2 2 4.2-4.4" />
                       </svg>
                     </div>
                     <div className="min-w-0">
@@ -4564,7 +4598,7 @@
                     </div>
                   </div>
 
-                  {/* 4. Artist Support */}
+                  {/* 6. Artist Support */}
                   <div className="flex items-start gap-2.5 md:gap-3.5">
                     <div className="w-9 h-9 md:w-12 md:h-12 rounded-full border border-purple-300 bg-white/80 flex items-center justify-center text-purple-700 flex-shrink-0 shadow-xs">
                       <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8">
@@ -4577,7 +4611,7 @@
                     </div>
                   </div>
                 </div>
-              </div>
+              </div>  
             </>
           )}
         </div>
