@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://vipraja7665554-gif.github.io/rajaguptaact/sitemap.xml
-
+Sitemap: https://rajaguptaarts.github.io/rajaguptaarts/sitemap.xml
