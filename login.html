@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Raja Gupta Act</title>
+    <title>Login - Raja Gupta Arts</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       @media (min-width: 768px) {
@@ -134,7 +134,7 @@
 
   <script>
     const GOOGLE_CLIENT_ID = "9946165167-rnq7dirshmi8thut5dueo92hmulsv1pr.apps.googleusercontent.com";
-    const REDIRECT_URI = "https://rajaguptaact.github.io/rajaguptaact/login.html";
+    const REDIRECT_URI = "https://rajaguptaarts.github.io/rajaguptaarts/login.html";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBCX9rALYZSxzYvawPexwXIHTSA3uhU24E",
@@ -244,7 +244,7 @@
     async function goHome(user) {
         if (hasRedirected) return;
         hasRedirected = true;
-        showStatus('success', 'Login Successful!', 'Redirecting to Raja Gupta Act Studio...');
+        showStatus('success', 'Login Successful!', 'Redirecting to Raja Gupta Arts Studio...');
         try {
             if (user) await withTimeout(user.getIdToken(), 8000);
         } catch(e) {}
