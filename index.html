@@ -5890,6 +5890,37 @@
                 )}
             </div>
 
+            {!currentUser && (() => {
+              const wDays = getGuestDaysLeft();
+              const wUrgent = wDays <= 7;
+              if (guestExpiredNotice && guestExpiresAt === 0) {
+                return (
+                  <div className="mb-4 bg-amber-50/95 border border-amber-300 rounded-xl p-3 md:p-3.5 flex items-center justify-between gap-2.5 shadow-xs">
+                    <p className="text-[11px] md:text-xs font-semibold text-amber-950 leading-snug">
+                      🕒 Your 30-day Guest Mode session expired and old temporary saved items were auto-deleted. Login with Google to save permanently.
+                    </p>
+                    <a href="login.html" onClick={() => { try { window.localStorage.setItem('raja_pending_action_v1', JSON.stringify({ action: 'return_view', view: 'wishlist', savedAt: Date.now() })); } catch(e) {} }} className="shrink-0 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-700 to-pink-600 text-white font-bold text-[10px] md:text-xs uppercase tracking-wider shadow-xs">
+                      Login
+                    </a>
+                  </div>
+                );
+              }
+              if (wishlist.length === 0 && guestExpiresAt <= 0) return null;
+              return (
+                <div className={`mb-4 rounded-xl p-3 md:p-3.5 flex items-center justify-between gap-2.5 border shadow-xs ${wUrgent ? 'bg-amber-50/95 border-amber-300 text-amber-950' : 'bg-purple-50/90 border-purple-200/90 text-purple-950'}`}>
+                  <p className="text-[11px] md:text-xs font-semibold leading-snug">
+                    {wUrgent
+                      ? `⏳ Expiring soon: Only ${wDays} ${wDays === 1 ? 'day' : 'days'} left before your guest wishlist auto-deletes! Login to keep your saved artworks.`
+                      : `👤 Guest Mode: Saved artworks stay for ${wDays} ${wDays === 1 ? 'day' : 'days'}. Login with Google to save permanently across devices.`}
+                  </p>
+                  <a href="login.html" onClick={() => { try { window.localStorage.setItem('raja_pending_action_v1', JSON.stringify({ action: 'return_view', view: 'wishlist', savedAt: Date.now() })); } catch(e) {} }} className={`shrink-0 px-3 py-1.5 rounded-lg text-white font-bold text-[10px] md:text-xs uppercase tracking-wider shadow-xs ${wUrgent ? 'bg-amber-600' : 'bg-gradient-to-r from-purple-700 to-pink-600'}`}>
+                    {wUrgent ? 'Save Now' : 'Login'}
+                  </a>
+                </div>
+              );
+            })()}
+
+
             {(isLoadingGallery || !isDataLoaded || wishlist.length === 0) ? (
               <div className="p-6 md:p-10 bg-white/75 rounded-xl md:rounded-2xl text-center border border-dashed border-purple-200/90 space-y-3">
                 <p className="text-gray-500 font-medium text-xs md:text-base">Your wishlist is empty. Save your favourite artworks here!</p>
