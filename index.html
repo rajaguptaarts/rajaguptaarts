@@ -1751,9 +1751,67 @@
       const isLoggingOutRef = useRef(false);
       const isHydratingRef = useRef(true);
       const [currentUser, setCurrentUser] = useState(null);
+      const GUEST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+      const isGuestStorageExpired = () => {
+        try {
+          const exp = Number(window.localStorage.getItem('raja_guest_expires_at_v1') || 0);
+          return exp > 0 && Date.now() >= exp;
+        } catch(e) { return false; }
+      };
+
+      const purgeExpiredGuestStorage = () => {
+        try {
+          window.localStorage.removeItem('raja_cart_live_v1');
+          window.localStorage.removeItem('raja_wishlist_live_v1');
+          window.localStorage.removeItem('raja_likes_live_v1');
+          window.localStorage.removeItem('raja_my_orders_v1');
+          window.localStorage.removeItem('raja_guest_expires_at_v1');
+          window.localStorage.removeItem('art_guest_id');
+          window.localStorage.removeItem('raja_is_guest_session');
+        } catch(e) {}
+      };
+
+      const [guestExpiresAt, setGuestExpiresAt] = useState(() => {
+        try {
+          if (isGuestStorageExpired()) { purgeExpiredGuestStorage(); return 0; }
+          return Number(window.localStorage.getItem('raja_guest_expires_at_v1') || 0);
+        } catch(e) { return 0; }
+      });
+      const [guestExpiredNotice, setGuestExpiredNotice] = useState(() => isGuestStorageExpired());
+      const [authGateModal, setAuthGateModal] = useState(null);
+
+      const ensureGuestExpiryTimer = () => {
+        if (firebase.auth().currentUser) return;
+        try {
+          const cur = Number(window.localStorage.getItem('raja_guest_expires_at_v1') || 0);
+          if (!cur || Date.now() >= cur) {
+            const nextExp = Date.now() + GUEST_TTL_MS;
+            window.localStorage.setItem('raja_guest_expires_at_v1', String(nextExp));
+            window.localStorage.setItem('raja_is_guest_session', '1');
+            setGuestExpiresAt(nextExp);
+            setGuestExpiredNotice(false);
+          }
+        } catch(e) {}
+      };
+
+      const triggerGuestSaveNudge = () => {
+        if (firebase.auth().currentUser) return;
+        try {
+          if (window.sessionStorage.getItem('raja_guest_nudge_shown') === '1') return;
+          window.sessionStorage.setItem('raja_guest_nudge_shown', '1');
+          showToast("Saved for 30 days in Guest Mode! Login with Google anytime to save permanently.");
+        } catch(e) {}
+      };
+
+      const getGuestDaysLeft = () => {
+        if (!guestExpiresAt || guestExpiresAt <= Date.now()) return 30;
+        return Math.max(1, Math.ceil((guestExpiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+      };
 
       const [wishlist, setWishlist] = useState(() => {
         try {
+          if (isGuestStorageExpired()) return [];
           const savedWishlist = window.localStorage.getItem('raja_wishlist_live_v1');
           if (savedWishlist) {
             const parsed = JSON.parse(savedWishlist);
@@ -1766,6 +1824,7 @@
 
       const [userLikes, setUserLikes] = useState(() => {
         try {
+          if (isGuestStorageExpired()) return [];
           const savedLikes = window.localStorage.getItem('raja_likes_live_v1');
           if (savedLikes) {
             const parsed = JSON.parse(savedLikes);
@@ -1774,6 +1833,7 @@
         } catch(e) {}
         return [];
       });
+
 
       const [isDataLoaded, setIsDataLoaded] = useState(false);
 
