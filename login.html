@@ -376,13 +376,22 @@
     passInput.addEventListener('input', () => passInput.classList.remove('error-glow'));
     termsCheck.addEventListener('change', () => termsBox.classList.remove('error-glow'));
 
+    function closeMobileKeyboard() {
+        try {
+            emailInput.blur();
+            passInput.blur();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+        } catch(e) {}
+    }
+
     function showToast(msg, focusEl = null) {
+        closeMobileKeyboard();
         clearFieldHighlights();
         if (focusEl) {
             focusEl.classList.add('error-glow');
-            if (focusEl === emailInput || focusEl === passInput) {
-                focusEl.focus();
-            }
+            try { focusEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) {}
         }
         customToastText.innerText = msg;
         customToast.classList.remove('hidden', 'animate-toast');
