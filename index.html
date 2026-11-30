@@ -1682,6 +1682,59 @@
       }, [otpTimeLeft]);
 
       const [artworks, setArtworks] = useState([]);
+      const [directArt, setDirectArt] = useState(null);
+      const [directArtStatus, setDirectArtStatus] = useState('idle');
+      const [directArtRetry, setDirectArtRetry] = useState(0);
+
+      useEffect(() => {
+          if (view !== 'artwork_detail' || !selectedArtId) {
+              document.title = 'Raja Gupta Arts | Professional Colour Pencil Studio';
+              return;
+          }
+          const existing = artworks.find(a => a.id === selectedArtId);
+          if (existing) {
+              document.title = `${existing.title} | Raja Gupta Arts`;
+              setDirectArtStatus('found');
+              return;
+          }
+          if (directArt && directArt.id === selectedArtId) {
+              document.title = `${directArt.title} | Raja Gupta Arts`;
+              setDirectArtStatus('found');
+              return;
+          }
+
+          let isMounted = true;
+          const loadSingleArtworkFast = async () => {
+              if (!navigator.onLine) {
+                  if (isMounted) setDirectArtStatus('offline');
+                  return;
+              }
+              if (isMounted) setDirectArtStatus('loading');
+              try {
+                  const artDoc = await db.collection('RajaStudio').doc(selectedArtId).get();
+                  if (!isMounted) return;
+                  if (artDoc && artDoc.exists) {
+                      const fetched = { id: artDoc.id, ...artDoc.data() };
+                      setDirectArt(fetched);
+                      setDirectArtStatus('found');
+                      document.title = `${fetched.title} | Raja Gupta Arts`;
+                  } else {
+                      setDirectArtStatus('not_found');
+                  }
+              } catch (e) {
+                  if (!isMounted) return;
+                  setDirectArtStatus(navigator.onLine ? 'error' : 'offline');
+              }
+          };
+
+          loadSingleArtworkFast();
+          const onOnlineReload = () => loadSingleArtworkFast();
+          window.addEventListener('online', onOnlineReload);
+          return () => {
+              isMounted = false;
+              window.removeEventListener('online', onOnlineReload);
+          };
+      }, [view, selectedArtId, artworks, directArtRetry]);
 
       const [isLoadingGallery, setIsLoadingGallery] = useState(true); 
       const [showEmptyGallery, setShowEmptyGallery] = useState(false);
