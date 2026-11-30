@@ -158,6 +158,20 @@
     .raja-dual-outer { animation: rajaSpinCW 1.45s linear infinite; transform-origin: center; }
     .raja-dual-inner { animation: rajaSpinCCW 2.1s linear infinite; transform-origin: center; }
     .raja-dual-letter { animation: rajaLetterPulse 2s ease-in-out infinite; }
+
+    /* ✨ EXACT BELL 3: GENTLE RINGING MOTION */
+    @keyframes rajaBellRing {
+      0%, 55%, 100% { transform: rotate(0deg); }
+      62% { transform: rotate(13deg); }
+      69% { transform: rotate(-11deg); }
+      76% { transform: rotate(8deg); }
+      83% { transform: rotate(-5deg); }
+      90% { transform: rotate(2deg); }
+    }
+    .raja-bell-ring {
+      animation: rajaBellRing 3.4s ease-in-out infinite;
+      transform-origin: 50% 18%;
+    }
   </style>
 </head>
 <body style="font-family: 'Lora', serif;" class="bg-gradient-to-br from-[#efeaf6] via-[#f4eef8] to-[#f7edf5] text-gray-900 antialiased selection:bg-purple-300">
