@@ -10008,7 +10008,41 @@
             </div>
           )}
 
-          
+          {/* 🔐 MANDATORY GOOGLE LOGIN POPUP (CHECKOUT & COMMISSION) */}
+          {authGateModal && (
+              <div className="fixed inset-0 bg-black/65 z-[99999] flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setAuthGateModal(null)}>
+                  <div className="bg-white rounded-2xl md:rounded-3xl p-5 md:p-8 w-full max-w-sm md:max-w-md shadow-2xl relative border-t-4 border-purple-600 text-center" onClick={e => e.stopPropagation()}>
+                      <button type="button" onClick={() => setAuthGateModal(null)} className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-black text-sm flex items-center justify-center cursor-pointer">✕</button>
+                      <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-purple-100 border border-purple-200 flex items-center justify-center mx-auto mb-3.5 text-2xl shadow-inner">
+                          🔐
+                      </div>
+                      <h3 style={{ fontFamily: "'Playfair Display', serif" }} className="font-bold text-xl md:text-2xl text-gray-900 mb-2">
+                          {authGateModal.title}
+                      </h3>
+                      <p className="text-xs md:text-sm font-medium text-gray-600 mb-5 leading-relaxed">
+                          {authGateModal.desc}
+                      </p>
+                      <div className="space-y-2.5">
+                          <a
+                              href="login.html"
+                              className="w-full py-3 md:py-3.5 rounded-xl bg-gradient-to-r from-purple-700 to-pink-600 text-white font-bold text-xs md:text-sm uppercase tracking-[0.14em] shadow-md hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2"
+                          >
+                              <span>Continue with Google Login</span>
+                              <span>&rarr;</span>
+                          </a>
+                          <button
+                              type="button"
+                              onClick={() => setAuthGateModal(null)}
+                              className="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs md:text-sm transition cursor-pointer"
+                          >
+                              Maybe Later
+                          </button>
+                      </div>
+                  </div>
+              </div>
+          )}
+
+
           {/* 🌟 PREMIUM CENTER ALERT BOX 🌟 */}
           {premiumAlert && (
               <div className="fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setPremiumAlert(null)}>
