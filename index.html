@@ -1584,13 +1584,22 @@
     }
   }, []);
 
-      const [view, setView] = useState('gallery');
-      const [selectedArtId, setSelectedArtId] = useState(null);
-      const [selectedArtMode, setSelectedArtMode] = useState('original');
-      const [selectedArtInitialSize, setSelectedArtInitialSize] = useState(null);
-      const [artReturnView, setArtReturnView] = useState(null);
+      const [view, setView] = useState(() => {
+          const p = new URLSearchParams(window.location.search);
+          if (p.get('art')) return 'artwork_detail';
+          if (p.get('open') === 'terms') return 'terms';
+          if (p.get('open') === 'privacy') return 'privacy';
+          return 'gallery';
+      });
+      const [selectedArtId, setSelectedArtId] = useState(() => new URLSearchParams(window.location.search).get('art') || null);
+      const [selectedArtMode, setSelectedArtMode] = useState(() => new URLSearchParams(window.location.search).get('mode') === 'print' ? 'print' : 'original');
+      const [selectedArtInitialSize, setSelectedArtInitialSize] = useState(() => {
+          const s = (new URLSearchParams(window.location.search).get('size') || '').toLowerCase();
+          return ['a3', 'a4', 'a5'].includes(s) ? s : null;
+      });
+      const [artReturnView, setArtReturnView] = useState(() => new URLSearchParams(window.location.search).get('art') ? 'gallery' : null);
       const [policyReturnView, setPolicyReturnView] = useState('gallery');
-      const [menuOpen, setMenuOpen] = useState(false);
+      const [menuOpen, setMenuOpen] = useState(false); 
       const openArtworkDetail = (art, mode = 'original', initialSize = null) => {
           if (!art || !art.id) return;
           if (view !== 'artwork_detail') {
