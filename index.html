@@ -3791,15 +3791,22 @@
         const now = Date.now();
         lastCartWriteRef.current = now;
         try { window.localStorage.setItem('raja_cart_live_v1', JSON.stringify(cleanCart)); } catch(e) {}
-        db.collection('RecoveredCarts').doc(activeUserId).set({ 
+
+        const authUser = firebase.auth().currentUser;
+        if (!authUser) {
+            if (cleanCart.length > 0) ensureGuestExpiryTimer();
+            return;
+        }
+        db.collection('RecoveredCarts').doc(authUser.uid).set({ 
             items: cleanCart,
-            expireAt: getExpiry(),
+            expireAt: null,
             updatedAt: now
         }, { merge: true }).catch(e => {
             console.error("Cart Cloud Save Error:", e);
             if (navigator.onLine) showToast("⚠️ Could not sync Cart. Please retry.");
         });
       }, [cart, activeUserId, isDataLoaded]);
+
       
       const [commissionInput, setCommissionInput] = useState({ subject: '', size: '', budget: '', instagram: '' });
 
