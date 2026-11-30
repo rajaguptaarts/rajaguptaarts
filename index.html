@@ -4654,6 +4654,34 @@
         }
         
 
+        // 🔐 MANDATORY GOOGLE LOGIN FOR CHECKOUT & COMMISSION (WITH AUTO-RESUME)
+        const liveAuthUser = firebase.auth().currentUser;
+        if (!liveAuthUser) {
+            try {
+                if (type === 'Commission') {
+                    window.localStorage.setItem('raja_pending_action_v1', JSON.stringify({
+                        action: 'commission',
+                        commissionInput: { ...commissionInput },
+                        currency,
+                        savedAt: Date.now()
+                    }));
+                } else {
+                    window.localStorage.setItem('raja_pending_action_v1', JSON.stringify({
+                        action: 'checkout',
+                        savedAt: Date.now()
+                    }));
+                }
+            } catch(e) {}
+            setAuthGateModal({
+                type: type === 'Commission' ? 'commission' : 'checkout',
+                title: type === 'Commission' ? 'Sign in to Request Commission' : 'Sign in to Complete Checkout',
+                desc: type === 'Commission'
+                    ? 'Your portrait details are saved! Sign in with Google to continue to shipping details and track your commission anytime.'
+                    : 'Your Cart items are safe! Sign in with Google to sync your bag, place your order, and track delivery anytime.'
+            });
+            return;
+        }
+
         // 🔴 FIX: Amazon Style Live Price Sync during Checkout!
         let total = items.reduce((sum, item) => {
             const liveArt = artworks.find(a => a.id === item.id);
@@ -4668,7 +4696,7 @@
         }, 0);
         const initCountry = currency === 'USD' ? 'International' : 'India';
         const insta = (extraData && extraData.instagram) ? extraData.instagram : '';
-        const autoEmail = (currentUser && currentUser.email) ? currentUser.email.toLowerCase().trim() : '';
+        const autoEmail = (liveAuthUser.email || '').toLowerCase().trim();
         
         setCheckoutData({ name: '', email: autoEmail, phone: '', address: '', pin: '', city: '', state: '', country: initCountry, type: type, itemDetails: items, amount: total, instagram: insta });
 
