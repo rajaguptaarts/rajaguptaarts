@@ -2160,13 +2160,29 @@
       };
 
 
-      const shareArtwork = (art) => {
-        const shareUrl = window.location.origin + window.location.pathname + "?art=" + art.id;
+      const shareArtwork = (art, mode = 'original', sizeId = null) => {
+        if (!art || !art.id) return;
+        const baseUrl = window.location.origin + window.location.pathname;
+        let query = `?art=${encodeURIComponent(art.id)}`;
+        if (mode === 'print') {
+            query += '&mode=print';
+            if (sizeId && ['a3', 'a4', 'a5'].includes(sizeId)) query += `&size=${sizeId}`;
+        }
+        const shareUrl = baseUrl + query;
+        const formatLabel = mode === 'print'
+            ? `${sizeId ? sizeId.toUpperCase() + ' ' : ''}Fine Art Print`
+            : '100% Handmade A4 Colour Pencil Original';
+        const shareTitle = `${art.title} | Raja Gupta Arts`;
+        const shareText = `✨ ${art.title} (${formatLabel}) by Raja Gupta Arts — view artwork & details:`;
+
         if (navigator.share) {
-            navigator.share({ title: art.title, url: shareUrl }).catch(()=>{});
+            navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(() => {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(`${shareText}\n${shareUrl}`)
+                .then(() => showToast("🔗 Smart artwork link copied! Ready to share."))
+                .catch(() => showToast("⚠️ Could not copy link."));
         } else {
-            navigator.clipboard.writeText(shareUrl);
-            showToast("🔗 Link copied! Ready to share.");
+            showToast("🔗 Link ready: " + shareUrl);
         }
       };
 
