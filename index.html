@@ -2393,18 +2393,31 @@
       const [logoutDoubleStep, setLogoutDoubleStep] = useState(false);
       const [isAuthorizedAdminEmail, setIsAuthorizedAdminEmail] = useState(false);
 
-      // 🔐 PRIVATE SERVER-SIDE ADMIN EMAIL CHECK (Slow/Offline Network Auto-Retry)
+      // 🔐 PRIVATE SERVER-SIDE ADMIN EMAIL CHECK (Strict Verified Google Sign-In Only)
       useEffect(() => {
           let isMounted = true;
           let retryTimer = null;
 
-          if (!currentUser || !currentUser.email) {
+          if (!currentUser || !currentUser.email || !currentUser.emailVerified) {
               setIsAuthorizedAdminEmail(false);
               return;
           }
 
-          const verifyAdminEmail = (attempt = 1) => {
-              if (!isMounted || !navigator.onLine) return;
+          const verifyAdminEmail = async (attempt = 1) => {
+              if (!isMounted) return;
+              try {
+                  const tokenResult = await currentUser.getIdTokenResult();
+                  if (!isMounted) return;
+                  if (!tokenResult || tokenResult.signInProvider !== 'google.com') {
+                      setIsAuthorizedAdminEmail(false);
+                      return;
+                  }
+              } catch (e) {
+                  if (isMounted) setIsAuthorizedAdminEmail(false);
+                  return;
+              }
+
+              if (!navigator.onLine) return;
               fetch(GAS_WEB_APP_URL, {
                   method: 'POST',
                   body: JSON.stringify({ action: 'check_admin_email', email: currentUser.email })
@@ -2432,6 +2445,7 @@
               window.removeEventListener('online', handleOnlineRetry);
           };
       }, [currentUser, profileMenuOpen]);
+
 
       // 👆 PROFILE & CURRENCY DROPDOWN: BAHAR TAP YA SCROLL KARNE PAR AUTO-CLOSE
       useEffect(() => {
