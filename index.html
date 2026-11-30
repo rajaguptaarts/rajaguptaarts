@@ -141,6 +141,23 @@
     .luxury-ticker-track:hover {
       animation-play-state: paused;
     }
+
+    /* ✨ EXACT LOADER 1: ROYAL 'R' DUAL RING */
+    @keyframes rajaSpinCW {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes rajaSpinCCW {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes rajaLetterPulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .raja-dual-outer { animation: rajaSpinCW 1.45s linear infinite; transform-origin: center; }
+    .raja-dual-inner { animation: rajaSpinCCW 2.1s linear infinite; transform-origin: center; }
+    .raja-dual-letter { animation: rajaLetterPulse 2s ease-in-out infinite; }
   </style>
 </head>
 <body style="font-family: 'Lora', serif;" class="bg-gradient-to-br from-[#efeaf6] via-[#f4eef8] to-[#f7edf5] text-gray-900 antialiased selection:bg-purple-300">
