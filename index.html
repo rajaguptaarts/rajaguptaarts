@@ -1968,6 +1968,7 @@
           let unsubOrders = () => {};
           let unsubSaves = () => {};
 
+          
           const unsubAuth = firebase.auth().onAuthStateChanged(async (user) => {
               const runId = ++authRunIdRef.current;
               unsubCart(); unsubOrders(); unsubSaves();
@@ -1975,157 +1976,145 @@
               setIsDataLoaded(false);
               setCurrentUser(user);
 
-              let activeId;
-              if (user) {
-                  activeId = user.uid;
-                  // TRUE GUEST-TO-GMAIL MERGE (Slimmed & Safe)
-                  const wasGuest = window.localStorage.getItem('raja_is_guest_session') === '1';
-                  const oldGuestId = window.localStorage.getItem('art_guest_id');
-                  if (wasGuest && oldGuestId) {
-                      try {
-                          const [gSaves, gCart, gOrders, uSaves, uCart, uOrders] = await Promise.all([
-                              db.collection('UserSaves').doc(oldGuestId).get(),
-                              db.collection('RecoveredCarts').doc(oldGuestId).get(),
-                              db.collection('UserOrders').doc(oldGuestId).get(),
-                              db.collection('UserSaves').doc(user.uid).get(),
-                              db.collection('RecoveredCarts').doc(user.uid).get(),
-                              db.collection('UserOrders').doc(user.uid).get()
-                          ]);
-
-                          const safeRead = (k) => { try { const v = JSON.parse(window.localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch(e){ return []; } };
-                          const localCart = safeRead('raja_cart_live_v1');
-                          const localWish = safeRead('raja_wishlist_live_v1');
-                          const localLikes = safeRead('raja_likes_live_v1');
-                          const localOrders = safeRead('raja_my_orders_v1');
-
-                          // 1. Merge & Slim Wishlist + Likes
-                          const mergedWish = sanitizeWishlistList([
-                              ...(uSaves.exists ? (uSaves.data().wishlist || []) : []),
-                              ...(gSaves.exists ? (gSaves.data().wishlist || []) : []),
-                              ...localWish
-                          ]);
-                          const mergedLikes = Array.from(new Set([
-                              ...(uSaves.exists ? (uSaves.data().likes || []) : []),
-                              ...(gSaves.exists ? (gSaves.data().likes || []) : []),
-                              ...localLikes
-                          ].filter(Boolean)));
-                          if (mergedWish.length > 0 || mergedLikes.length > 0) {
-                              await db.collection('UserSaves').doc(user.uid).set({ wishlist: mergedWish, likes: mergedLikes, expireAt: null, updatedAt: Date.now() }, { merge: true });
-                          }
-
-                          // 2. Merge & Slim Cart
-                          const cartMap = new Map();
-                          sanitizeCartList([
-                              ...(uCart.exists ? (uCart.data().items || []) : []),
-                              ...(gCart.exists ? (gCart.data().items || []) : []),
-                              ...localCart
-                          ]).forEach(c => {
-                              const key = `${c.id}_${c.selectedSize}`;
-                              if (cartMap.has(key)) {
-                                  if (!c.selectedSize.includes('Original')) {
-                                      const ex = cartMap.get(key);
-                                      cartMap.set(key, { ...ex, qty: Math.min(3, (ex.qty || 1) + (c.qty || 1)) });
-                                  }
-                              } else {
-                                  cartMap.set(key, c);
-                              }
-                          });
-                          const mergedCart = Array.from(cartMap.values());
-                          if (mergedCart.length > 0) {
-                              await db.collection('RecoveredCarts').doc(user.uid).set({ items: mergedCart, expireAt: null, updatedAt: Date.now() }, { merge: true });
-                          }
-
-                          // 3. Merge Orders
-                          const ordMap = new Map();
-                          [...(uOrders.exists ? (uOrders.data().orders || []) : []), ...(gOrders.exists ? (gOrders.data().orders || []) : []), ...localOrders].forEach(o => {
-                              if (!o) return;
-                              const key = o.orderId || `${o.date}_${o.time}_${o.displayAmount}`;
-                              if (!ordMap.has(key)) ordMap.set(key, o);
-                          });
-                          const mergedOrders = Array.from(ordMap.values());
-                          if (mergedOrders.length > 0) {
-                              await db.collection('UserOrders').doc(user.uid).set({ orders: mergedOrders, expireAt: null, updatedAt: Date.now() }, { merge: true });
-                          }
-
-                          if (gSaves.exists) db.collection('UserSaves').doc(oldGuestId).delete().catch(e=>{});
-                          if (gCart.exists) db.collection('RecoveredCarts').doc(oldGuestId).delete().catch(e=>{});
-                          if (gOrders.exists) db.collection('UserOrders').doc(oldGuestId).delete().catch(e=>{});
-                      } catch(e) { console.log("Merge Error", e); }
+              if (!user) {
+                  // STRICT LOCAL-ONLY GUEST MODE (Zero Cloud Database Writes)
+                  if (isGuestStorageExpired()) {
+                      purgeExpiredGuestStorage();
+                      setCart([]);
+                      setWishlist([]);
+                      setUserLikes([]);
+                      setMyLocalOrders([]);
+                      setGuestExpiresAt(0);
+                      setGuestExpiredNotice(true);
+                  } else {
+                      const safeRead = (k) => { try { const v = JSON.parse(window.localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch(e){ return []; } };
+                      setCart(sanitizeCartList(safeRead('raja_cart_live_v1')));
+                      setWishlist(sanitizeWishlistList(safeRead('raja_wishlist_live_v1')));
+                      setUserLikes(safeRead('raja_likes_live_v1').filter(Boolean));
+                      setMyLocalOrders(safeRead('raja_my_orders_v1'));
+                      setGuestExpiresAt(Number(window.localStorage.getItem('raja_guest_expires_at_v1') || 0));
                   }
-                  window.localStorage.removeItem('raja_is_guest_session');
-                  window.localStorage.removeItem('art_guest_id');
-              } else {
-                  let guestId = window.localStorage.getItem('art_guest_id');
-                  if (!guestId) {
-                      guestId = 'guest_' + Date.now() + Math.random().toString(36).substring(2);
-                      window.localStorage.setItem('art_guest_id', guestId);
-                  }
-                  window.localStorage.setItem('raja_is_guest_session', '1');
-                  activeId = guestId;
+                  setActiveUserId('guest_local');
+                  setIsDataLoaded(true);
+                  setTimeout(() => {
+                      if (runId === authRunIdRef.current) {
+                          isHydratingRef.current = false;
+                          isLoggingOutRef.current = false;
+                      }
+                  }, 120);
+                  return;
               }
 
-              if (runId !== authRunIdRef.current) return;
+              // LOGGED-IN GOOGLE USER: SAFE GUEST-TO-ACCOUNT MERGE + PRIVATE UID SYNC
+              const activeId = user.uid;
+              const guestExpired = isGuestStorageExpired();
+              if (guestExpired) purgeExpiredGuestStorage();
 
-              // Initial Clean Hydration from Cloud + Auto-Repair Old Heavy Accounts
+              const safeRead = (k) => { try { const v = JSON.parse(window.localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch(e){ return []; } };
+              const localCart = guestExpired ? [] : safeRead('raja_cart_live_v1');
+              const localWish = guestExpired ? [] : safeRead('raja_wishlist_live_v1');
+              const localLikes = guestExpired ? [] : safeRead('raja_likes_live_v1');
+              const localOrders = guestExpired ? [] : safeRead('raja_my_orders_v1');
+              const oldGuestId = window.localStorage.getItem('art_guest_id');
+              const hasGuestMergeData = localCart.length > 0 || localWish.length > 0 || localLikes.length > 0 || localOrders.length > 0 || !!oldGuestId;
+
+              let finalCartForResume = [];
+
               try {
-                  const [cartDoc, ordDoc, saveDoc] = await Promise.all([
+                  const [uSaves, uCart, uOrders, gSaves, gCart, gOrders] = await Promise.all([
+                      db.collection('UserSaves').doc(activeId).get(),
                       db.collection('RecoveredCarts').doc(activeId).get(),
                       db.collection('UserOrders').doc(activeId).get(),
-                      db.collection('UserSaves').doc(activeId).get()
+                      oldGuestId ? db.collection('UserSaves').doc(oldGuestId).get().catch(() => ({ exists: false })) : Promise.resolve({ exists: false }),
+                      oldGuestId ? db.collection('RecoveredCarts').doc(oldGuestId).get().catch(() => ({ exists: false })) : Promise.resolve({ exists: false }),
+                      oldGuestId ? db.collection('UserOrders').doc(oldGuestId).get().catch(() => ({ exists: false })) : Promise.resolve({ exists: false })
                   ]);
 
                   if (runId !== authRunIdRef.current) return;
 
-                  if (cartDoc.exists) {
-                      const rawItems = cartDoc.data().items || [];
-                      const cleanItems = sanitizeCartList(rawItems);
-                      setCart(cleanItems);
-                      try { window.localStorage.setItem('raja_cart_live_v1', JSON.stringify(cleanItems)); } catch(e){}
-                      if (JSON.stringify(rawItems).length > JSON.stringify(cleanItems).length + 5000) {
-                          db.collection('RecoveredCarts').doc(activeId).set({ items: cleanItems, updatedAt: Date.now() }, { merge: true }).catch(e=>{});
+                  const mergedWish = sanitizeWishlistList([
+                      ...(uSaves.exists ? (uSaves.data().wishlist || []) : []),
+                      ...(gSaves.exists ? (gSaves.data().wishlist || []) : []),
+                      ...localWish
+                  ]);
+                  const mergedLikes = Array.from(new Set([
+                      ...(uSaves.exists ? (uSaves.data().likes || []) : []),
+                      ...(gSaves.exists ? (gSaves.data().likes || []) : []),
+                      ...localLikes
+                  ].filter(Boolean)));
+
+                  const cartMap = new Map();
+                  sanitizeCartList([
+                      ...(uCart.exists ? (uCart.data().items || []) : []),
+                      ...(gCart.exists ? (gCart.data().items || []) : []),
+                      ...localCart
+                  ]).forEach(c => {
+                      const key = `${c.id}_${c.selectedSize}`;
+                      if (cartMap.has(key)) {
+                          if (!c.selectedSize.includes('Original')) {
+                              const ex = cartMap.get(key);
+                              cartMap.set(key, { ...ex, qty: Math.min(3, (ex.qty || 1) + (c.qty || 1)) });
+                          }
+                      } else {
+                          cartMap.set(key, c);
                       }
-                  } else if (user) {
-                      setCart([]);
-                      try { window.localStorage.removeItem('raja_cart_live_v1'); } catch(e){}
+                  });
+                  const mergedCart = Array.from(cartMap.values());
+                  finalCartForResume = mergedCart;
+
+                  const ordMap = new Map();
+                  [
+                      ...(uOrders.exists ? (uOrders.data().orders || []) : []),
+                      ...(gOrders.exists ? (gOrders.data().orders || []) : []),
+                      ...localOrders
+                  ].forEach(o => {
+                      if (!o) return;
+                      const key = o.orderId || `${o.date}_${o.time}_${o.displayAmount}`;
+                      if (!ordMap.has(key)) ordMap.set(key, o);
+                  });
+                  const mergedOrders = Array.from(ordMap.values());
+
+                  setWishlist(mergedWish);
+                  setUserLikes(mergedLikes);
+                  setCart(mergedCart);
+                  setMyLocalOrders(mergedOrders);
+
+                  try {
+                      window.localStorage.setItem('raja_wishlist_live_v1', JSON.stringify(mergedWish));
+                      window.localStorage.setItem('raja_likes_live_v1', JSON.stringify(mergedLikes));
+                      window.localStorage.setItem('raja_cart_live_v1', JSON.stringify(mergedCart));
+                      window.localStorage.setItem('raja_my_orders_v1', JSON.stringify(mergedOrders));
+                  } catch(e) {}
+
+                  if (hasGuestMergeData || mergedWish.length > 0 || mergedLikes.length > 0) {
+                      db.collection('UserSaves').doc(activeId).set({ wishlist: mergedWish, likes: mergedLikes, expireAt: null, updatedAt: Date.now() }, { merge: true }).catch(()=>{});
+                  }
+                  if (hasGuestMergeData || mergedCart.length > 0) {
+                      db.collection('RecoveredCarts').doc(activeId).set({ items: mergedCart, expireAt: null, updatedAt: Date.now() }, { merge: true }).catch(()=>{});
+                  }
+                  if (hasGuestMergeData || mergedOrders.length > 0) {
+                      db.collection('UserOrders').doc(activeId).set({ orders: mergedOrders, expireAt: null, updatedAt: Date.now() }, { merge: true }).catch(()=>{});
                   }
 
-                  if (ordDoc.exists) {
-                      const ords = ordDoc.data().orders || [];
-                      setMyLocalOrders(ords);
-                      try { window.localStorage.setItem('raja_my_orders_v1', JSON.stringify(ords)); } catch(e){}
-                  } else if (user) {
-                      setMyLocalOrders([]);
-                      try { window.localStorage.removeItem('raja_my_orders_v1'); } catch(e){}
-                  }
-
-                  if (saveDoc.exists) {
-                      const rawW = saveDoc.data().wishlist || [];
-                      const cleanW = sanitizeWishlistList(rawW);
-                      const l = Array.isArray(saveDoc.data().likes) ? saveDoc.data().likes : [];
-                      setWishlist(cleanW);
-                      setUserLikes(l);
-                      try {
-                          window.localStorage.setItem('raja_wishlist_live_v1', JSON.stringify(cleanW));
-                          window.localStorage.setItem('raja_likes_live_v1', JSON.stringify(l));
-                      } catch(e){}
-                      // Purane heavy 1MB Wishlist data ko turant cloud par slim/repair kar dega
-                      if (JSON.stringify(rawW).length > JSON.stringify(cleanW).length + 5000) {
-                          db.collection('UserSaves').doc(activeId).set({ wishlist: cleanW, likes: l, updatedAt: Date.now() }, { merge: true }).catch(e=>{});
-                      }
-                  } else if (user) {
-                      setWishlist([]);
-                      setUserLikes([]);
-                      try {
-                          window.localStorage.removeItem('raja_wishlist_live_v1');
-                          window.localStorage.removeItem('raja_likes_live_v1');
-                      } catch(e){}
+                  if (oldGuestId) {
+                      if (gSaves.exists) db.collection('UserSaves').doc(oldGuestId).delete().catch(()=>{});
+                      if (gCart.exists) db.collection('RecoveredCarts').doc(oldGuestId).delete().catch(()=>{});
+                      if (gOrders.exists) db.collection('UserOrders').doc(oldGuestId).delete().catch(()=>{});
                   }
               } catch(e) { console.log("Hydration Error", e); }
+
+              try {
+                  window.localStorage.removeItem('raja_guest_expires_at_v1');
+                  window.localStorage.removeItem('raja_is_guest_session');
+                  window.localStorage.removeItem('art_guest_id');
+              } catch(e) {}
+              setGuestExpiresAt(0);
+              setGuestExpiredNotice(false);
 
               if (runId !== authRunIdRef.current) return;
               setActiveUserId(activeId);
 
-              // Real-time Cross-Device Sync Listeners (Protected against stale overwrite)
+              // Real-time Cross-Device Sync Listeners (Private UID Only)
               unsubCart = db.collection('RecoveredCarts').doc(activeId).onSnapshot(doc => {
                   if (isLoggingOutRef.current || !doc.exists || doc.metadata.hasPendingWrites) return;
                   const data = doc.data();
@@ -2149,9 +2138,6 @@
                           try { window.localStorage.setItem('raja_my_orders_v1', JSON.stringify(cloudOrders)); } catch(e){}
                           return cloudOrders;
                       });
-                  } else if (user) {
-                      setMyLocalOrders([]);
-                      try { window.localStorage.removeItem('raja_my_orders_v1'); } catch(e){}
                   }
               }, () => {});
 
@@ -2180,11 +2166,51 @@
                       isLoggingOutRef.current = false;
                   }
               }, 150);
+
+              // Seamless Post-Login Auto-Resume (Checkout / Commission / Return View)
+              try {
+                  const rawPending = window.localStorage.getItem('raja_pending_action_v1');
+                  if (rawPending) {
+                      window.localStorage.removeItem('raja_pending_action_v1');
+                      const pending = JSON.parse(rawPending);
+                      if (pending && (Date.now() - (pending.savedAt || 0)) < 30 * 60 * 1000) {
+                          const autoEmail = (user.email || '').toLowerCase().trim();
+                          if (pending.action === 'commission' && pending.commissionInput) {
+                              const cIn = pending.commissionInput;
+                              setCommissionInput(cIn);
+                              const rawB = Number(cIn.budget) || 0;
+                              const baseINR = pending.currency === 'USD' ? rawB * 83.5 : rawB;
+                              const initCountry = pending.currency === 'USD' ? 'International' : 'India';
+                              setCheckoutData({
+                                  name: '', email: autoEmail, phone: '', address: '', pin: '', city: '', state: '',
+                                  country: initCountry, type: 'Commission',
+                                  itemDetails: [{ title: 'Commission: ' + cIn.subject, selectedSize: cIn.size, price: baseINR }],
+                                  amount: baseINR, instagram: cIn.instagram || ''
+                              });
+                              setIsValidating(false);
+                              setView('checkout_form');
+                          } else if (pending.action === 'checkout' && finalCartForResume.length > 0) {
+                              const totalResume = finalCartForResume.reduce((sum, it) => sum + ((Number(it.price) || 0) * (it.qty || 1)), 0);
+                              const initCountry = currency === 'USD' ? 'International' : 'India';
+                              setCheckoutData({
+                                  name: '', email: autoEmail, phone: '', address: '', pin: '', city: '', state: '',
+                                  country: initCountry, type: 'Studio Order',
+                                  itemDetails: finalCartForResume, amount: totalResume, instagram: ''
+                              });
+                              setIsValidating(false);
+                              setView('checkout_form');
+                          } else if (pending.action === 'return_view' && pending.view) {
+                              setView(pending.view);
+                          }
+                      }
+                  }
+              } catch(e) {}
           });
 
-          return () => { unsubCart(); unsubOrders(); unsubSaves(); unsubAuth(); };
+          return () => { unsubCart(); unsubOrders(); unsubSaves(); unsubAuth(); };               
       }, []);
 
+      
       const toggleWishlist = async (art, specificSize = null) => {
           if (!activeUserId) { showToast("⏳ Wait, connecting securely..."); return; }
           
