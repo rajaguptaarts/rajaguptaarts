@@ -1910,16 +1910,22 @@
               }));
       };
 
-      // AUTO-SAVE WISHLIST (Slim, Fast & Guarded against Logout / Stale Bounce)
+      // AUTO-SAVE WISHLIST (Guest = 30-Day Local Browser Storage | Logged-in = Private Cloud UID)
       useEffect(() => {
         if (!isDataLoaded || isHydratingRef.current || isLoggingOutRef.current || !activeUserId) return;
         const cleanWish = sanitizeWishlistList(wishlist);
         const now = Date.now();
         lastSavesWriteRef.current = now;
         try { window.localStorage.setItem('raja_wishlist_live_v1', JSON.stringify(cleanWish)); } catch(e) {}
-        db.collection('UserSaves').doc(activeUserId).set({
+
+        const authUser = firebase.auth().currentUser;
+        if (!authUser) {
+            if (cleanWish.length > 0) ensureGuestExpiryTimer();
+            return;
+        }
+        db.collection('UserSaves').doc(authUser.uid).set({
             wishlist: cleanWish,
-            expireAt: getExpiry(),
+            expireAt: null,
             updatedAt: now
         }, { merge: true }).catch(e => {
             console.error("Wishlist Cloud Save Error:", e);
@@ -1927,16 +1933,22 @@
         });
       }, [wishlist, activeUserId, isDataLoaded]);
 
-      // AUTO-SAVE LIKES (Guarded against Logout / Stale Bounce)
+      // AUTO-SAVE LIKES (Guest = 30-Day Local Browser Storage | Logged-in = Private Cloud UID)
       useEffect(() => {
         if (!isDataLoaded || isHydratingRef.current || isLoggingOutRef.current || !activeUserId) return;
         const cleanLikes = Array.isArray(userLikes) ? Array.from(new Set(userLikes.filter(Boolean))) : [];
         const now = Date.now();
         lastSavesWriteRef.current = now;
         try { window.localStorage.setItem('raja_likes_live_v1', JSON.stringify(cleanLikes)); } catch(e) {}
-        db.collection('UserSaves').doc(activeUserId).set({
+
+        const authUser = firebase.auth().currentUser;
+        if (!authUser) {
+            if (cleanLikes.length > 0) ensureGuestExpiryTimer();
+            return;
+        }
+        db.collection('UserSaves').doc(authUser.uid).set({
             likes: cleanLikes,
-            expireAt: getExpiry(),
+            expireAt: null,
             updatedAt: now
         }, { merge: true }).catch(e => console.error("Likes Cloud Save Error:", e));
       }, [userLikes, activeUserId, isDataLoaded]);
