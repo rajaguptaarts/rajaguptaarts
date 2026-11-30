@@ -4953,6 +4953,8 @@
 
         const hasOriginalsInCart = validItems.some(item => item.selectedSize && item.selectedSize.includes('Original'));
         const hasIntlPrintsInCart = currency === 'USD' && validItems.some(item => item.selectedSize && !item.selectedSize.includes('Original'));
+        const guestDaysLeft = getGuestDaysLeft();
+        const isGuestUrgent = guestDaysLeft <= 7;
 
 
         return (
