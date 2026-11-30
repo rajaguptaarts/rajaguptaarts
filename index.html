@@ -2210,7 +2210,30 @@
           return () => { unsubCart(); unsubOrders(); unsubSaves(); unsubAuth(); };               
       }, []);
 
-      
+      // Live 30-Day Guest Auto-Delete Watcher
+      useEffect(() => {
+          if (currentUser || !guestExpiresAt) return;
+          const checkGuestExpiryNow = () => {
+              if (Date.now() >= guestExpiresAt) {
+                  purgeExpiredGuestStorage();
+                  setCart([]);
+                  setWishlist([]);
+                  setUserLikes([]);
+                  setMyLocalOrders([]);
+                  setGuestExpiresAt(0);
+                  setGuestExpiredNotice(true);
+                  showToast("🕒 Your 30-day Guest Mode items expired and were automatically cleared.");
+              }
+          };
+          checkGuestExpiryNow();
+          const timer = setInterval(checkGuestExpiryNow, 60000);
+          document.addEventListener('visibilitychange', checkGuestExpiryNow);
+          return () => {
+              clearInterval(timer);
+              document.removeEventListener('visibilitychange', checkGuestExpiryNow);
+          };
+      }, [currentUser, guestExpiresAt]);
+
       const toggleWishlist = async (art, specificSize = null) => {
           if (!activeUserId) { showToast("⏳ Wait, connecting securely..."); return; }
           
@@ -2238,7 +2261,12 @@
                       isSold: Boolean(art.isSold)
                   };
                   setWishlist(prev => sanitizeWishlistList([slimItem, ...prev]));
-                  showToast(`🔖 Saved ${specificSize} to Wishlist!`);
+                  if (!firebase.auth().currentUser) {
+                      ensureGuestExpiryTimer();
+                      triggerGuestSaveNudge();
+                  } else {
+                      showToast(`🔖 Saved ${specificSize} to Wishlist!`);
+                  }
               }
           } else {
               const targetSize = art.savedSize || 'Original A4 Colour Pencil';
