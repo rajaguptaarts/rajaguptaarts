@@ -412,6 +412,7 @@
     }
 
     function showStatus(type, title, msg, btnLabel = 'Try Again') {
+        closeMobileKeyboard();
         statusTitle.innerText = title;
         statusMsg.innerText = msg;
         statusCloseBtn.innerText = btnLabel;
