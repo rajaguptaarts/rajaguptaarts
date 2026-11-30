@@ -2370,14 +2370,14 @@
           setMyLocalOrders(newOrders);
           try { window.localStorage.setItem('raja_my_orders_v1', JSON.stringify(newOrders)); } catch(e){}
 
-          let targetId = firebase.auth().currentUser ? firebase.auth().currentUser.uid : (activeUserId || window.localStorage.getItem("art_guest_id"));
-          if (!targetId) {
-              targetId = 'guest_' + Date.now() + Math.random().toString(36).substring(2);
-              window.localStorage.setItem('art_guest_id', targetId);
+          const authUser = firebase.auth().currentUser;
+          if (!authUser) {
+              ensureGuestExpiryTimer();
+              return;
           }
           try {
               await withOrderTimeout(
-                  db.collection('UserOrders').doc(targetId).set({ orders: newOrders, expireAt: getExpiry(), updatedAt: now }, { merge: true }),
+                  db.collection('UserOrders').doc(authUser.uid).set({ orders: newOrders, expireAt: null, updatedAt: now }, { merge: true }),
                   6000
               );
           } catch(e) { console.error("UserOrders Save Error:", e); }
