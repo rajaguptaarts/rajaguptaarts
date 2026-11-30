@@ -3,7 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Raja Gupta Arts</title>
+    <title>Login | Raja Gupta Arts</title>
+    <link rel="preload" as="image" href="logo.png" fetchpriority="high" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&display=block" rel="stylesheet">
+    <script>
+      // Google se wapas aate hi login form ka 1-second flash rokne ke liye
+      if (window.location.hash && window.location.hash.indexOf('id_token=') !== -1) {
+        document.documentElement.classList.add('oauth-returning');
+      }
+      // Offline brand font lock
+      (function(){
+        var K='raja_brand_font_el_messiri_v1';
+        try{
+          var c=localStorage.getItem(K);
+          if(c){var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);return;}
+        }catch(e){}
+        if(!navigator.onLine)return;
+        fetch('https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&text=RajaGuptaArtsRAJGUPT%20&display=swap')
+          .then(function(r){return r.text();})
+          .then(function(css){
+            var urls=[];
+            css.replace(/url\(['"]?(https:\/\/[^'")]+)['"]?\)/g,function(m,u){if(urls.indexOf(u)===-1)urls.push(u);});
+            return Promise.all(urls.map(function(u){
+              return fetch(u).then(function(r){return r.blob();}).then(function(b){
+                return new Promise(function(res){var fr=new FileReader();fr.onloadend=function(){res([u,fr.result]);};fr.readAsDataURL(b);});
+              });
+            })).then(function(pairs){
+              var out=css;
+              pairs.forEach(function(p){out=out.split(p[0]).join(p[1]);});
+              try{localStorage.setItem(K,out);}catch(e){}
+            });
+          }).catch(function(){});
+      })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       @media (min-width: 768px) {
@@ -11,123 +47,200 @@
           font-size: clamp(17px, 1.85vw, 19.5px);
         }
       }
+      .oauth-returning #loginCardWrapper {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @keyframes rajaSpinCW {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes rajaSpinCCW {
+        0% { transform: rotate(360deg); }
+        100% { transform: rotate(0deg); }
+      }
+      @keyframes rajaLetterPulse {
+        0%, 100% { transform: scale(1); opacity: 0.92; }
+        50% { transform: scale(1.06); opacity: 1; }
+      }
+      .raja-dual-outer { animation: rajaSpinCW 1.45s linear infinite; transform-origin: center; }
+      .raja-dual-inner { animation: rajaSpinCCW 2.1s linear infinite; transform-origin: center; }
+      .raja-dual-letter { animation: rajaLetterPulse 2s ease-in-out infinite; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 flex flex-col items-center justify-center min-h-screen p-6">
-  
-  <div class="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-gray-100 w-full max-w-sm md:max-w-lg relative">
-     <h1 class="text-2xl md:text-3xl font-black mb-2 text-center text-gray-900">Welcome</h1>
-     <p class="text-xs md:text-sm text-gray-500 mb-6 md:mb-8 text-center font-bold">Login or Create an account</p>
+<body style="font-family: 'Lora', serif;" class="bg-gradient-to-br from-[#efeaf6] via-[#f4eef8] to-[#f7edf5] text-gray-900 antialiased selection:bg-purple-300 min-h-[100dvh] flex flex-col items-center justify-center px-4 py-6 md:p-8 relative overflow-x-clip">
 
-     <!-- 🚀 AUTOFILL FIX: Form tag aur autocomplete add kiya gaya hai -->
-     <form id="authForm" class="space-y-4 md:space-y-5 mb-6 md:mb-7">
-        <div>
-           <label class="text-[10px] md:text-xs font-black text-gray-500 uppercase tracking-widest">Email Address</label>
-           <input 
-              type="email" 
-              id="emailInput" 
-              name="email" 
-              autocomplete="username" 
-              class="w-full border-2 border-gray-200 p-3 md:p-4 rounded-xl focus:border-purple-500 outline-none font-medium text-sm md:text-base text-gray-800 mt-1" 
-              placeholder="name@example.com" 
+  <!-- Soft Ambient Glows -->
+  <div class="pointer-events-none fixed -top-24 -left-24 w-72 h-72 rounded-full bg-purple-300/25 blur-3xl"></div>
+  <div class="pointer-events-none fixed -bottom-24 -right-24 w-72 h-72 rounded-full bg-pink-300/25 blur-3xl"></div>
+
+  <div id="loginCardWrapper" class="w-full max-w-sm md:max-w-[460px] relative z-10 transition-opacity duration-200">
+
+    <!-- Back to Studio Link -->
+    <div class="mb-3 md:mb-4 flex items-center justify-between px-1">
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-purple-800 hover:text-pink-600 font-bold text-xs md:text-sm transition active:scale-95">
+        <span>&larr;</span>
+        <span>Back to Studio</span>
+      </a>
+      <span class="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.22em] text-purple-600/80">
+        Secure Access
+      </span>
+    </div>
+
+    <!-- Main Luxury Studio Card -->
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_14px_42px_rgba(30,17,54,0.11)] border border-purple-200/75 overflow-hidden">
+
+      <!-- Top Royal Accent Strip -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#1b0f30] via-[#7e22ce] to-[#ec4899]"></div>
+
+      <div class="p-6 sm:p-7 md:p-9">
+
+        <!-- Brand Logo + Name -->
+        <div class="flex flex-col items-center text-center mb-5 md:mb-7">
+          <a href="index.html" class="inline-flex items-center gap-2 md:gap-2.5 mb-3 select-none">
+            <img
+              src="logo.png"
+              alt="Raja Gupta Arts Logo"
+              width="40"
+              height="40"
+              decoding="sync"
+              class="w-8 h-8 md:w-10 md:h-10 rounded-full object-contain flex-shrink-0 border border-purple-100 shadow-xs"
+            />
+            <span
+              style="font-family: 'El Messiri', sans-serif; font-weight: 700;"
+              class="text-xl md:text-2xl tracking-normal leading-none whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-purple-800 via-fuchsia-600 to-pink-600 pt-0.5"
+            >
+              Raja Gupta Arts
+            </span>
+          </a>
+
+          <p class="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.26em] text-pink-600 mb-1">
+            Studio Account
+          </p>
+          <h1 style="font-family: 'Playfair Display', serif;" class="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
+            Welcome
+          </h1>
+          <p class="text-xs md:text-sm text-gray-500 mt-1 font-medium leading-snug">
+            Sign in to sync your Cart, Wishlist &amp; Order History
+          </p>
+        </div>
+
+        <!-- Email & Password Form (Autofill + Enter Key Safe) -->
+        <form id="authForm" class="space-y-3.5 md:space-y-4 mb-5 md:mb-6">
+          <div>
+            <label for="emailInput" class="block text-[9px] md:text-[11px] font-bold text-gray-500 uppercase tracking-[0.18em] mb-1.5">
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="emailInput"
+              name="email"
+              autocomplete="username"
+              class="w-full bg-white border border-purple-200/90 focus:border-purple-600 focus:ring-2 focus:ring-purple-200/60 px-3.5 py-2.5 md:px-4 md:py-3 rounded-xl outline-none transition text-xs md:text-base text-gray-900 placeholder:text-gray-400 shadow-[0_2px_8px_rgba(30,17,54,0.03)]"
+              placeholder="name@example.com"
               required
-           >
-        </div>
-        <div>
-           <label class="text-[10px] md:text-xs font-black text-gray-500 uppercase tracking-widest">Password</label>
-           <div class="relative mt-1">
-              <input 
-                 type="password" 
-                 id="passInput" 
-                 name="password" 
-                 autocomplete="current-password" 
-                 class="w-full border-2 border-gray-200 p-3 md:p-4 pr-11 md:pr-12 rounded-xl focus:border-purple-500 outline-none font-medium text-sm md:text-base text-gray-800" 
-                 placeholder="Min 6 characters" 
-                 required
+            >
+          </div>
+
+          <div>
+            <label for="passInput" class="block text-[9px] md:text-[11px] font-bold text-gray-500 uppercase tracking-[0.18em] mb-1.5">
+              Password
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="passInput"
+                name="password"
+                autocomplete="current-password"
+                class="w-full bg-white border border-purple-200/90 focus:border-purple-600 focus:ring-2 focus:ring-purple-200/60 px-3.5 py-2.5 md:px-4 md:py-3 pr-11 md:pr-12 rounded-xl outline-none transition text-xs md:text-base text-gray-900 placeholder:text-gray-400 shadow-[0_2px_8px_rgba(30,17,54,0.03)]"
+                placeholder="Min 6 characters"
+                required
               >
-              <button 
-                 type="button" 
-                 id="togglePassBtn" 
-                 aria-label="Show or hide password"
-                 class="absolute inset-y-0 right-0 px-3.5 md:px-4 flex items-center text-gray-400 hover:text-purple-600 cursor-pointer focus:outline-none"
+              <button
+                type="button"
+                id="togglePassBtn"
+                aria-label="Show or hide password"
+                class="absolute inset-y-0 right-0 px-3.5 md:px-4 flex items-center text-gray-400 hover:text-purple-700 cursor-pointer focus:outline-none transition"
               >
-                 <!-- Eye Open Icon (Show) -->
-                 <svg id="eyeOpenIcon" class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                 </svg>
-                 <!-- Eye Slash Icon (Hide) -->
-                 <svg id="eyeCloseIcon" class="w-5 h-5 md:w-6 md:h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
-                 </svg>
+                <svg id="eyeOpenIcon" class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                <svg id="eyeCloseIcon" class="w-4 h-4 md:w-5 md:h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                </svg>
               </button>
-           </div>
-        </div>
+            </div>
+          </div>
 
-        
-        <div class="flex gap-3 md:gap-4 pt-2">
-           <button 
-              type="button" 
-              id="emailLoginBtn" 
-              class="flex-1 bg-purple-600 text-white py-3 md:py-3.5 rounded-xl font-black text-sm md:text-base hover:bg-purple-700 shadow-md transition active:scale-95 cursor-pointer"
-           >
+          <div class="flex gap-2.5 md:gap-3 pt-1.5">
+            <button
+              type="submit"
+              id="emailLoginBtn"
+              class="flex-1 bg-gradient-to-r from-purple-700 to-pink-600 text-white py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] shadow-md hover:opacity-95 hover:shadow-lg transition active:scale-[0.98] cursor-pointer"
+            >
               Login
-           </button>
-           <button 
-              type="button" 
-              id="emailSignupBtn" 
-              class="flex-1 bg-white border-2 border-purple-600 text-purple-600 py-3 md:py-3.5 rounded-xl font-black text-sm md:text-base hover:bg-purple-50 transition active:scale-95 cursor-pointer"
-           >
+            </button>
+            <button
+              type="button"
+              id="emailSignupBtn"
+              class="flex-1 bg-purple-50/70 hover:bg-purple-100/80 border border-purple-300 text-purple-900 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] transition active:scale-[0.98] cursor-pointer"
+            >
               Sign Up
-           </button>
+            </button>
+          </div>
+        </form>
+
+        <!-- Elegant Divider -->
+        <div class="flex items-center gap-3 mb-5">
+          <div class="flex-1 h-px bg-purple-200/70"></div>
+          <span class="text-[9px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.22em]">OR</span>
+          <div class="flex-1 h-px bg-purple-200/70"></div>
         </div>
-     </form>
 
-     <div class="flex items-center gap-3 mb-6">
-        <div class="flex-1 h-px bg-gray-200"></div>
-        <span class="text-[10px] md:text-xs font-black text-gray-400 uppercase tracking-widest">OR</span>
-        <div class="flex-1 h-px bg-gray-200"></div>
-     </div>
+        <!-- Continue with Google Button -->
+        <button
+          type="button"
+          id="googleLoginBtn"
+          class="w-full py-3 md:py-3.5 px-4 bg-white border border-purple-200 hover:border-purple-400 hover:bg-purple-50/40 rounded-xl shadow-[0_3px_12px_rgba(30,17,54,0.06)] flex items-center justify-center gap-2.5 md:gap-3 transition-all font-bold text-gray-800 text-xs md:text-sm mb-5 active:scale-[0.98] cursor-pointer"
+        >
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4 md:w-5 md:h-5">
+          <span id="googleBtnText">Continue with Google</span>
+        </button>
 
-     <button 
-        type="button" 
-        id="googleLoginBtn" 
-        class="w-full py-3.5 md:py-4 bg-white border-2 border-gray-200 rounded-xl shadow-sm flex items-center justify-center gap-3 hover:bg-gray-50 transition-all font-black text-gray-700 text-sm md:text-base mb-6 active:scale-95 cursor-pointer"
-     >
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5 md:w-6 md:h-6">
-        <span id="googleBtnText">Continue with Google</span>
-     </button>
+        <!-- Terms & Privacy Consent Box -->
+        <label for="termsCheck" class="flex items-start gap-2.5 md:gap-3 bg-purple-50/50 p-3 md:p-3.5 rounded-xl border border-purple-200/70 cursor-pointer">
+          <input type="checkbox" id="termsCheck" class="w-4 h-4 md:w-5 md:h-5 mt-0.5 accent-purple-700 cursor-pointer shrink-0">
+          <span class="text-[11px] md:text-xs text-gray-600 font-medium leading-relaxed">
+            I agree to the
+            <a href="index.html?open=terms" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Terms of Service</a>
+            &amp;
+            <a href="index.html?open=privacy" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Privacy Policy</a>.
+          </span>
+        </label>
 
-     <div class="flex items-start gap-3 bg-gray-50 p-3.5 md:p-4 rounded-xl border border-gray-100">
-        <input type="checkbox" id="termsCheck" class="w-5 h-5 mt-0.5 accent-purple-600 cursor-pointer shrink-0">
-        <span class="text-[10px] md:text-xs text-gray-500 font-bold leading-relaxed">
-           I agree to the 
-           <a href="index.html?open=terms" class="text-purple-600 underline hover:text-purple-800 cursor-pointer">Terms of Service</a> 
-           & 
-           <a href="index.html?open=privacy" class="text-purple-600 underline hover:text-purple-800 cursor-pointer">Privacy Policy</a>.
-        </span>
-     </div>
-     
-     <p id="errorText" class="text-xs md:text-sm text-red-600 bg-red-50 border border-red-200 p-2.5 md:p-3 rounded-lg font-bold mt-4 text-center hidden"></p>
+        <!-- Inline Error Banner -->
+        <p id="errorText" class="text-xs md:text-sm text-rose-700 bg-rose-50 border border-rose-200 p-2.5 md:p-3 rounded-xl font-semibold mt-4 text-center hidden"></p>
+      </div>
+    </div>
+
+    <!-- Subtle Studio Security Footer -->
+    <p class="text-center text-[10px] md:text-xs text-gray-500 font-medium mt-4 px-2">
+      Protected by Google Sign-In &amp; Firebase &bull; Raja Gupta Arts Studio
+    </p>
   </div>
 
   <!-- LIVE STATUS / SUCCESS / ERROR POPUP MODAL -->
-  <div id="statusModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
-     <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-md shadow-2xl text-center border-t-4 border-purple-600" id="statusCard">
-        <div id="statusIcon" class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-purple-100 flex items-center justify-center mx-auto mb-3 md:mb-4">
-           <svg class="animate-spin h-7 w-7 md:h-8 md:w-8 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-           </svg>
-        </div>
-        <h3 id="statusTitle" class="font-black text-lg md:text-2xl text-gray-900 mb-1.5">Please Wait...</h3>
-        <p id="statusMsg" class="text-xs md:text-sm font-bold text-gray-500 leading-relaxed mb-4 md:mb-5">Connecting securely...</p>
-        <button id="statusCloseBtn" type="button" class="hidden w-full bg-purple-600 text-white py-2.5 md:py-3 rounded-xl font-black text-sm md:text-base shadow-md hover:bg-purple-700 active:scale-95 transition cursor-pointer">
+  <div id="statusModal" class="fixed inset-0 z-50 bg-[#140a24]/65 backdrop-blur-sm hidden items-center justify-center p-4">
+     <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600" id="statusCard">
+        <div id="statusIcon" class="w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-3.5"></div>
+        <h3 id="statusTitle" style="font-family: 'Playfair Display', serif;" class="font-bold text-lg md:text-2xl text-gray-900 mb-1.5">Please Wait...</h3>
+        <p id="statusMsg" class="text-xs md:text-sm font-medium text-gray-500 leading-relaxed mb-4 md:mb-5">Connecting securely...</p>
+        <button id="statusCloseBtn" type="button" class="hidden w-full bg-gradient-to-r from-purple-700 to-pink-600 text-white py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] shadow-md hover:opacity-95 active:scale-95 transition cursor-pointer">
            Try Again
         </button>
      </div>
   </div>
-        
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -151,14 +264,49 @@
     const auth = firebase.auth();
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
+    const authForm = document.getElementById('authForm');
     const termsCheck = document.getElementById('termsCheck');
     const errorText = document.getElementById('errorText');
     const emailInput = document.getElementById('emailInput');
     const passInput = document.getElementById('passInput');
     const googleBtn = document.getElementById('googleLoginBtn');
+    const emailLoginBtn = document.getElementById('emailLoginBtn');
+    const emailSignupBtn = document.getElementById('emailSignupBtn');
     const togglePassBtn = document.getElementById('togglePassBtn');
     const eyeOpenIcon = document.getElementById('eyeOpenIcon');
     const eyeCloseIcon = document.getElementById('eyeCloseIcon');
+
+    const statusModal = document.getElementById('statusModal');
+    const statusCard = document.getElementById('statusCard');
+    const statusIcon = document.getElementById('statusIcon');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusMsg = document.getElementById('statusMsg');
+    const statusCloseBtn = document.getElementById('statusCloseBtn');
+
+    let hasRedirected = false;
+    let isActiveLoginAttempt = false;
+    let isBusy = false;
+
+    const ROYAL_LOADER_HTML = `
+      <div class="relative w-14 h-14 md:w-16 md:h-16 flex items-center justify-center">
+        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 80 80">
+          <defs>
+            <linearGradient id="loginLoaderGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#f97316" />
+              <stop offset="50%" stop-color="#ec4899" />
+              <stop offset="100%" stop-color="#7e22ce" />
+            </linearGradient>
+            <linearGradient id="loginLoaderInnerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9333ea" />
+              <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(147,51,234,0.12)" stroke-width="2.5" />
+          <circle cx="40" cy="40" r="35" fill="none" stroke="url(#loginLoaderGrad)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="135 220" class="raja-dual-outer" />
+          <circle cx="40" cy="40" r="27" fill="none" stroke="url(#loginLoaderInnerGrad)" stroke-width="2" stroke-linecap="round" stroke-dasharray="78 170" class="raja-dual-inner" />
+        </svg>
+        <span style="font-family: 'Playfair Display', serif; font-weight: 700;" class="relative text-xl md:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-b from-purple-800 via-fuchsia-600 to-pink-600 raja-dual-letter select-none">R</span>
+      </div>`;
 
     if (togglePassBtn) {
         togglePassBtn.addEventListener('click', () => {
@@ -169,15 +317,6 @@
         });
     }
 
-    const statusModal = document.getElementById('statusModal');
-    const statusCard = document.getElementById('statusCard');
-    const statusIcon = document.getElementById('statusIcon');
-    const statusTitle = document.getElementById('statusTitle');
-    const statusMsg = document.getElementById('statusMsg');
-    const statusCloseBtn = document.getElementById('statusCloseBtn');
-
-    let hasRedirected = false;
-
     function showStatus(type, title, msg) {
         statusTitle.innerText = title;
         statusMsg.innerText = msg;
@@ -185,30 +324,39 @@
         statusModal.classList.add('flex');
 
         if (type === 'loading') {
-            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-md shadow-2xl text-center border-t-4 border-purple-600";
-            statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-purple-100 flex items-center justify-center mx-auto mb-3 md:mb-4";
-            statusIcon.innerHTML = `<svg class="animate-spin h-7 w-7 md:h-8 md:w-8 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600";
+            statusIcon.className = "w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-3.5";
+            statusIcon.innerHTML = ROYAL_LOADER_HTML;
             statusCloseBtn.classList.add('hidden');
         } else if (type === 'success') {
-            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-md shadow-2xl text-center border-t-4 border-green-500";
-            statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3 md:mb-4 text-2xl md:text-3xl";
+            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-emerald-500";
+            statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center mx-auto mb-3.5 text-2xl md:text-3xl";
             statusIcon.innerText = "✅";
             statusCloseBtn.classList.add('hidden');
         } else {
-            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-md shadow-2xl text-center border-t-4 border-red-500";
-            statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-3 md:mb-4 text-2xl md:text-3xl";
+            document.documentElement.classList.remove('oauth-returning');
+            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-rose-500";
+            statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center mx-auto mb-3.5 text-2xl md:text-3xl";
             statusIcon.innerText = "❌";
             statusCloseBtn.classList.remove('hidden');
         }
     }
 
-
     function hideStatus() {
         statusModal.classList.add('hidden');
         statusModal.classList.remove('flex');
+        isBusy = false;
     }
 
     statusCloseBtn.addEventListener('click', hideStatus);
+
+    // Back button ya Desktop Site reload par atke hue "Opening Google..." loader ko turant saaf karein
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted || (!window.location.hash.includes('id_token=') && !hasRedirected && !isActiveLoginAttempt)) {
+            document.documentElement.classList.remove('oauth-returning');
+            hideStatus();
+        }
+    });
 
     function showError(msg) {
        errorText.innerText = "❌ " + msg;
@@ -237,23 +385,29 @@
         if (error && error.code === 'custom/timeout') return "Network is too slow or connection timed out. Please try again.";
         if (error && error.code === 'auth/network-request-failed') return "Network error. Please check your internet connection and try again.";
         if (error && error.code === 'auth/email-already-in-use') return "This email is already registered. Please tap 'Login' instead.";
+        if (error && error.code === 'auth/invalid-email') return "Please enter a valid email address.";
         if (error && (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential')) return "Incorrect Email or Password. Please check and try again.";
         return (error && error.message) ? error.message : "Login failed. Please try again.";
     }
 
-    async function goHome(user) {
+    async function goHome(user, showSuccessPopup = true) {
         if (hasRedirected) return;
         hasRedirected = true;
-        showStatus('success', 'Login Successful!', 'Redirecting to Raja Gupta Arts Studio...');
-        try {
-            if (user) await withTimeout(user.getIdToken(), 8000);
-        } catch(e) {}
-        setTimeout(() => {
+        if (showSuccessPopup) {
+            showStatus('success', 'Login Successful!', 'Opening Raja Gupta Arts Studio...');
+            try {
+                if (user) await withTimeout(user.getIdToken(), 2500);
+            } catch(e) {}
+            setTimeout(() => {
+                window.location.replace("index.html");
+            }, 450);
+        } else {
+            // Pehle se logged-in user ke liye bina popup flash ke seedha studio
             window.location.replace("index.html");
-        }, 600);
+        }
     }
 
-    // 🚀 DIRECT SAME-TAB GOOGLE TOKEN HANDLER (Zero Popups, Zero White Screen, Passkey Safe)
+    // 🚀 DIRECT SAME-TAB GOOGLE TOKEN HANDLER (Zero Form Flash, Zero Popup Block)
     async function handleGoogleReturn() {
         const rawHash = window.location.hash ? window.location.hash.substring(1) : "";
         if (!rawHash) return;
@@ -266,12 +420,17 @@
         window.history.replaceState(null, document.title, window.location.pathname);
 
         if (oauthError) {
-            showStatus('error', 'Login Cancelled', 'Google sign-in was cancelled or blocked. Please try again.');
+            document.documentElement.classList.remove('oauth-returning');
+            showStatus('error', 'Login Cancelled', 'Google sign-in was cancelled. Please try again.');
             return;
         }
 
         if (idToken) {
+            isActiveLoginAttempt = true;
+            isBusy = true;
             if (!navigator.onLine) {
+                isActiveLoginAttempt = false;
+                isBusy = false;
                 showStatus('error', 'No Internet Connection', 'Your internet is disconnected. Please reconnect and try again.');
                 return;
             }
@@ -280,11 +439,15 @@
                 const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
                 const result = await withTimeout(auth.signInWithCredential(credential), 15000);
                 if (result && result.user) {
-                    goHome(result.user);
+                    goHome(result.user, true);
                 } else {
+                    isActiveLoginAttempt = false;
+                    isBusy = false;
                     showStatus('error', 'Login Failed', 'Could not verify your Google account. Please try again.');
                 }
             } catch (error) {
+                isActiveLoginAttempt = false;
+                isBusy = false;
                 showStatus('error', 'Login Failed', getFriendlyError(error));
             }
         }
@@ -292,23 +455,25 @@
 
     handleGoogleReturn();
 
-    // Agar user pehle se logged in hai toh seedha home bhej do
+    // Pehle se logged-in user par Desktop site switch / Back par bina flash ke silent redirect
     auth.onAuthStateChanged((user) => {
-        if (user) {
-            goHome(user);
+        if (user && !hasRedirected) {
+            goHome(user, isActiveLoginAttempt);
         }
     });
 
-    // 🚀 1-TAP DIRECT GOOGLE LOGIN (Opens in the SAME tab — 100% 1st Try Success)
+    // 🚀 1-TAP DIRECT GOOGLE LOGIN
     googleBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        if (isBusy) return;
         if (!checkTerms()) return;
         if (!navigator.onLine) {
             showStatus('error', 'No Internet Connection', 'Please turn on mobile data or Wi-Fi and try again.');
             return;
         }
 
-        showStatus('loading', 'Opening Google...', 'Please wait while we connect you to Google Sign-In...');
+        isBusy = true;
+        showStatus('loading', 'Opening Google...', 'Connecting you to Google Sign-In...');
 
         let nonce = "";
         try {
@@ -330,9 +495,10 @@
         window.location.href = oauthUrl;
     });
 
-    // EMAIL LOGIN LOGIC
-    document.getElementById('emailLoginBtn').addEventListener('click', async (e) => {
-        e.preventDefault();
+    // EMAIL LOGIN LOGIC (Button + Enter Key Dono Par Smooth)
+    async function performEmailLogin(e) {
+        if (e) e.preventDefault();
+        if (isBusy) return;
         if (!checkTerms()) return;
         if (!navigator.onLine) {
             showStatus('error', 'No Internet Connection', 'Please turn on mobile data or Wi-Fi and try again.');
@@ -346,19 +512,26 @@
         if (!email) { showError("Please enter your Email Address."); return; }
         if (!pass) { showError("Please enter your Password."); return; }
 
+        isActiveLoginAttempt = true;
+        isBusy = true;
         showStatus('loading', 'Signing In...', 'Verifying your email and password...');
 
         try {
             const res = await withTimeout(auth.signInWithEmailAndPassword(email, pass), 15000);
-            goHome(res.user);
+            goHome(res.user, true);
         } catch (error) {
+            isActiveLoginAttempt = false;
+            isBusy = false;
             showStatus('error', 'Login Failed', getFriendlyError(error));
         }
-    });
+    }
+
+    authForm.addEventListener('submit', performEmailLogin);
 
     // EMAIL SIGNUP LOGIC
-    document.getElementById('emailSignupBtn').addEventListener('click', async (e) => {
+    emailSignupBtn.addEventListener('click', async (e) => {
         e.preventDefault();
+        if (isBusy) return;
         if (!checkTerms()) return;
         if (!navigator.onLine) {
             showStatus('error', 'No Internet Connection', 'Please turn on mobile data or Wi-Fi and try again.');
@@ -373,12 +546,16 @@
         if (!pass) { showError("Please enter a Password (Min 6 chars)."); return; }
         if (pass.length < 6) { showError("Password must be at least 6 characters."); return; }
 
+        isActiveLoginAttempt = true;
+        isBusy = true;
         showStatus('loading', 'Creating Account...', 'Setting up your new account...');
 
         try {
             const res = await withTimeout(auth.createUserWithEmailAndPassword(email, pass), 15000);
-            goHome(res.user);
+            goHome(res.user, true);
         } catch (error) {
+            isActiveLoginAttempt = false;
+            isBusy = false;
             showStatus('error', 'Sign Up Failed', getFriendlyError(error));
         }
     });
