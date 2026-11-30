@@ -10,7 +10,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&display=block" rel="stylesheet">
+  <script>
+    (function(){
+      var K='raja_brand_font_el_messiri_v1';
+      try{
+        var c=localStorage.getItem(K);
+        if(c){var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);return;}
+      }catch(e){}
+      if(!navigator.onLine)return;
+      fetch('https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&text=RajaGuptaArtsRAJGUPT%20&display=swap')
+        .then(function(r){return r.text();})
+        .then(function(css){
+          var urls=[];
+          css.replace(/url\(['"]?(https:\/\/[^'")]+)['"]?\)/g,function(m,u){if(urls.indexOf(u)===-1)urls.push(u);});
+          return Promise.all(urls.map(function(u){
+            return fetch(u).then(function(r){return r.blob();}).then(function(b){
+              return new Promise(function(res){var fr=new FileReader();fr.onloadend=function(){res([u,fr.result]);};fr.readAsDataURL(b);});
+            });
+          })).then(function(pairs){
+            var out=css;
+            pairs.forEach(function(p){out=out.split(p[0]).join(p[1]);});
+            try{localStorage.setItem(K,out);}catch(e){}
+          });
+        }).catch(function(){});
+    })();
+  </script>
+
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
