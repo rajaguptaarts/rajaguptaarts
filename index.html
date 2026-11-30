@@ -4379,6 +4379,9 @@
           } else {
               setPolicyReturnView('gallery');
           }
+          if (v !== 'artwork_detail' && window.location.search.includes('art=')) {
+              try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e) {}
+          }
           setView(v); 
           setMenuOpen(false); 
           window.scrollTo(0,0); 
