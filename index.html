@@ -3545,84 +3545,190 @@
               ['my order', 'my orders', 'last order', 'recent order', 'check order', 'check my order', 'order status', 'track order', 'track my order', 'mera order', 'apna order', 'order dikhao', 'where is my order', 'kahan hai mera order'])) {
               return buildOrderCheckReply('');
           }
-          // 2. International Art Prints Inquiry
+
+          // 2. Cash on Delivery (COD) — Direct Clear Answer
+          if (hasIntentMatch(words, clean, ['cod', 'prepaid'],
+              ['cash on delivery', 'pay on delivery', 'delivery par paisa', 'ghar aane par', 'cod available', 'cod milega', 'cod hai'])) {
+              return {
+                  text: "**Cash on Delivery (COD) is not available** at Raja Gupta Arts.\n\n• **Studio Orders (Originals & Prints):** 100% prepaid via **UPI (PhonePe, GPay, Paytm)**, **Bank Transfer**, or **Razorpay**.\n• **Custom Commissions:** Confirmed with a **50% advance** and the remaining **50% balance** is paid only after you approve the finished artwork before shipping.",
+                  actions: [
+                      { label: 'Payment & Refund Policy', view: 'refund' }
+                  ],
+                  followUps: ['buy', 'delivery', 'commission']
+              };
+          }
+
+          // 3. Sold Out Artwork / Restock Query
+          if (hasIntentMatch(words, clean, ['sold', 'restock', 'unavailable'],
+              ['sold out', 'out of stock', 'wapas aayega', 'dobara milega', 'available again', 'back in stock', 'kab aayega'])) {
+              return {
+                  text: "Every **Original Artwork** is a **1-of-1 unique handmade piece**, so once marked **Sold**, that original cannot be restocked.\n\n**You still have two great options:**\n• Order a high-resolution **Fine Art Print (A3, A4, or A5)** of the exact same artwork from the **Prints** section.\n• Request a similar handmade piece through **Custom Commission**.",
+                  actions: [
+                      { label: 'Browse Art Prints', view: 'prints' },
+                      { label: 'Book a Commission', view: 'commission' }
+                  ],
+                  followUps: ['originals_vs_prints', 'sizes', 'buy']
+              };
+          }
+
+          // 4. Commission Photo Quality, Revisions & Surprise Gift Privacy
+          if (hasIntentMatch(words, clean,
+              ['blur', 'blurry', 'clear', 'surprise', 'private', 'revision', 'revisions', 'changes', 'redraw', 'decline'],
+              ['reference photo', 'photo quality', 'blur photo', 'surprise gift', 'keep private', 'instagram par mat', 'post mat karna', 'change kar sakte', 'minor changes'])) {
+              return {
+                  text: "Here are our studio rules for **Commission Photos, Revisions & Privacy**:\n• **Photo Quality:** Please share a clear, well-lit reference photo. Very blurry photos (or offensive/inappropriate requests) may be politely declined so artwork quality is never compromised.\n• **Revisions:** Minor adjustments can be requested **while the drawing is in progress**. Once you approve the final completed artwork before dispatch, major changes or a redraw cannot be requested.\n• **Surprise Gift Privacy:** Finished artworks may be shared on our portfolio/social media. If your portrait is a **surprise gift** or you want it kept **completely private**, simply let Raja know at booking and your request will be 100% respected.",
+                  actions: [
+                      { label: 'Privacy Policy', view: 'privacy' },
+                      { label: 'Terms of Service', view: 'terms' },
+                      { label: 'Book a Commission', view: 'commission' }
+                  ],
+                  followUps: ['commission', 'payment', 'delivery']
+              };
+          }
+
+          // 5. Disclaimer Topics (Screen Colours, Mockups, Wrong Address, Re-shipping, Courier Delays)
+          if (hasIntentMatch(words, clean,
+              ['disclaimer', 'mockup', 'mockups', 'reship', 'reshipping', 'variation', 'brightness', 'texture', 'grain', 'delay', 'delayed', 'customs', 'duty', 'duties'],
+              ['wrong address', 'address galat', 'galat address', 'change address', 'screen colour', 'screen color', 'real colour', 'real color', 'colour different', 'color different', 'room photo', 'wall photo', 'courier delay', 'import duty'])) {
+              return {
+                  text: "Here are the key points from our **Studio Disclaimer**:\n• **Screen vs. Real Colours:** A slight colour difference between phone/monitor screens and the physical artwork is normal due to display settings.\n• **Handmade Texture:** Subtle pencil grain and paper texture on Originals are natural hallmarks of authentic handmade art, not defects.\n• **Mockups & Unframed Delivery:** Room/framed photos are for display preview only — all artworks and prints ship **unframed**.\n• **Address Accuracy & Delays:** Please verify your address, PIN/ZIP, and phone number carefully. If a parcel returns due to a wrong address or missed delivery, re-shipping charges are borne by the buyer. Courier, weather, holiday, or international customs delays are outside studio control, and destination import duties are paid by the buyer.",
+                  actions: [
+                      { label: 'Read Full Disclaimer', view: 'disclaimer' }
+                  ],
+                  followUps: ['delivery', 'packaging', 'payment']
+              };
+          }
+
+          // 6. Full Care Instructions (Handling, Framing, Sunlight, Moisture, Cleaning, Storage)
+          if (hasIntentMatch(words, clean,
+              ['care', 'clean', 'cleaning', 'wipe', 'dust', 'sunlight', 'uv', 'fade', 'moisture', 'damp', 'bathroom', 'humidity', 'warp', 'smudge', 'store', 'storage', 'sambhal', 'saaf'],
+              ['care instructions', 'how to care', 'how to clean', 'how to store', 'how to preserve', 'sambhal ke', 'kaise rakhe', 'frame kaise', 'waterproof sheet'])) {
+              return {
+                  text: "Follow these **Care Instructions** to keep your colour pencil artwork or print vibrant for decades:\n1. **Clean, Dry Hands:** Hold gently by the outer edges — avoid touching the drawn surface directly.\n2. **Frame Promptly:** Frame behind clear glass or UV-protective acrylic using a thin mount (mat board) so the art doesn't touch the glass.\n3. **No Direct Sunlight:** Hang away from harsh direct sunlight to prevent gradual fading.\n4. **Avoid Moisture & Heat:** Keep away from damp walls, bathrooms, kitchen steam, AC vents, and heaters.\n5. **Safe Cleaning:** Never use water or sprays on the artwork; wipe only the outer frame glass with a dry, soft microfiber cloth.\n6. **Before Framing:** Keep Originals stored flat inside their **transparent waterproof & dust-free sheet** with rigid backing — never fold or roll tightly.",
+                  actions: [
+                      { label: 'Full Care Instructions', view: 'care' }
+                  ],
+                  followUps: ['packaging', 'originals_vs_prints', 'sizes']
+              };
+          }
+
+          // 7. Copyright, Commercial Use, Terms & Jurisdiction
+          if (hasIntentMatch(words, clean,
+              ['terms', 'copyright', 'resell', 'commercial', 'reproduce', 'scan', 'legal', 'court', 'jurisdiction', 'law'],
+              ['terms of service', 'terms and conditions', 'can i resell', 'commercial use', 'usage rights'])) {
+              return {
+                  text: "Key points from our **Terms of Service**:\n• **Authenticity:** Every Original is 100% handmade colour pencil art (zero AI or digital filters).\n• **Valid Orders:** Submitting an order or tapping *'I Have Successfully Paid'* without paying marks the order as **Invalid / Cancelled**.\n• **Copyright:** Raja Gupta retains full copyright over all artworks and website content. Purchasing a piece gives you physical ownership for **personal display only** — copying, scanning, reselling, or commercial use is not permitted without written permission.\n• **Jurisdiction:** Governed by the laws of India (courts in **Deoghar, Jharkhand**).",
+                  actions: [
+                      { label: 'Read Terms of Service', view: 'terms' }
+                  ],
+                  followUps: ['payment', 'privacy', 'disclaimer']
+              };
+          }
+
+          // 8. Privacy Policy, Data Safety & Deletion Requests
+          if (hasIntentMatch(words, clean,
+              ['privacy', 'personal', 'delete', 'remove', 'selling', 'safe', 'secure'],
+              ['privacy policy', 'my data', 'data safe', 'delete my data', 'delete account', 'remove my data', 'card details', 'upi pin'])) {
+              return {
+                  text: "Your privacy is protected under our **Privacy Policy**:\n• **Minimal Data:** We only collect details needed to confirm & deliver your order (Name, Email, WhatsApp, Address/PIN, and Instagram ID for commissions).\n• **Payment Safety:** We never ask for or store your UPI PIN, bank password, or card numbers.\n• **Zero Data Selling:** Your contact details are never sold or shared with advertisers — only with courier partners for delivery.\n• **Data Deletion:** Email **rajaguptaarts@gmail.com** anytime to request removal of your saved account or contact data.",
+                  actions: [
+                      { label: 'Read Privacy Policy', view: 'privacy' }
+                  ],
+                  followUps: ['account_guest', 'terms', 'payment']
+              };
+          }
+
+          // 9. International Art Prints Inquiry
           if (hasIntentMatch(words, clean, [],
               ['international print', 'international prints', 'usd print', 'foreign print', 'abroad print', 'price on request', 'print shipping outside india', 'print in usa', 'print in uk', 'outside india print'])) {
               return topicToReply('intl_prints');
           }
-          // 3. Account, 30-Day Guest Mode, Login & Forgot Password
+
+          // 10. Account, 30-Day Guest Mode, Login & Forgot Password
           if (hasIntentMatch(words, clean,
               ['login', 'signin', 'signup', 'account', 'guest', 'forgot', 'password', 'reset', 'logout', 'expire', 'expired', 'sync', 'bhul'],
               ['guest mode', '30 days', '30 day', 'forgot password', 'reset password', 'password bhul', 'login kaise', 'sign in', 'sign up', 'log in', 'mandatory login'])) {
               return topicToReply('account_guest');
           }
-          // 4. Custom Commission
+
+          // 11. Custom Commission
           if (hasIntentMatch(words, clean,
               ['commission', 'comision', 'comison', 'custom', 'portrait', 'potrait', 'sketch', 'drawing', 'banwana', 'banwa', 'banane', 'banana', 'reference', 'photo', 'gift', 'advance', 'watercolor', 'oil', 'digital'],
               ['custom art', 'order portrait', 'apna photo', 'photo se', 'draw my', '50 percent', 'half payment'])) {
               return topicToReply('commission');
           }
-          // 5. Order History / Recovery
+
+          // 12. Order History / Recovery
           if (hasIntentMatch(words, clean,
               ['history', 'histori', 'histry', 'recover', 'recovery', 'past', 'purana', 'missing', 'lost', 'disappeared', 'gayab'],
               ['order history', 'find order', 'order id', 'not showing', 'nahi dikh', 'past orders'])) {
               return topicToReply('history');
           }
-          // 6. Damaged Parcel / 48-Hour Unboxing / Payment & Refunds
+
+          // 13. Damaged Parcel / 48-Hour Unboxing / Payment & Refunds
           if (hasIntentMatch(words, clean,
-              ['unboxing', 'damaged', 'damage', 'broken', 'torn', 'refund', 'cancel', 'cancellation', 'return', 'payment', 'paymnt', 'pay', 'upi', 'phonepe', 'gpay', 'paytm', 'razorpay', 'bank', 'scan', 'price', 'prise', 'cost', 'rate', 'rates', 'money', 'rupee', 'rupees', 'inr', 'usd', 'dollar', 'paisa', 'paise', 'currency'],
-              ['48 hour', '48 hours', 'unboxing video', '90 percent', 'how much', 'kitne ka', 'cash on delivery', 'cod', 'bank transfer', 'refund policy'])) {
+              ['unboxing', 'damaged', 'damage', 'broken', 'torn', 'refund', 'cancel', 'cancellation', 'return', 'payment', 'paymnt', 'pay', 'upi', 'phonepe', 'gpay', 'paytm', 'razorpay', 'bank', 'price', 'prise', 'cost', 'rate', 'rates', 'money', 'rupee', 'rupees', 'inr', 'usd', 'dollar', 'paisa', 'paise', 'currency'],
+              ['48 hour', '48 hours', 'unboxing video', '90 percent', 'how much', 'kitne ka', 'bank transfer', 'refund policy'])) {
               return topicToReply('payment');
           }
-          // 7. Delivery & Free Shipping
+
+          // 14. Delivery & Free Shipping
           if (hasIntentMatch(words, clean,
-              ['delivery', 'dilivery', 'deliver', 'shipping', 'shiping', 'ship', 'track', 'tracking', 'courier', 'post', 'parcel', 'dispatch', 'international', 'foreign', 'worldwide', 'usa', 'uk', 'abroad', 'videsh', 'pahuchega', 'pahunch', 'customs'],
+              ['delivery', 'dilivery', 'deliver', 'shipping', 'shiping', 'ship', 'track', 'tracking', 'courier', 'post', 'parcel', 'dispatch', 'international', 'foreign', 'worldwide', 'usa', 'uk', 'abroad', 'videsh', 'pahuchega', 'pahunch'],
               ['free delivery', 'free shipping', 'kitne din', 'how many days', 'how long', 'kab tak', 'kab aayega', 'shipping charge', 'delivery charge', 'delivery free'])) {
               return topicToReply('delivery');
           }
-          // 8. Packaging, Framing & Care Instructions
+
+          // 15. Packaging & Framing
           if (hasIntentMatch(words, clean,
-              ['packing', 'packaging', 'package', 'frame', 'framing', 'framed', 'unframed', 'tube', 'cardboard', 'bend', 'safe', 'waterproof', 'care', 'clean', 'cleaning', 'sunlight', 'moisture', 'humidity', 'store', 'storage'],
-              ['with frame', 'frame milega', 'safe delivery', 'care instructions', 'how to clean', 'how to store'])) {
+              ['packing', 'packaging', 'package', 'frame', 'framing', 'framed', 'unframed', 'tube', 'cardboard', 'bend', 'waterproof'],
+              ['with frame', 'frame milega', 'safe delivery'])) {
               return topicToReply('packaging');
           }
-          // 9. Sizes & Specifications
+
+          // 16. Sizes & Specifications
           if (hasIntentMatch(words, clean,
               ['size', 'sizes', 'dimension', 'dimensions', 'inch', 'inches', 'centimeter', 'paper', 'pencil', 'color', 'colour', 'quality', 'a3', 'a4', 'a5', 'bada', 'chota', 'sheet', 'signed', 'signature'],
               ['size guide', 'kitna bada', 'what size', 'paper size'])) {
               return topicToReply('sizes');
           }
-          // 10. Originals vs Prints
+
+          // 17. Originals vs Prints
           if (hasIntentMatch(words, clean,
               ['original', 'originals', 'print', 'prints', 'asli', 'handmade', 'authentic'],
               ['originals vs prints', 'original vs print', 'difference between'])) {
               return topicToReply('originals_vs_prints');
           }
-          // 11. Wishlist & Notifications
+
+          // 18. Wishlist & Notifications
           if (hasIntentMatch(words, clean,
               ['wishlist', 'wish', 'save', 'saved', 'bookmark', 'notification', 'notifications', 'offer', 'offers', 'discount', 'sale', 'announcement', 'share'],
               ['save to wishlist', 'my wishlist', 'any offer', 'any discount'])) {
               return topicToReply('wishlist_info');
           }
-          // 12. About Artist
+
+          // 19. About Artist & FAQ
           if (hasIntentMatch(words, clean,
-              ['about', 'artist', 'bio', 'story', 'deoghar', 'jharkhand', 'location', 'city', 'where'],
-              ['about the artist', 'who is raja', 'where are you from', 'kahan se ho'])) {
+              ['about', 'artist', 'bio', 'story', 'deoghar', 'jharkhand', 'location', 'city', 'where', 'faq', 'faqs'],
+              ['about the artist', 'who is raja', 'where are you from', 'kahan se ho', 'frequently asked'])) {
               return topicToReply('artist_info');
           }
-          // 13. How to Buy / Place Order
+
+          // 20. How to Buy / Place Order
           if (hasIntentMatch(words, clean,
               ['buy', 'purchase', 'order', 'ordr', 'cart', 'checkout', 'home', 'gallery', 'kharidna', 'kharide', 'khareed', 'shop', 'website', 'quantity', 'qty'],
               ['how to buy', 'how to order', 'order kaise', 'kaise le', 'kaise kare', 'place order'])) {
               return topicToReply('buy');
           }
-          // 14. Direct Contact / WhatsApp / Artist
+
+          // 21. Direct Contact / WhatsApp / Artist
           if (hasIntentMatch(words, clean,
               ['whatsapp', 'whtsap', 'whatsap', 'contact', 'contct', 'phone', 'number', 'call', 'owner', 'raja', 'instagram', 'insta', 'email', 'gmail', 'human', 'agent', 'talk', 'baat'],
               ['talk to', 'speak to', 'contact you', 'direct chat', 'call you'])) {
               return topicToReply('whatsapp');
           }
-          // 15. General Help / Issue
+
+          // 22. General Help / Issue
           if (hasIntentMatch(words, clean,
               ['help', 'heip', 'halp', 'support', 'suport', 'issue', 'problem', 'error', 'stuck', 'confused', 'madad', 'dikkat', 'assist'],
               ['help me', 'need help', 'please help'])) {
@@ -3632,7 +3738,8 @@
                   followUps: ['buy', 'delivery', 'commission']
               };
           }
-          // 16. Greetings
+
+          // 23. Greetings
           if (hasIntentMatch(words, clean, ['hi', 'hello', 'helo', 'hlo', 'hey', 'hii', 'hiii', 'namaste', 'hola'], ['good morning', 'good afternoon', 'good evening'])) {
               return {
                   text: "Hello! Welcome to **Raja Gupta Arts**. Tap the **Menu (☰)** button next to the message box to browse all topics, or type your question / **Order ID** anytime!",
@@ -3640,7 +3747,8 @@
                   noFeedback: true
               };
           }
-          // 17. Thanks / Done
+
+          // 24. Thanks / Done
           if (hasIntentMatch(words, clean, ['thanks', 'thank', 'thx', 'okay', 'ok', 'okk', 'great', 'awesome', 'perfect', 'nice', 'cool', 'bye', 'shukriya', 'dhanyawad'], ['thank you', 'got it', 'all good'])) {
               return {
                   text: "You're very welcome! Feel free to open **Menu (☰)** if you need anything else, or tap **End Chat** at the top whenever you're done.",
@@ -3649,12 +3757,13 @@
           }
 
           return {
-              text: "I'd love to help with that! Tap the **Menu (☰)** button next to the message box to explore quick topics (Originals, Prints, Free Delivery, Commissions, Refunds & Account), or message Raja directly on WhatsApp below:",
+              text: "I'd love to help with that! Tap the **Menu (☰)** button next to the message box to explore quick topics (Originals, Prints, Free Delivery, Commissions, Refunds, Care & Policies), or message Raja directly on WhatsApp below:",
               showWhatsApp: true,
               waText: `Hi Raja! I had a question on Raja Gupta Arts: "${rawStr.trim().slice(0, 180)}"`,
               followUps: ['buy', 'delivery', 'commission']
           };
       };
+
 
       const sendChatMessage = (userText, presetReply = null) => {
           const cleaned = String(userText || '').trim();
