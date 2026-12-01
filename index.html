@@ -6663,8 +6663,8 @@
              };
 
              try {
-                 await withOrderTimeout(db.collection('orders').add(finalPayload), 12000);
-                 sendSilentAlert(finalPayload); 
+                 const orderDocRef = await withOrderTimeout(db.collection('orders').add(finalPayload), 12000);
+                 sendSilentAlert({ ...finalPayload, orderDocId: orderDocRef.id });
                  
                  await addLocalOrder({
                      date: finalPayload.date,
