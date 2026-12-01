@@ -510,9 +510,16 @@
 
         const hashParams = new URLSearchParams(rawHash);
         const idToken = hashParams.get("id_token");
+        const returnedState = hashParams.get("state");
         const oauthError = hashParams.get("error");
 
         window.history.replaceState(null, document.title, window.location.pathname);
+
+        let expectedState = "";
+        try {
+            expectedState = window.sessionStorage.getItem('raja_oauth_state_v1') || "";
+            window.sessionStorage.removeItem('raja_oauth_state_v1');
+        } catch(err) {}
 
         if (oauthError) {
             document.documentElement.classList.remove('oauth-returning');
@@ -521,6 +528,12 @@
         }
 
         if (idToken) {
+            if (!expectedState || !returnedState || returnedState !== expectedState) {
+                document.documentElement.classList.remove('oauth-returning');
+                showStatus('error', 'Security Check Failed', 'Login session expired or invalid. Please tap Continue with Google again.');
+                return;
+            }
+
             isActiveLoginAttempt = true;
             isBusy = true;
             if (!navigator.onLine) {
