@@ -4094,7 +4094,7 @@
 
         msg += `<b>Total Final Payable:</b> ${escapeTgHtml(orderInfo.displayAmount)}\n`;
 
-        enqueueTelegram('order', msg, 'HTML');
+        enqueueTelegram('order', msg, 'HTML', orderInfo.orderId || ('COMM_' + (orderInfo.createdAt || Date.now())));
       };
 
 
