@@ -1640,6 +1640,14 @@
       
       const [activeSessions, setActiveSessions] = useState([]);
       
+      const [adminTab, setAdminTab] = useState('artworks');
+      const [adminArtSearch, setAdminArtSearch] = useState('');
+      const [adminOrderSearch, setAdminOrderSearch] = useState('');
+      const [adminOrderFilter, setAdminOrderFilter] = useState('all');
+      const [artCancelable, setArtCancelable] = useState(false);
+      const [annCancelable, setAnnCancelable] = useState(false);
+      const artTimerRef = useRef(null);
+      const annTimerRef = useRef(null);
       const [isDevicesOpen, setIsDevicesOpen] = useState(false);
       const [isOrdersOpen, setIsOrdersOpen] = useState(false);
       const [isBgManagerOpen, setIsBgManagerOpen] = useState(false); 
