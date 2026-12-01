@@ -10887,41 +10887,44 @@
                                               
 
 
-          {/* 💬 FULL-SCREEN AUTOMATED CHAT SUPPORT WINDOW */}
+          {/* 💬 FULL-SCREEN ROYAL STUDIO SUPPORT CHAT WINDOW (WITH TELEGRAM-STYLE MENU BUTTON) */}
           {isChatOpen && (
               <div
-                  className="fixed inset-0 z-[99990] bg-white flex flex-col w-full"
+                  className="fixed inset-0 z-[99990] bg-gradient-to-br from-[#efeaf6] via-[#f7f2fb] to-[#f7edf5] flex flex-col w-full"
                   style={{ height: '100dvh' }}
               >
-                  {/* Full-Screen Chat Header */}
-                  <div className="bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 px-4 md:px-6 py-3.5 md:py-4 text-white shrink-0 shadow-md">
-                      <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl md:text-2xl border border-white/30 relative shrink-0">
-                                  🎨
-                                  <span className="w-2.5 h-2.5 md:w-3 md:h-3 bg-emerald-400 border-2 border-purple-700 rounded-full absolute bottom-0 right-0"></span>
+                  {/* Royal Dark Studio Chat Header */}
+                  <div className="bg-gradient-to-r from-[#1b0f30] via-[#281347] to-[#160b29] px-3.5 md:px-6 py-3 md:py-3.5 text-white shrink-0 shadow-[0_4px_18px_rgba(27,15,48,0.22)] border-b border-purple-500/25">
+                      <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
+                              <div className="w-9 h-9 md:w-11 md:h-11 rounded-full bg-white/10 p-0.5 border border-purple-300/35 relative shrink-0 shadow-sm">
+                                  <img src="logo.png" alt="Raja Gupta Arts" className="w-full h-full rounded-full object-contain bg-white/95" />
+                                  <span className="w-2.5 h-2.5 bg-emerald-400 border-2 border-[#1b0f30] rounded-full absolute -bottom-0.5 -right-0.5"></span>
                               </div>
-                              <div className="min-w-0">
-                                  <h3 className="font-black text-sm md:text-lg leading-tight tracking-wide truncate">Raja Studio Assistant</h3>
-                                  <p className="text-[11px] md:text-xs text-purple-100 font-semibold flex items-center gap-1.5">
-                                      <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-emerald-300 rounded-full inline-block animate-pulse"></span>
-                                      Online • Instant Help
+                              <div className="min-w-0 text-left">
+                                  <h3 style={{ fontFamily: "'Playfair Display', serif" }} className="font-bold text-sm md:text-lg leading-tight tracking-wide truncate text-white">
+                                      Raja Studio Assistant
+                                  </h3>
+                                  <p className="text-[10px] md:text-xs text-purple-200/85 font-medium flex items-center gap-1.5 mt-0.5">
+                                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full inline-block animate-pulse"></span>
+                                      Online &bull; Official Studio Support
                                   </p>
                               </div>
                           </div>
-                          <div className="flex items-center gap-2 md:gap-3 shrink-0">
+                          <div className="flex items-center gap-2 shrink-0">
                               <button
                                   type="button"
                                   onClick={handleEndChat}
-                                  className="px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-white/20 hover:bg-rose-500 border border-white/30 text-white font-black text-[11px] md:text-sm transition active:scale-95 cursor-pointer"
+                                  className="px-3 md:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-rose-600/90 border border-white/20 text-purple-100 hover:text-white font-bold text-[10px] md:text-xs uppercase tracking-wider transition active:scale-95 cursor-pointer"
                               >
                                   End Chat
                               </button>
                               <button
                                   type="button"
-                                  onClick={() => setIsChatOpen(false)}
+                                  onClick={() => { setIsChatMenuOpen(false); setIsChatOpen(false); }}
                                   title="Minimize Chat"
-                                  className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-black text-sm md:text-base transition active:scale-90 cursor-pointer"
+                                  aria-label="Minimize Chat"
+                                  className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center font-bold text-xs md:text-sm text-white transition active:scale-90 cursor-pointer"
                               >
                                   ✕
                               </button>
@@ -10929,37 +10932,41 @@
                       </div>
                   </div>
 
-                  {/* Chat Messages Body */}
-                  <div className="flex-1 overflow-y-auto bg-gradient-to-b from-purple-50/60 via-white to-pink-50/40">
-                      <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-3.5 md:space-y-5">
+                  {/* Chat Messages Canvas */}
+                  <div
+                      onClick={() => { if (isChatMenuOpen) setIsChatMenuOpen(false); }}
+                      className="flex-1 overflow-y-auto"
+                  >
+                      <div className="max-w-3xl mx-auto px-3.5 md:px-6 py-4 md:py-6 space-y-3.5 md:space-y-4">
                           {chatMessages.map((msg, idx) => {
                               const isLatestBotMsg = msg.sender === 'bot' && idx === chatMessages.length - 1 && !isBotTyping;
+                              const isUser = msg.sender === 'user';
                               return (
-                                  <div key={msg.id} className="space-y-2 md:space-y-2.5">
-                                      <div className={`flex items-end gap-2 md:gap-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                          {msg.sender === 'bot' && (
-                                              <div className="w-7 h-7 md:w-9 md:h-9 rounded-full bg-purple-100 border border-purple-200 flex items-center justify-center text-xs md:text-base shrink-0 mb-0.5">
-                                                  🤖
+                                  <div key={msg.id} className="space-y-2 animate-chat-msg">
+                                      <div className={`flex items-end gap-2 md:gap-2.5 ${isUser ? 'justify-end' : 'justify-start'}`}>
+                                          {!isUser && (
+                                              <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-[#281347] to-[#7e22ce] border border-purple-300/60 flex items-center justify-center shrink-0 mb-0.5 shadow-sm select-none">
+                                                  <span style={{ fontFamily: "'Playfair Display', serif" }} className="text-xs md:text-sm font-bold text-white leading-none">R</span>
                                               </div>
                                           )}
-                                          <div className={`max-w-[85%] md:max-w-[75%] rounded-2xl px-3.5 md:px-5 py-2.5 md:py-3.5 shadow-sm text-xs md:text-base leading-relaxed ${
-                                              msg.sender === 'user'
-                                                  ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-sm font-semibold'
-                                                  : 'bg-white text-gray-800 border border-purple-100 rounded-bl-sm font-medium'
+                                          <div className={`max-w-[85%] md:max-w-[76%] rounded-2xl px-3.5 md:px-4.5 py-2.5 md:py-3 text-left text-xs md:text-sm leading-relaxed ${
+                                              isUser
+                                                  ? 'bg-gradient-to-r from-purple-700 to-pink-600 text-white rounded-br-sm shadow-[0_4px_14px_rgba(126,34,206,0.22)] font-medium'
+                                                  : 'bg-white/95 text-gray-700 border border-purple-200/80 rounded-bl-sm shadow-[0_4px_16px_rgba(30,17,54,0.06)] font-normal'
                                           }`}>
-                                              <p className="whitespace-pre-line">{msg.text}</p>
+                                              <p className="whitespace-pre-line">{renderChatText(msg.text, isUser)}</p>
 
                                               {/* Direct Page Action Buttons */}
-                                              {msg.sender === 'bot' && Array.isArray(msg.actions) && msg.actions.length > 0 && (
+                                              {!isUser && Array.isArray(msg.actions) && msg.actions.length > 0 && (
                                                   <div className="mt-2.5 md:mt-3 flex flex-wrap gap-1.5 md:gap-2">
                                                       {msg.actions.map((act, aIdx) => (
                                                           <button
                                                               key={aIdx}
                                                               type="button"
                                                               onClick={() => handleChatAction(act.view)}
-                                                              className="bg-purple-600 hover:bg-purple-700 text-white font-black text-[11px] md:text-sm py-1.5 md:py-2 px-3 md:px-4 rounded-xl shadow-sm transition active:scale-95 cursor-pointer"
+                                                              className="bg-purple-50 hover:bg-purple-700 text-purple-800 hover:text-white border border-purple-200/90 hover:border-purple-700 font-bold text-[11px] md:text-xs py-1.5 px-3 rounded-xl transition active:scale-95 cursor-pointer"
                                                           >
-                                                              {act.label} →
+                                                              {act.label} &rarr;
                                                           </button>
                                                       ))}
                                                   </div>
@@ -10971,30 +10978,30 @@
                                                       href={getStudioWaUrl(msg.waText || "Hi Raja! I came from Website Chat Support and need some help.")}
                                                       target="_blank"
                                                       rel="noopener noreferrer"
-                                                      className="mt-2.5 md:mt-3 inline-flex items-center justify-center gap-1.5 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs md:text-sm py-2.5 md:py-3 px-3 rounded-xl shadow transition active:scale-95"
+                                                      className="mt-2.5 md:mt-3 inline-flex items-center justify-center gap-1.5 w-full bg-[#25D366] hover:bg-emerald-600 text-white font-bold text-xs md:text-sm py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95"
                                                   >
-                                                      Chat with Raja on WhatsApp
+                                                      <span>Chat with Raja on WhatsApp</span>
                                                   </a>
                                               )}
 
-                                              <span className={`block text-[10px] md:text-xs mt-1.5 ${msg.sender === 'user' ? 'text-purple-100 text-right' : 'text-gray-400 text-left'}`}>
+                                              <span className={`block text-[9px] md:text-[10px] mt-1.5 ${isUser ? 'text-purple-100/90 text-right' : 'text-gray-400 text-left'}`}>
                                                   {msg.time}
                                               </span>
 
                                               {/* 👍 Helpful / 👎 Need More Help Feedback */}
-                                              {msg.sender === 'bot' && !msg.noFeedback && (
-                                                  <div className="mt-2 md:mt-2.5 pt-2 md:pt-2.5 border-t border-gray-100 flex items-center gap-2">
+                                              {!isUser && !msg.noFeedback && (
+                                                  <div className="mt-2 pt-2 border-t border-purple-100/80 flex items-center gap-2">
                                                       {msg.feedback === 'up' ? (
-                                                          <span className="text-[11px] md:text-xs font-bold text-emerald-600">✓ Thanks for your feedback!</span>
+                                                          <span className="text-[10px] md:text-xs font-bold text-emerald-700">✓ Thanks for your feedback!</span>
                                                       ) : msg.feedback === 'down' ? (
-                                                          <span className="text-[11px] md:text-xs font-bold text-gray-400">Connecting you to personal help...</span>
+                                                          <span className="text-[10px] md:text-xs font-medium text-gray-400">Connecting you to personal help...</span>
                                                       ) : (
                                                           <>
                                                               <button
                                                                   type="button"
                                                                   disabled={isBotTyping}
                                                                   onClick={() => handleChatFeedback(msg.id, 'up')}
-                                                                  className="text-[11px] md:text-xs font-bold text-gray-500 hover:text-emerald-600 bg-gray-50 hover:bg-emerald-50 border border-gray-200 hover:border-emerald-200 px-2.5 md:px-3.5 py-1 md:py-1.5 rounded-lg transition active:scale-95 cursor-pointer disabled:opacity-50"
+                                                                  className="text-[10px] md:text-xs font-bold text-gray-500 hover:text-emerald-700 bg-purple-50/50 hover:bg-emerald-50 border border-purple-100 hover:border-emerald-200 px-2.5 py-1 rounded-lg transition active:scale-95 cursor-pointer disabled:opacity-50"
                                                               >
                                                                   👍 Helpful
                                                               </button>
@@ -11002,7 +11009,7 @@
                                                                   type="button"
                                                                   disabled={isBotTyping}
                                                                   onClick={() => handleChatFeedback(msg.id, 'down')}
-                                                                  className="text-[11px] md:text-xs font-bold text-gray-500 hover:text-rose-600 bg-gray-50 hover:bg-rose-50 border border-gray-200 hover:border-rose-200 px-2.5 md:px-3.5 py-1 md:py-1.5 rounded-lg transition active:scale-95 cursor-pointer disabled:opacity-50"
+                                                                  className="text-[10px] md:text-xs font-bold text-gray-500 hover:text-rose-600 bg-purple-50/50 hover:bg-rose-50 border border-purple-100 hover:border-rose-200 px-2.5 py-1 rounded-lg transition active:scale-95 cursor-pointer disabled:opacity-50"
                                                               >
                                                                   👎 Need More Help
                                                               </button>
@@ -11013,9 +11020,9 @@
                                           </div>
                                       </div>
 
-                                      {/* Smart Follow-Up Suggestion Chips (Under Latest Bot Reply) */}
+                                      {/* Compact Follow-Up Suggestion Chips (Max 3 Relevant Chips) */}
                                       {isLatestBotMsg && Array.isArray(msg.followUps) && msg.followUps.length > 0 && (
-                                          <div className="pl-9 md:pl-12 flex flex-wrap gap-1.5 md:gap-2">
+                                          <div className="pl-9 md:pl-10 flex flex-wrap gap-1.5">
                                               {msg.followUps.map((fId) => {
                                                   const topic = getChatTopic(fId);
                                                   if (!topic) return null;
@@ -11024,9 +11031,9 @@
                                                           key={fId}
                                                           type="button"
                                                           onClick={() => handleChatTopicTap(topic)}
-                                                          className="bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 px-2.5 md:px-3.5 py-1 md:py-1.5 rounded-full text-[11px] md:text-xs font-bold shadow-sm transition active:scale-95 cursor-pointer"
+                                                          className="bg-white/95 hover:bg-purple-50 text-purple-800 border border-purple-200/90 px-2.5 md:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                                                       >
-                                                          {topic.label}
+                                                          {topic.icon} {topic.label}
                                                       </button>
                                                   );
                                               })}
@@ -11037,14 +11044,14 @@
                           })}
 
                           {isBotTyping && (
-                              <div className="flex items-end gap-2 md:gap-3 justify-start">
-                                  <div className="w-7 h-7 md:w-9 md:h-9 rounded-full bg-purple-100 border border-purple-200 flex items-center justify-center text-xs md:text-base shrink-0">
-                                      🤖
+                              <div className="flex items-end gap-2 md:gap-2.5 justify-start animate-chat-msg">
+                                  <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-[#281347] to-[#7e22ce] border border-purple-300/60 flex items-center justify-center shrink-0 shadow-sm select-none">
+                                      <span style={{ fontFamily: "'Playfair Display', serif" }} className="text-xs md:text-sm font-bold text-white leading-none">R</span>
                                   </div>
-                                  <div className="bg-white border border-purple-100 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
-                                      <span className="w-2 h-2 md:w-2.5 md:h-2.5 bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                                      <span className="w-2 h-2 md:w-2.5 md:h-2.5 bg-fuchsia-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                                      <span className="w-2 h-2 md:w-2.5 md:h-2.5 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                                  <div className="bg-white/95 border border-purple-200/80 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
+                                      <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-purple-700 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                                      <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-fuchsia-600 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                                      <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
                                   </div>
                               </div>
                           )}
@@ -11052,51 +11059,114 @@
                       </div>
                   </div>
 
-                  {/* Quick Question Buttons Strip */}
-                  <div className="px-3.5 md:px-6 pt-2.5 md:pt-3 pb-1.5 md:pb-2 bg-white border-t border-gray-100 shrink-0">
-                      <div className="max-w-4xl mx-auto">
-                          <p className="text-[10px] md:text-xs font-extrabold text-gray-400 uppercase tracking-wider mb-1.5 md:mb-2">Quick Questions</p>
-                          <div className="flex gap-1.5 md:gap-2 overflow-x-auto pb-1">
-                              {CHAT_QUICK_TOPICS.map((topic) => (
-                                  <button
-                                      key={topic.id}
-                                      type="button"
-                                      disabled={isBotTyping}
-                                      onClick={() => handleChatTopicTap(topic)}
-                                      className="shrink-0 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[11px] md:text-sm font-bold transition active:scale-95 cursor-pointer disabled:opacity-50"
-                                  >
-                                      {topic.label}
-                                  </button>
-                              ))}
+                  {/* Bottom Bar: Telegram-Style Pop-Up Menu + Clean Input */}
+                  <div className="bg-white/95 backdrop-blur-md border-t border-purple-200/80 shrink-0 relative z-20 shadow-[0_-4px_18px_rgba(30,17,54,0.06)]">
+                      {/* 📋 TELEGRAM-STYLE QUICK TOPICS MENU POPUP */}
+                      {isChatMenuOpen && (
+                          <div className="absolute bottom-full left-0 right-0 px-3 md:px-6 pb-2 z-30">
+                              <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-[0_12px_36px_rgba(27,15,48,0.18)] border border-purple-200/90 overflow-hidden animate-chat-menu">
+                                  <div className="bg-gradient-to-r from-[#1b0f30] via-[#281347] to-[#160b29] px-4 py-2.5 flex items-center justify-between text-white">
+                                      <div className="text-left">
+                                          <p className="text-xs md:text-sm font-bold tracking-wide">Quick Support Menu</p>
+                                          <p className="text-[9px] md:text-[10px] text-purple-200/80">Tap any topic for an instant answer</p>
+                                      </div>
+                                      <button
+                                          type="button"
+                                          onClick={() => setIsChatMenuOpen(false)}
+                                          className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center cursor-pointer transition active:scale-90"
+                                      >
+                                          ✕
+                                      </button>
+                                  </div>
+                                  <div className="max-h-[52dvh] overflow-y-auto divide-y divide-purple-100/75">
+                                      {CHAT_QUICK_TOPICS.map((topic) => (
+                                          <button
+                                              key={topic.id}
+                                              type="button"
+                                              disabled={isBotTyping}
+                                              onClick={() => handleChatTopicTap(topic)}
+                                              className="w-full px-3.5 md:px-4 py-2.5 md:py-3 flex items-center justify-between gap-3 text-left hover:bg-purple-50/80 active:bg-purple-100/70 transition cursor-pointer disabled:opacity-50 group"
+                                          >
+                                              <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
+                                                  <span className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-sm md:text-base shrink-0">
+                                                      {topic.icon}
+                                                  </span>
+                                                  <div className="min-w-0">
+                                                      <p className="text-xs md:text-sm font-bold text-gray-900 group-hover:text-purple-800 leading-tight truncate">
+                                                          {topic.label}
+                                                      </p>
+                                                      <p className="text-[10px] md:text-xs text-gray-500 mt-0.5 truncate">
+                                                          {topic.hint}
+                                                      </p>
+                                                  </div>
+                                              </div>
+                                              <span className="text-purple-400 group-hover:text-purple-700 text-sm font-bold shrink-0">&rsaquo;</span>
+                                          </button>
+                                      ))}
+                                  </div>
+                              </div>
                           </div>
-                      </div>
-                  </div>
+                      )}
 
-                  {/* Bottom Message Input Bar */}
-                  <form
-                      onSubmit={(e) => { e.preventDefault(); sendChatMessage(chatInput); }}
-                      className="p-3 md:p-4 bg-white border-t border-gray-100 shrink-0"
-                  >
-                      <div className="max-w-4xl mx-auto flex items-center gap-2 md:gap-3">
-                          <input
-                              type="text"
-                              value={chatInput}
-                              onChange={(e) => setChatInput(e.target.value)}
-                              placeholder="Type your question or Order ID..."
-                              className="flex-1 bg-gray-100 focus:bg-white border-2 border-transparent focus:border-purple-400 rounded-full px-4 md:px-5 py-2.5 md:py-3.5 text-xs md:text-base font-medium outline-none transition"
-                          />
-                          <button
-                              type="submit"
-                              disabled={!chatInput.trim() || isBotTyping}
-                              className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 md:px-7 py-2.5 md:py-3.5 rounded-full font-black text-xs md:text-base shadow-md active:scale-95 transition cursor-pointer disabled:opacity-40"
-                          >
-                              Send ➤
-                          </button>
-                      </div>
-                  </form>
+                      {/* Input Row: [☰ Menu] [Type message...] [Send] */}
+                      <form
+                          onSubmit={(e) => { e.preventDefault(); sendChatMessage(chatInput); }}
+                          className="px-3 py-2.5 md:px-6 md:py-3.5"
+                      >
+                          <div className="max-w-3xl mx-auto flex items-center gap-2 md:gap-2.5">
+                              {/* 3-Line Telegram-Style Menu Button */}
+                              <button
+                                  type="button"
+                                  onClick={() => {
+                                      if (chatInputRef.current) chatInputRef.current.blur();
+                                      setIsChatMenuOpen(prev => !prev);
+                                  }}
+                                  aria-label="Open Quick Support Menu"
+                                  title="Quick Support Menu"
+                                  className={`h-10 md:h-11 px-3 md:px-3.5 rounded-full flex items-center justify-center gap-1.5 font-bold text-xs md:text-sm shrink-0 transition active:scale-95 cursor-pointer border ${
+                                      isChatMenuOpen
+                                          ? 'bg-[#1b0f30] text-white border-[#1b0f30] shadow-md'
+                                          : 'bg-purple-50 hover:bg-purple-100 text-purple-900 border-purple-200/90'
+                                  }`}
+                              >
+                                  {isChatMenuOpen ? (
+                                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.4">
+                                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                      </svg>
+                                  ) : (
+                                      <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.4">
+                                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                                      </svg>
+                                  )}
+                                  <span className="hidden sm:inline">Menu</span>
+                              </button>
+
+                              <input
+                                  ref={chatInputRef}
+                                  type="text"
+                                  value={chatInput}
+                                  onFocus={() => setIsChatMenuOpen(false)}
+                                  onChange={(e) => setChatInput(e.target.value)}
+                                  placeholder="Message or Order ID..."
+                                  className="flex-1 min-w-0 bg-purple-50/60 focus:bg-white border border-purple-200/90 focus:border-purple-600 focus:ring-2 focus:ring-purple-200/50 rounded-full px-4 py-2.5 md:py-3 text-xs md:text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition"
+                              />
+
+                              <button
+                                  type="submit"
+                                  disabled={!chatInput.trim() || isBotTyping}
+                                  aria-label="Send message"
+                                  className="h-10 md:h-11 px-4 md:px-5 rounded-full bg-gradient-to-r from-purple-700 to-pink-600 text-white font-bold text-xs md:text-sm shadow-md hover:opacity-95 active:scale-95 transition cursor-pointer disabled:opacity-40 shrink-0 flex items-center justify-center gap-1"
+                              >
+                                  <span className="hidden sm:inline">Send</span>
+                                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                      <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                                  </svg>
+                              </button>
+                          </div>
+                      </form>
+                  </div>
               </div>
           )}
-
 
 
 
