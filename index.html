@@ -3963,6 +3963,9 @@
 
           window.rajaTgBusy = true;
           try {
+              const authUser = firebase.auth().currentUser;
+              const idToken = authUser ? await authUser.getIdToken().catch(() => '') : '';
+
               for (let item of queue) {
                   try {
                       const ctrl = new AbortController();
@@ -3974,12 +3977,13 @@
                               action: 'send_alert',
                               type: item.type || 'security',
                               message: item.text,
-                              parse_mode: item.parse_mode || 'HTML'
+                              parse_mode: item.parse_mode || 'HTML',
+                              idToken: idToken,
+                              orderKey: item.orderKey || ''
                           })
                       });
                       clearTimeout(timer);
                       if (res.ok) {
-                          // Sirf SUCCESS hone ke baad hi is message ko queue se hatayein
                           let latest = [];
                           try { latest = JSON.parse(window.localStorage.getItem('raja_tg_queue') || "[]"); } catch(e){}
                           window.localStorage.setItem('raja_tg_queue', JSON.stringify(latest.filter(q => q.id !== item.id)));
@@ -4001,14 +4005,15 @@
           return () => { window.removeEventListener('online', processTelegramQueue); clearInterval(interval); };
       }, []);
 
-      const enqueueTelegram = (type, text, parse_mode = 'HTML') => {
+      const enqueueTelegram = (type, text, parse_mode = 'HTML', orderKey = '') => {
           let queue = [];
           try { queue = JSON.parse(window.localStorage.getItem('raja_tg_queue') || "[]"); } catch(e){}
           if (!Array.isArray(queue)) queue = [];
-          queue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, type, text, parse_mode });
+          queue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, type, text, parse_mode, orderKey });
           window.localStorage.setItem('raja_tg_queue', JSON.stringify(queue));
           processTelegramQueue();
       };
+
 
       const sendLoginAlert = async (status, attemptedData, specificDev = null) => {
         const validEvents = ['SUCCESS_TRUSTED', 'SEND_OTP', 'NEW_DEVICE_VERIFIED', 'OTP_FAILED', 'FAILED', 'BLOCKED', 'SECURE_LOGOUT', 'TRUST_REVOKED'];
