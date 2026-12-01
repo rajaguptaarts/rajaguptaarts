@@ -11799,8 +11799,16 @@
                               setIsBgManagerOpen(false);
                               setEditArtId(null);
                               setEditAnnId(null);
-                              setUploadData({ title: '', desc: '', image: '', priceOriginal: '', priceOriginalOld: '', priceA3: '', priceA4: '', priceA5: '', isSold: false, customMockups: [] });
-                              setAnnTitle(''); setAnnMsg(''); setAnnHours('0'); setAnnShowTimer(false); setAnnCustomDate('');
+                              if (artTimerRef.current) { clearTimeout(artTimerRef.current); artTimerRef.current = null; }
+                              if (annTimerRef.current) { clearTimeout(annTimerRef.current); annTimerRef.current = null; }
+                              setArtCancelable(false); setAnnCancelable(false);
+                              setArtUploadStatus(''); setAnnUploadStatus('');
+                              setPendingArtPublish(null); setPendingArtUpdate(null);
+                              setPendingAnnPublish(null); setPendingAnnUpdate(null);
+                              setSavedBackgrounds([]); setSlipOrder(null);
+                              setAdminTab('artworks'); setAdminArtSearch(''); setAdminOrderSearch(''); setAdminOrderFilter('all');
+                              setUploadData({ title: '', desc: '', image: '', priceOriginal: '', priceOriginalOld: '', priceA3: '', priceA3Old: '', priceA4: '', priceA4Old: '', priceA5: '', priceA5Old: '', isSold: false, fakeLikes: '', realLikes: 0, customMockups: [], savedBgsList: [], savedBgAdjustments: {} });
+                              setAnnTitle(''); setAnnMsg(''); setAnnBanner(''); setRawAnnBanner(null); setAnnHours('0'); setAnnShowTimer(false); setAnnCustomDate('');
                               setSelectedBgs([]); setBgAdjustments({}); setPreviewMockups([]); setRawBgFile(null); setIsMediaModified(false);
 
                               // 4. Checkout, Commission & Payment Reset
