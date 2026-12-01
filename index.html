@@ -4246,16 +4246,16 @@
           return () => { window.removeEventListener('online', processTelegramQueue); clearInterval(interval); };
       }, []);
 
-      const enqueueTelegram = (type, text, parse_mode = 'HTML', orderKey = '') => {
+      const enqueueTelegram = (type, text, parse_mode = 'HTML', orderKey = '', orderDocId = '') => {
           let queue = [];
           try { queue = JSON.parse(window.localStorage.getItem('raja_tg_queue') || "[]"); } catch(e){}
           if (!Array.isArray(queue)) queue = [];
-          queue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, type, text, parse_mode, orderKey });
+          queue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, type, text, parse_mode, orderKey, orderDocId });
           window.localStorage.setItem('raja_tg_queue', JSON.stringify(queue));
           processTelegramQueue();
       };
 
-
+      
       const sendLoginAlert = async (status, attemptedData, specificDev = null) => {
         const validEvents = ['SUCCESS_TRUSTED', 'SEND_OTP', 'NEW_DEVICE_VERIFIED', 'OTP_FAILED', 'FAILED', 'BLOCKED', 'SECURE_LOGOUT', 'TRUST_REVOKED'];
         if (!status || !validEvents.includes(status)) return; 
