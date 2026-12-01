@@ -4400,21 +4400,15 @@
               }
             });
 
-            unsubBg = db.collection("RajaBackgrounds").onSnapshot(snap => {
-              if (snap) {
-                const allDocs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            unsubBg = db.collection("RajaBackgrounds").doc("artist_photo").onSnapshot(doc => {
+              const liveArtistPhoto = (doc && doc.exists && doc.data().image) ? doc.data().image : '';
+              setArtistPhoto(liveArtistPhoto);
+              try {
+                if (liveArtistPhoto) window.localStorage.setItem('raja_artist_photo_v1', liveArtistPhoto);
+                else window.localStorage.removeItem('raja_artist_photo_v1');
+              } catch(e) {}
+            }, () => {});
 
-                const artistDoc = allDocs.find(d => d.id === 'artist_photo' || d.isArtistPhoto);
-                const liveArtistPhoto = (artistDoc && artistDoc.image) ? artistDoc.image : '';
-                setArtistPhoto(liveArtistPhoto);
-                try {
-                  if (liveArtistPhoto) window.localStorage.setItem('raja_artist_photo_v1', liveArtistPhoto);
-                  else window.localStorage.removeItem('raja_artist_photo_v1');
-                } catch(e) {}
-
-                setSavedBackgrounds(allDocs.filter(d => d.id !== 'site_logo' && !d.isSiteLogo && d.id !== 'artist_photo' && !d.isArtistPhoto).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)));
-              }
-            });
 
         } catch (err) {
             console.log("Anti-Crash System Active");
