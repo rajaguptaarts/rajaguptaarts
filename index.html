@@ -3172,12 +3172,14 @@
       }, [sizeGuideMounted, isChatOpen, zoomArtMounted, slipOrder]);
 
 
-      // 💬 AUTOMATED CHAT SUPPORT BOT STATE & SMART LOGIC (v2: Actions, Follow-ups, Order Check, Feedback)
+      // 💬 AUTOMATED STUDIO SUPPORT ASSISTANT (v3: Royal Theme, Telegram-Style Menu, Updated Studio Policies)
       const [isChatOpen, setIsChatOpen] = useState(false);
+      const [isChatMenuOpen, setIsChatMenuOpen] = useState(false);
       const [chatInput, setChatInput] = useState('');
       const [isBotTyping, setIsBotTyping] = useState(false);
       const chatEndRef = useRef(null);
       const chatTimerRef = useRef(null);
+      const chatInputRef = useRef(null);
 
       const getChatTime = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
@@ -3193,6 +3195,20 @@
           return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
       };
 
+      const renderChatText = (text, isUser = false) => {
+          const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+          return parts.map((part, idx) => {
+              if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+                  return (
+                      <strong key={idx} className={isUser ? 'font-bold text-white' : 'font-bold text-gray-900'}>
+                          {part.slice(2, -2)}
+                      </strong>
+                  );
+              }
+              return <React.Fragment key={idx}>{part}</React.Fragment>;
+          });
+      };
+
       const [chatMessages, setChatMessages] = useState(() => {
           try {
               const saved = window.sessionStorage.getItem('raja_chat_session_v1');
@@ -3204,113 +3220,175 @@
       const CHAT_QUICK_TOPICS = [
           {
               id: 'check_order',
-              label: '🔍 Check My Order',
+              icon: '🔍',
+              label: 'Check My Order',
+              hint: 'Recent order or Order ID lookup',
               question: 'Check my recent order',
               isOrderCheck: true
           },
           {
               id: 'buy',
-              label: '🛒 How to Buy',
-              question: 'How do I buy an Original or Print?',
-              answer: "Buying from Raja Gupta Arts is simple:\n1. On Home, Originals, or Prints, tap any artwork card to open its full Detail Page.\n2. Swipe left/right on the main photo or tap thumbnails to view all angles (`1 / 4` to `4 / 4`), or tap 'Full view' to zoom.\n3. Choose your size/quantity, tap Add to Cart, then open Cart → Checkout and enter your Name, Email, WhatsApp, Country, PIN Code, and Address.\n4. Complete payment on Scan & Pay (UPI / PhonePe / GPay / Paytm) or confirm International order to get your instant Order ID.\n\nUse the currency button (₹ INR / $ USD) in the top-right header anytime to switch prices.",
+              icon: '🛒',
+              label: 'How to Buy',
+              hint: 'Steps for Originals, Prints & Cart',
+              question: 'How do I buy an Original or Art Print?',
+              answer: "Ordering from **Raja Gupta Arts** is easy:\n1. Open **Home**, **Originals**, or **Prints** and tap any artwork to view its Detail Page.\n2. Swipe left/right to see all angles (**1/4 to 4/4**) or tap **Full view** for HD zoom.\n3. Select your size & quantity (**1 piece** for Originals, **max 3** for Prints) and tap **Add to Cart**.\n4. Open **Cart → Proceed to Checkout** (sign in if prompted — your bag auto-resumes), fill in your delivery details, and complete payment to get your instant **Order ID**.\n\nUse the top-right **₹ INR / $ USD** button anytime to switch currencies.",
               actions: [
-                  { label: 'Go to Home', view: 'gallery' },
                   { label: 'View Originals', view: 'originals' },
                   { label: 'View Prints', view: 'prints' },
-                  { label: 'View Cart', view: 'cart' }
+                  { label: 'Open Cart', view: 'cart' }
               ],
               followUps: ['originals_vs_prints', 'delivery', 'payment']
           },
           {
               id: 'originals_vs_prints',
-              label: '🖼️ Originals vs Prints',
-              question: 'What is the difference between Originals and Prints?',
-              answer: "• Originals: Every original artwork is 100% handmade on A4 paper using artist-grade colour pencils (1-of-1 unique piece).\n• Art Prints: High-resolution prints available in A3, A4, and A5 sizes.\n\nOn Home, Originals and Art Prints are shown in two separate sections — and you can also open Originals or Prints directly from the Menu or Footer.",
+              icon: '🖼️',
+              label: 'Originals vs Prints',
+              hint: 'Handmade A4 vs HD archival prints',
+              question: 'What is the difference between Originals and Art Prints?',
+              answer: "• **Original Artworks:** Every original is a **1-of-1 piece**, 100% handcrafted on premium **A4 paper** using artist-grade colour pencils, **hand-signed by Raja Gupta**, and sealed in a **transparent waterproof & dust-free sheet**.\n• **Fine Art Prints:** High-resolution archival scans of Raja's original handmade artworks, available in **A3, A4, and A5** sizes with true-to-original colours.\n\nBoth are available in dedicated sections on Home and in the Menu.",
               actions: [
                   { label: 'Browse Originals', view: 'originals' },
                   { label: 'Browse Prints', view: 'prints' }
               ],
-              followUps: ['sizes', 'buy', 'wishlist_info']
+              followUps: ['sizes', 'delivery', 'buy']
+          },
+          {
+              id: 'delivery',
+              icon: '🚚',
+              label: 'Free Delivery & Shipping',
+              hint: 'India, Worldwide & International Prints',
+              question: 'What are the delivery charges and shipping timelines?',
+              answer: "• **Free Delivery across India** on all Originals, Art Prints, and Custom Commissions.\n• **Free Worldwide Shipping** on all **Original Artworks**.\n• **International Art Prints ($ USD):** Priced as **Price on Request** — simply tap **Inquire on WhatsApp** on any print page for an instant final quote including courier rates to your country.\n\n**Timelines:**\n• Dispatch: **2–4 working days** after payment verification (Commissions ship after final artwork approval).\n• India Delivery: **5–8 working days**.\n• International Delivery: **12–21 working days** (local customs/import duties, if any, are paid by the buyer).\n\nTracking details are shared via **WhatsApp & Email**.",
+              actions: [
+                  { label: 'Browse Originals', view: 'originals' },
+                  { label: 'Browse Prints', view: 'prints' }
+              ],
+              followUps: ['intl_prints', 'packaging', 'check_order']
+          },
+          {
+              id: 'intl_prints',
+              icon: '🌍',
+              label: 'International Prints',
+              hint: 'How outside-India print orders work',
+              question: 'How can international buyers order Fine Art Prints?',
+              answer: "When viewing in **$ USD**, Fine Art Prints show **Price on Request** because international courier rates vary by country.\n\n• Simply open any Art Print, select **A3, A4, or A5**, and tap **Inquire on WhatsApp** to get an instant final quote from Raja.\n• If you are ordering an **Original Artwork** internationally, you can checkout directly on the website with **Free Worldwide Shipping**!",
+              showWhatsApp: true,
+              waText: "Hello Raja Gupta! I am an international buyer and would like to inquire about Fine Art Print pricing and shipping to my country.",
+              actions: [
+                  { label: 'Browse Prints', view: 'prints' }
+              ],
+              followUps: ['delivery', 'originals_vs_prints', 'payment']
           },
           {
               id: 'commission',
-              label: '🎨 Custom Commission',
+              icon: '🎨',
+              label: 'Custom Commission',
+              hint: 'Handmade portrait booking & 50% advance',
               question: 'How do I book a Custom Commission?',
-              answer: "To request a custom handmade colour pencil portrait:\n1. Open Menu → Commission.\n2. Enter your Artwork Subject details, Instagram ID (required), Preferred Paper Size (A4 or A3), and Estimated Budget.\n3. Fill in your Shipping & Contact Details and submit your request.\n\nNo payment is collected on the website for commissions. Your request is saved under Commission in Order History, and Raja will reach out on WhatsApp / Instagram to review your reference photo and guide you further.",
+              answer: "Custom commissions are crafted strictly in **Colour Pencil** (no watercolor, oil, or digital art):\n1. Open **Menu → Commission** and fill in your **Subject Details**, **Instagram ID** (required), **Paper Size (A4 or A3)**, and **Estimated Budget** (A4 starts at **₹1,500 / $60**; A3 starts at **₹2,500 / $78**).\n2. Submit your shipping & contact details (no payment is collected on the website).\n\n**Important:** Your entered budget is only an **estimated request**, not a final price. Raja reviews your reference photo, faces, and details on **WhatsApp / Instagram** to confirm the final quote.\n• Payment: **50% advance** to confirm your slot & **50% balance** on final artwork approval before shipping.\n• Time: Usually **7–15 days**.",
               actions: [
-                  { label: 'Open Commission Form', view: 'commission' }
+                  { label: 'Book a Commission', view: 'commission' },
+                  { label: 'Read Refund Policy', view: 'refund' }
               ],
               followUps: ['sizes', 'delivery', 'whatsapp']
           },
           {
+              id: 'payment',
+              icon: '💳',
+              label: 'Payment & Refund Policy',
+              hint: 'UPI, Razorpay, 48-Hr Unboxing rule',
+              question: 'What are the Payment, Cancellation & Refund rules?',
+              answer: "• **Payment Methods:** **UPI (PhonePe, Google Pay, Paytm)**, **Bank Transfer**, and **Razorpay** (Indian & International).\n• **Cancellation:** Studio Orders can be cancelled **only before packing or dispatch starts** (refund in 5–7 working days).\n• **Originals & Commissions:** Original Artworks are strictly **non-returnable & non-refundable**. Commission 50% advance is non-refundable once drawing begins.\n• **Damaged Art Print Rule (48 Hours):** If a print arrives physically damaged, send a **continuous, unedited unboxing video** (starting from the sealed shipping label) within **48 hours of delivery** on WhatsApp or Email for a **90% refund** (10% shipping & handling deduction).",
+              actions: [
+                  { label: 'Full Refund Policy', view: 'refund' },
+                  { label: 'Terms of Service', view: 'terms' }
+              ],
+              followUps: ['delivery', 'packaging', 'whatsapp']
+          },
+          {
+              id: 'account_guest',
+              icon: '🔐',
+              label: 'Login & 30-Day Guest Mode',
+              hint: 'Account sync, checkout login & password reset',
+              question: 'How do Guest Mode, Account Login & Forgot Password work?',
+              answer: "• **30-Day Guest Mode:** You can browse, like, save to Wishlist, and add to Cart without logging in. Guest items stay saved on your browser for **30 days** before auto-clearing.\n• **Mandatory Login for Orders:** Signing in (**Continue with Google** or **Email & Password**) is required to checkout or submit a commission. Your Cart or Commission details **auto-resume** right after login, and your data syncs permanently across devices.\n• **Forgot Password:** On the Login page, enter your registered email and tap **Forgot Password?** — check your Inbox & Spam folder for the reset link.",
+              actions: [
+                  { label: 'Open Login Page', view: 'login' },
+                  { label: 'Privacy Policy', view: 'privacy' }
+              ],
+              followUps: ['history', 'wishlist_info', 'buy']
+          },
+          {
               id: 'sizes',
-              label: '📏 Sizes & Details',
-              question: 'What are the Artwork Sizes & Specifications?',
-              answer: "Each size displays its full 5-row specifications table (Artwork Type, Medium, Dimensions, Frame, Uniqueness) on the Detail Page:\n\n• Original Artwork (A4): 21.0 × 29.7 cm (8.3 × 11.7 in)\n• A3 Print: 29.7 × 42.0 cm (11.7 × 16.5 in)\n• A4 Print: 21.0 × 29.7 cm (8.3 × 11.7 in)\n• A5 Print: 14.8 × 21.0 cm (5.8 × 8.3 in)\n\nAll pieces ship unframed for safe transit.",
+              icon: '📏',
+              label: 'Sizes & Specifications',
+              hint: 'A5, A4, A3 dimensions & visual guide',
+              question: 'What are the artwork sizes and specifications?',
+              answer: "Every artwork Detail Page includes an **8-row specifications table** (Type, Medium, Dimensions, Frame, Protection/Print Quality, Signature/Colours, Ideal For & Uniqueness):\n\n• **Original Artwork (A4):** 21.0 × 29.7 cm (8.3 × 11.7 in)\n• **A3 Fine Art Print:** 29.7 × 42.0 cm (11.7 × 16.5 in)\n• **A4 Fine Art Print:** 21.0 × 29.7 cm (8.3 × 11.7 in)\n• **A5 Fine Art Print:** 14.8 × 21.0 cm (5.8 × 8.3 in)\n\nAll artworks and prints ship **unframed** for safe transit.",
               actions: [
                   { label: 'Open Size Guide', view: 'size_guide' }
               ],
-              followUps: ['originals_vs_prints', 'commission', 'packaging']
-          },
-          {
-              id: 'wishlist_info',
-              label: '🔖 Wishlist & Saving',
-              question: 'How does saving to Wishlist work?',
-              answer: "• On Originals: Tapping the bookmark icon directly saves or removes the Original A4 Colour Pencil item in your Wishlist.\n• On Prints: Tapping the bookmark icon opens the print size selector so you can save or remove A3, A4, or A5 prints.\n\nSign in with Google from the top-right profile icon to sync your Wishlist, Cart, and Order History across devices.",
-              actions: [
-                  { label: 'Open Wishlist', view: 'wishlist' }
-              ],
-              followUps: ['buy', 'history', 'originals_vs_prints']
-          },
-          {
-              id: 'delivery',
-              label: '🚚 Delivery & Shipping',
-              question: 'What is the Delivery Time & Shipping process?',
-              answer: "• Dispatch Time: Studio Orders ship within 2–4 working days after payment confirmation. Custom commissions ship after your final artwork approval.\n• India Delivery: 5–8 working days after dispatch.\n• International Delivery: 12–21 working days (worldwide shipping available; any local import/customs duties are paid by the buyer).\n\nTracking details are shared on WhatsApp / Email once dispatched.",
-              followUps: ['packaging', 'check_order', 'whatsapp']
+              followUps: ['originals_vs_prints', 'packaging', 'commission']
           },
           {
               id: 'packaging',
-              label: '📦 Packaging & Framing',
-              question: 'How are artworks packaged and are they framed?',
-              answer: "Every artwork and print is packed in a protective sleeve with rigid cardboard backing or a hard art tube so it stays safe, flat, and protected during transit.\n\nArtworks are shipped unframed so you can choose a frame that fits your space.",
-              followUps: ['delivery', 'buy', 'whatsapp']
+              icon: '📦',
+              label: 'Packaging, Framing & Care',
+              hint: 'Safe transit & artwork care tips',
+              question: 'How are artworks packed and how should I care for them?',
+              answer: "• **Safe Packaging:** Shipped **unframed** inside a protective sleeve with rigid cardboard backing or a hard art tube. Originals are also sealed in a **transparent waterproof & dust-free sheet**.\n• **Care Tips:** Always hold by the outer edges with clean, dry hands; frame behind clear glass or UV acrylic (with a thin mount); keep away from direct sunlight, damp walls, and moisture; clean only the outer frame glass with a dry microfiber cloth.",
+              actions: [
+                  { label: 'Care Instructions', view: 'care' }
+              ],
+              followUps: ['delivery', 'payment', 'sizes']
+          },
+          {
+              id: 'wishlist_info',
+              icon: '🔖',
+              label: 'Wishlist & Notifications',
+              hint: 'Saving favourites & live studio offers',
+              question: 'How do Wishlist and Studio Notifications work?',
+              answer: "• **Wishlist:** On Originals, tapping the bookmark icon directly saves/removes the Original A4 piece. On Prints, it opens a selector to save **A3, A4, or A5**.\n• **Notifications:** Open **Menu → Notifications** anytime for studio announcements, banners, and limited-time offers.\n• Sign in to keep your Wishlist synced permanently across all devices.",
+              actions: [
+                  { label: 'Open Wishlist', view: 'wishlist' },
+                  { label: 'View Notifications', view: 'public_notifications' }
+              ],
+              followUps: ['account_guest', 'buy', 'history']
           },
           {
               id: 'history',
-              label: '📋 Order History',
+              icon: '📋',
+              label: 'Order History & Recovery',
+              hint: 'View past orders or sync on new phone',
               question: 'How do I check or recover my Order History?',
-              answer: "Open Menu → My Orders anytime to view your Studio Orders and Commission requests.\n\nIf you switched devices or cleared browser data, tap the Profile icon at top-right → Login / Signup → Continue with Google (using your checkout Gmail), then open My Orders and tap Sync & Recover Past Orders.",
+              answer: "Open **Menu → My Orders** anytime to view all your Studio Orders & Commission requests (tap any **Order ID** to copy it, or tap **See Details** for the full bill summary).\n\n**Changed devices or cleared browser data?** Sign in with the same **Gmail** used at checkout, open **My Orders**, expand **Recover Order History**, and tap **Sync & Recover Past Orders**.",
               actions: [
-                  { label: 'Open My Orders', view: 'my_orders' }
+                  { label: 'Open My Orders', view: 'my_orders' },
+                  { label: 'Open Login Page', view: 'login' }
               ],
-              followUps: ['check_order', 'delivery', 'whatsapp']
+              followUps: ['check_order', 'account_guest', 'delivery']
           },
           {
               id: 'artist_info',
-              label: '👤 About the Artist',
+              icon: '👤',
+              label: 'About the Artist',
+              hint: 'Raja Gupta • Deoghar, Jharkhand',
               question: 'Tell me about the artist, Raja Gupta.',
-              answer: "Raja Gupta is a colour pencil portrait artist based in Deoghar, Jharkhand, India, creating 100% handcrafted realistic and devotional artworks on A4 paper under Raja Gupta Arts.",
+              answer: "**Raja Gupta** is a self-taught colour pencil portrait artist based in **Deoghar, Jharkhand, India**. Every original piece at **Raja Gupta Arts** is **100% handcrafted** layer by layer with zero AI, zero digital filters, and zero tracing.",
               actions: [
-                  { label: 'About the Artist', view: 'about' }
+                  { label: 'About the Artist', view: 'about' },
+                  { label: 'Read Full FAQ', view: 'faq' }
               ],
               followUps: ['originals_vs_prints', 'commission', 'whatsapp']
           },
-          {   
-              id: 'payment',
-              label: '💳 Payment & Refunds',
-              question: 'What are the Payment & Refund rules?',
-              answer: "• Studio Orders are verified by Raja after UPI payment confirmation (or Wise/Remitly/PayPal/Bank Transfer for International orders), and confirmation is sent on WhatsApp.\n• Because original artworks and custom commissions are handmade, cancellations and refunds follow our Refund Policy.\n• If any parcel ever arrives damaged, message us on WhatsApp within 48 hours with an unboxing video for immediate help.",
-              actions: [
-                  { label: 'View Refund Policy', view: 'refund' }
-              ],
-              followUps: ['buy', 'delivery', 'whatsapp']
-          },
           {
               id: 'whatsapp',
-              label: '💬 Talk to Artist',
-              question: 'I want to talk to the artist directly.',
-              answer: "Need personal help with an artwork, custom portrait, or order? Tap below to message Raja directly on WhatsApp.",
+              icon: '💬',
+              label: 'Talk to Artist',
+              hint: 'Direct WhatsApp, Instagram & Email',
+              question: 'I want to contact the artist directly.',
+              answer: "Need personal help with an artwork, custom portrait, or order? Tap below to message Raja directly on **WhatsApp**, DM on Instagram (**@rajaguptaarts**), or email **rajaguptaarts@gmail.com**.",
               showWhatsApp: true,
               followUps: ['buy', 'commission', 'check_order']
           }
@@ -3326,7 +3404,8 @@
               text: t.answer,
               actions: t.actions || [],
               followUps: t.followUps || [],
-              showWhatsApp: !!t.showWhatsApp
+              showWhatsApp: !!t.showWhatsApp,
+              waText: t.waText || ''
           };
       };
 
@@ -3361,7 +3440,7 @@
               if (found) {
                   const dispId = found.orderId || cleanId;
                   return {
-                      text: `Here are the details for your order ${dispId}:\n• Type: ${found.type === 'Gallery Purchase' ? 'Studio Order' : (found.type || 'Studio Order')}\n• Date: ${found.date || 'N/A'}${found.time ? ` • ${found.time}` : ''}\n• Items: ${formatChatOrderItems(found)}\n• Total: ${found.displayAmount || 'N/A'}\n\nFor live shipping or tracking updates, open My Orders or message Raja directly on WhatsApp.`,
+                      text: `Here are the details for order **${dispId}**:\n• **Type:** ${found.type === 'Gallery Purchase' ? 'Studio Order' : (found.type || 'Studio Order')}\n• **Date:** ${found.date || 'N/A'}${found.time ? ` • ${found.time}` : ''}\n• **Items:** ${formatChatOrderItems(found)}\n• **Total:** ${found.displayAmount || 'N/A'}\n\nFor live courier or tracking updates, open **My Orders** or message Raja directly on WhatsApp.`,
                       actions: [{ label: 'Open My Orders', view: 'my_orders' }],
                       showWhatsApp: true,
                       waText: `Hi Raja! I need an update regarding my order ${dispId}.`,
@@ -3369,8 +3448,11 @@
                   };
               }
               return {
-                  text: `I couldn't find ${cleanId} in this device's saved Order History.\n\nIf you placed this order on another phone or cleared browser data, open My Orders and sign in with Continue with Google (using your checkout Gmail) to recover it — or message Raja directly on WhatsApp below.`,
-                  actions: [{ label: 'Open My Orders', view: 'my_orders' }],
+                  text: `I couldn't find **${cleanId}** in this device's saved Order History.\n\nIf you placed this order on another device or cleared browser data, sign in with your checkout Gmail and tap **Sync & Recover Past Orders** inside **My Orders** — or message Raja directly on WhatsApp below.`,
+                  actions: [
+                      { label: 'Open My Orders', view: 'my_orders' },
+                      ...(!currentUser ? [{ label: 'Login to Sync', view: 'login' }] : [])
+                  ],
                   showWhatsApp: true,
                   waText: `Hi Raja! I am checking on my order ${cleanId}.`,
                   followUps: ['history', 'delivery']
@@ -3380,25 +3462,26 @@
           if (allOrders.length > 0) {
               const latest = allOrders[0];
               const extraLine = allOrders.length > 1
-                  ? `\n\nYou have ${allOrders.length} total orders saved. Tap below to view all.`
+                  ? `\n\nYou have **${allOrders.length} total orders** saved. Tap below to view all.`
                   : '';
               return {
-                  text: `Here is your most recent order saved on this device:\n• Order: ${latest.orderId || latest.type || 'Commission Request'}\n• Date: ${latest.date || 'N/A'}${latest.time ? ` • ${latest.time}` : ''}\n• Items: ${formatChatOrderItems(latest)}\n• Total: ${latest.displayAmount || 'N/A'}${extraLine}`,
+                  text: `Here is your most recent order:\n• **Order:** ${latest.orderId || latest.type || 'Commission Request'}\n• **Date:** ${latest.date || 'N/A'}${latest.time ? ` • ${latest.time}` : ''}\n• **Items:** ${formatChatOrderItems(latest)}\n• **Total:** ${latest.displayAmount || 'N/A'}${extraLine}`,
                   actions: [{ label: 'Open My Orders', view: 'my_orders' }],
                   followUps: ['delivery', 'history', 'whatsapp']
               };
           }
 
           return {
-              text: "There are no orders saved on this device yet.\n\nIf you already placed an order earlier, open My Orders and sign in with Continue with Google (using your checkout Gmail) to recover past orders — or go to Home to explore Originals and Prints!",
+              text: currentUser
+                  ? "There are no orders saved on this device yet.\n\nIf you placed an order earlier, open **My Orders** and tap **Sync & Recover Past Orders** — or explore Originals & Prints!"
+                  : "You are currently in **Guest Mode** with no orders saved on this device.\n\nSign in with your checkout Gmail to sync & recover past orders, or browse Originals and Art Prints!",
               actions: [
                   { label: 'Open My Orders', view: 'my_orders' },
-                  { label: 'Go to Home', view: 'gallery' }
+                  ...(!currentUser ? [{ label: 'Login / Sign Up', view: 'login' }] : [{ label: 'Explore Gallery', view: 'gallery' }])
               ],
-              followUps: ['buy', 'commission', 'history']
+              followUps: ['buy', 'commission', 'account_guest']
           };
       };
-
 
       // Typo-tolerant distance helper (supports spelling mistakes & Hinglish input silently)
       const calcWordDist = (a, b) => {
@@ -3446,108 +3529,130 @@
           const clean = rawStr.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
           const words = clean.split(' ').filter(Boolean);
 
+          // 0B. Strict Public Scope Guard (Zero internal/technical disclosures)
+          if (hasIntentMatch(words, clean,
+              ['admin', 'hack', 'hacker', 'hacking', 'backend', 'database', 'source', 'code', 'server', 'api', 'script', 'token', 'console', 'exploit'],
+              ['admin panel', 'admin login', 'source code', 'behind the scenes', 'how website works'])) {
+              return {
+                  text: "I can only assist with **Raja Gupta Arts** artworks, prints, custom commissions, shipping, policies, and customer orders.\n\nTap the **Menu (☰)** button below to explore all support topics!",
+                  followUps: ['buy', 'commission', 'delivery'],
+                  noFeedback: true
+              };
+          }
+
           // 1. Instant Own-Order Check
           if (hasIntentMatch(words, clean, [],
-              ['my order', 'my orders', 'last order', 'recent order', 'check order', 'check my order', 'order status', 'mera order', 'apna order', 'order dikhao', 'where is my order', 'kahan hai mera order'])) {
+              ['my order', 'my orders', 'last order', 'recent order', 'check order', 'check my order', 'order status', 'track order', 'track my order', 'mera order', 'apna order', 'order dikhao', 'where is my order', 'kahan hai mera order'])) {
               return buildOrderCheckReply('');
           }
-          // 2. Custom Commission
+          // 2. International Art Prints Inquiry
+          if (hasIntentMatch(words, clean, [],
+              ['international print', 'international prints', 'usd print', 'foreign print', 'abroad print', 'price on request', 'print shipping outside india', 'print in usa', 'print in uk', 'outside india print'])) {
+              return topicToReply('intl_prints');
+          }
+          // 3. Account, 30-Day Guest Mode, Login & Forgot Password
           if (hasIntentMatch(words, clean,
-              ['commission', 'comision', 'comison', 'custom', 'portrait', 'potrait', 'sketch', 'drawing', 'banwana', 'banwa', 'banane', 'banana', 'reference', 'photo', 'gift', 'handmade'],
-              ['custom art', 'order portrait', 'apna photo', 'photo se', 'draw my'])) {
+              ['login', 'signin', 'signup', 'account', 'guest', 'forgot', 'password', 'reset', 'logout', 'expire', 'expired', 'sync', 'bhul'],
+              ['guest mode', '30 days', '30 day', 'forgot password', 'reset password', 'password bhul', 'login kaise', 'sign in', 'sign up', 'log in', 'mandatory login'])) {
+              return topicToReply('account_guest');
+          }
+          // 4. Custom Commission
+          if (hasIntentMatch(words, clean,
+              ['commission', 'comision', 'comison', 'custom', 'portrait', 'potrait', 'sketch', 'drawing', 'banwana', 'banwa', 'banane', 'banana', 'reference', 'photo', 'gift', 'advance', 'watercolor', 'oil', 'digital'],
+              ['custom art', 'order portrait', 'apna photo', 'photo se', 'draw my', '50 percent', 'half payment'])) {
               return topicToReply('commission');
           }
-          // 3. Order History / Recovery
+          // 5. Order History / Recovery
           if (hasIntentMatch(words, clean,
               ['history', 'histori', 'histry', 'recover', 'recovery', 'past', 'purana', 'missing', 'lost', 'disappeared', 'gayab'],
-              ['order history', 'find order', 'order id', 'not showing', 'nahi dikh'])) {
+              ['order history', 'find order', 'order id', 'not showing', 'nahi dikh', 'past orders'])) {
               return topicToReply('history');
           }
-          // 4. Delivery / Shipping / Tracking
+          // 6. Damaged Parcel / 48-Hour Unboxing / Payment & Refunds
           if (hasIntentMatch(words, clean,
-              ['delivery', 'dilivery', 'deliver', 'shipping', 'shiping', 'ship', 'track', 'tracking', 'courier', 'post', 'parcel', 'dispatch', 'international', 'foreign', 'worldwide', 'usa', 'uk', 'abroad', 'videsh', 'pahuchega', 'pahunch'],
-              ['kitne din', 'how many days', 'how long', 'kab tak', 'kab aayega', 'shipping charge'])) {
-              return topicToReply('delivery');
-          }
-          // 5. Packaging & Framing
-          if (hasIntentMatch(words, clean,
-              ['packing', 'packaging', 'package', 'frame', 'framing', 'framed', 'unframed', 'tube', 'cardboard', 'bend', 'broken', 'damage', 'damaged', 'safe', 'waterproof'],
-              ['with frame', 'frame milega', 'safe delivery'])) {
-              return topicToReply('packaging');
-          }
-          // 6. Sizes & Art Quality
-          if (hasIntentMatch(words, clean,
-              ['size', 'sizes', 'dimension', 'dimensions', 'inch', 'inches', 'centimeter', 'paper', 'pencil', 'color', 'colour', 'quality', 'original', 'print', 'prints', 'a3', 'a4', 'a5', 'bada', 'chota', 'sheet'],
-              ['size guide', 'kitna bada', 'what size'])) {
-              return topicToReply('sizes');
-          }
-          // 7. Payment, Price & Refunds
-          if (hasIntentMatch(words, clean,
-              ['payment', 'paymnt', 'pay', 'upi', 'phonepe', 'gpay', 'paytm', 'scan', 'refund', 'cancel', 'cancellation', 'return', 'price', 'prise', 'cost', 'rate', 'rates', 'charge', 'charges', 'money', 'rupee', 'rupees', 'inr', 'usd', 'dollar', 'paisa', 'paise', 'kitna', 'currency'],
-              ['how much', 'kitne ka', 'cash on delivery', 'cod'])) {
+              ['unboxing', 'damaged', 'damage', 'broken', 'torn', 'refund', 'cancel', 'cancellation', 'return', 'payment', 'paymnt', 'pay', 'upi', 'phonepe', 'gpay', 'paytm', 'razorpay', 'bank', 'scan', 'price', 'prise', 'cost', 'rate', 'rates', 'money', 'rupee', 'rupees', 'inr', 'usd', 'dollar', 'paisa', 'paise', 'currency'],
+              ['48 hour', '48 hours', 'unboxing video', '90 percent', 'how much', 'kitne ka', 'cash on delivery', 'cod', 'bank transfer', 'refund policy'])) {
               return topicToReply('payment');
           }
-          // 7b. Originals vs Prints
+          // 7. Delivery & Free Shipping
           if (hasIntentMatch(words, clean,
-              ['original', 'originals', 'print', 'prints', 'asli'],
+              ['delivery', 'dilivery', 'deliver', 'shipping', 'shiping', 'ship', 'track', 'tracking', 'courier', 'post', 'parcel', 'dispatch', 'international', 'foreign', 'worldwide', 'usa', 'uk', 'abroad', 'videsh', 'pahuchega', 'pahunch', 'customs'],
+              ['free delivery', 'free shipping', 'kitne din', 'how many days', 'how long', 'kab tak', 'kab aayega', 'shipping charge', 'delivery charge', 'delivery free'])) {
+              return topicToReply('delivery');
+          }
+          // 8. Packaging, Framing & Care Instructions
+          if (hasIntentMatch(words, clean,
+              ['packing', 'packaging', 'package', 'frame', 'framing', 'framed', 'unframed', 'tube', 'cardboard', 'bend', 'safe', 'waterproof', 'care', 'clean', 'cleaning', 'sunlight', 'moisture', 'humidity', 'store', 'storage'],
+              ['with frame', 'frame milega', 'safe delivery', 'care instructions', 'how to clean', 'how to store'])) {
+              return topicToReply('packaging');
+          }
+          // 9. Sizes & Specifications
+          if (hasIntentMatch(words, clean,
+              ['size', 'sizes', 'dimension', 'dimensions', 'inch', 'inches', 'centimeter', 'paper', 'pencil', 'color', 'colour', 'quality', 'a3', 'a4', 'a5', 'bada', 'chota', 'sheet', 'signed', 'signature'],
+              ['size guide', 'kitna bada', 'what size', 'paper size'])) {
+              return topicToReply('sizes');
+          }
+          // 10. Originals vs Prints
+          if (hasIntentMatch(words, clean,
+              ['original', 'originals', 'print', 'prints', 'asli', 'handmade', 'authentic'],
               ['originals vs prints', 'original vs print', 'difference between'])) {
               return topicToReply('originals_vs_prints');
           }
-          // 7c. Wishlist / Save
+          // 11. Wishlist & Notifications
           if (hasIntentMatch(words, clean,
-              ['wishlist', 'wish', 'save', 'saved', 'bookmark'],
-              ['save to wishlist', 'my wishlist'])) {
+              ['wishlist', 'wish', 'save', 'saved', 'bookmark', 'notification', 'notifications', 'offer', 'offers', 'discount', 'sale', 'announcement', 'share'],
+              ['save to wishlist', 'my wishlist', 'any offer', 'any discount'])) {
               return topicToReply('wishlist_info');
           }
-          // 7d. About Artist
+          // 12. About Artist
           if (hasIntentMatch(words, clean,
-              ['about', 'artist', 'bio', 'story', 'deoghar'],
-              ['about the artist', 'who is raja'])) {
+              ['about', 'artist', 'bio', 'story', 'deoghar', 'jharkhand', 'location', 'city', 'where'],
+              ['about the artist', 'who is raja', 'where are you from', 'kahan se ho'])) {
               return topicToReply('artist_info');
           }
-          // 8. How to Buy / Place Order
+          // 13. How to Buy / Place Order
           if (hasIntentMatch(words, clean,
-              ['buy', 'purchase', 'order', 'ordr', 'cart', 'checkout', 'home', 'gallery', 'kharidna', 'kharide', 'khareed', 'shop', 'website'],
+              ['buy', 'purchase', 'order', 'ordr', 'cart', 'checkout', 'home', 'gallery', 'kharidna', 'kharide', 'khareed', 'shop', 'website', 'quantity', 'qty'],
               ['how to buy', 'how to order', 'order kaise', 'kaise le', 'kaise kare', 'place order'])) {
               return topicToReply('buy');
           }
-          // 9. Direct Contact / WhatsApp / Artist
+          // 14. Direct Contact / WhatsApp / Artist
           if (hasIntentMatch(words, clean,
-              ['whatsapp', 'whtsap', 'whatsap', 'contact', 'contct', 'phone', 'number', 'call', 'artist', 'owner', 'raja', 'instagram', 'insta', 'email', 'gmail', 'human', 'agent', 'talk', 'baat'],
-              ['talk to', 'speak to', 'contact you', 'direct chat'])) {
+              ['whatsapp', 'whtsap', 'whatsap', 'contact', 'contct', 'phone', 'number', 'call', 'owner', 'raja', 'instagram', 'insta', 'email', 'gmail', 'human', 'agent', 'talk', 'baat'],
+              ['talk to', 'speak to', 'contact you', 'direct chat', 'call you'])) {
               return topicToReply('whatsapp');
           }
-          // 10. General Help / Issue
+          // 15. General Help / Issue
           if (hasIntentMatch(words, clean,
               ['help', 'heip', 'halp', 'support', 'suport', 'issue', 'problem', 'error', 'stuck', 'confused', 'madad', 'dikkat', 'assist'],
               ['help me', 'need help', 'please help'])) {
               return {
-                  text: "I'm here to help! 😊 Please choose a topic below or message Raja directly on WhatsApp for personal assistance:",
+                  text: "I'm here to help! Tap the **Menu (☰)** button next to the message box to pick a topic, or message Raja directly on WhatsApp below:",
                   showWhatsApp: true,
-                  followUps: ['buy', 'commission', 'check_order']
+                  followUps: ['buy', 'delivery', 'commission']
               };
           }
-          // 11. Greetings
+          // 16. Greetings
           if (hasIntentMatch(words, clean, ['hi', 'hello', 'helo', 'hlo', 'hey', 'hii', 'hiii', 'namaste', 'hola'], ['good morning', 'good afternoon', 'good evening'])) {
               return {
-                  text: "Hello! 😊 How can I assist you today? Feel free to ask about Originals, Prints, Custom Commissions, Sizes, Delivery, Packaging, or your Order History.",
-                  followUps: ['buy', 'commission', 'check_order'],
+                  text: "Hello! Welcome to **Raja Gupta Arts**. Tap the **Menu (☰)** button next to the message box to browse all topics, or type your question / **Order ID** anytime!",
+                  followUps: ['buy', 'delivery', 'commission'],
                   noFeedback: true
               };
           }
-          // 12. Thanks / Done
+          // 17. Thanks / Done
           if (hasIntentMatch(words, clean, ['thanks', 'thank', 'thx', 'okay', 'ok', 'okk', 'great', 'awesome', 'perfect', 'nice', 'cool', 'bye', 'shukriya', 'dhanyawad'], ['thank you', 'got it', 'all good'])) {
               return {
-                  text: "You're welcome! 😊 Let me know if you have any other questions, or tap 'End Chat' at the top whenever you're done.",
+                  text: "You're very welcome! Feel free to open **Menu (☰)** if you need anything else, or tap **End Chat** at the top whenever you're done.",
                   noFeedback: true
               };
           }
 
           return {
-              text: "I'd love to help with that! 🙂 You can ask me about Buying Artworks, Custom Commissions, Sizes, Delivery Time, Packaging, Order History, or Payments — or tap below to message Raja directly on WhatsApp:",
+              text: "I'd love to help with that! Tap the **Menu (☰)** button next to the message box to explore quick topics (Originals, Prints, Free Delivery, Commissions, Refunds & Account), or message Raja directly on WhatsApp below:",
               showWhatsApp: true,
               waText: `Hi Raja! I had a question on Raja Gupta Arts: "${rawStr.trim().slice(0, 180)}"`,
-              followUps: ['buy', 'commission', 'check_order']
+              followUps: ['buy', 'delivery', 'commission']
           };
       };
 
@@ -3556,6 +3661,7 @@
           if (!cleaned) return;
           if (chatTimerRef.current) clearTimeout(chatTimerRef.current);
 
+          setIsChatMenuOpen(false);
           const userMsg = {
               id: 'u_' + Date.now(),
               sender: 'user',
@@ -3581,20 +3687,26 @@
                   noFeedback: !!replyObj.noFeedback,
                   feedback: null
               }]);
-          }, 650);
+          }, 600);
       };
 
       const handleChatTopicTap = (topicOrId) => {
           if (isBotTyping) return;
           const topic = typeof topicOrId === 'string' ? getChatTopic(topicOrId) : topicOrId;
           if (!topic) return;
+          setIsChatMenuOpen(false);
           sendChatMessage(topic.question, topicToReply(topic.id));
       };
 
       const handleChatAction = (targetView) => {
+          setIsChatMenuOpen(false);
           setIsChatOpen(false);
           if (targetView === 'size_guide') {
               openSizeGuide('original');
+              return;
+          }
+          if (targetView === 'login') {
+              window.location.href = 'login.html';
               return;
           }
           nav(targetView);
@@ -3611,7 +3723,7 @@
                       id: 'b_fb_' + Date.now(),
                       sender: 'bot',
                       time: getChatTime(),
-                      text: "Sorry I couldn't fully resolve that for you! Please tap below to connect directly with Raja on WhatsApp for personal assistance.",
+                      text: "Sorry I couldn't fully resolve that! Please tap below to connect directly with **Raja on WhatsApp** for personal assistance.",
                       showWhatsApp: true,
                       waText: "Hi Raja! I need personal assistance regarding my query on Raja Gupta Arts.",
                       noFeedback: true
@@ -3622,6 +3734,7 @@
 
       const handleEndChat = () => {
           if (chatTimerRef.current) clearTimeout(chatTimerRef.current);
+          setIsChatMenuOpen(false);
           setIsBotTyping(false);
           setChatInput('');
           setChatMessages([]);
@@ -3629,6 +3742,11 @@
           setIsChatOpen(false);
           showToast("Chat ended");
       };
+
+      // Chat band hote hi menu auto-close
+      useEffect(() => {
+          if (!isChatOpen) setIsChatMenuOpen(false);
+      }, [isChatOpen]);
 
       // Save chat during current website session (clears automatically when tab/site closes)
       useEffect(() => {
@@ -3641,7 +3759,6 @@
           } catch(e) {}
       }, [chatMessages]);
 
-      
       // Live typing welcome message on fresh open
       useEffect(() => {
           if (isChatOpen && chatMessages.length === 0) {
@@ -3652,10 +3769,10 @@
                       id: 'welcome_' + Date.now(),
                       sender: 'bot',
                       time: getChatTime(),
-                      text: "Hi! 👋 Welcome to Raja Gupta Arts Studio Support.\n\nNeed help with Home, Originals, Prints, Custom Commissions, Sizes, Wishlist, Delivery, or My Orders? Tap a quick button below or type your question!",
+                      text: "Welcome to **Raja Gupta Arts** Studio Support!\n\nTap the **Menu (☰)** button next to the message box to choose any topic (Originals, Prints, Free Delivery, Commissions, Refunds & Account), or simply type your question / **Order ID** below.",
                       noFeedback: true
                   }]);
-              }, 900);
+              }, 700);
           }
           return () => {
               if (isChatOpen && chatMessages.length === 0 && chatTimerRef.current) {
@@ -3664,14 +3781,12 @@
           };
       }, [isChatOpen]);
 
-
       useEffect(() => {
           if (isChatOpen && chatEndRef.current) {
               chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
           }
       }, [chatMessages, isBotTyping, isChatOpen]);
-
-              
+    
 
       const withOrderTimeout = (promise, ms = 12000) => Promise.race([
           promise,
