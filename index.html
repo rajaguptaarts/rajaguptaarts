@@ -11708,7 +11708,7 @@
                   Object.keys(pendingDeletes).length > 0 || !!pendingArtPublish || !!pendingArtUpdate || !!pendingAnnPublish || !!pendingAnnUpdate
               );
               const hasUnsavedAdminWork = isAdmin && !isAdminBusy && (
-                  !!editArtId || !!editAnnId || !!rawBgFile ||
+                  !!editArtId || !!editAnnId || !!rawBgFile || !!annBanner || !!rawAnnBanner ||
                   !!(uploadData.title && uploadData.title.trim()) || !!(uploadData.desc && uploadData.desc.trim()) || !!uploadData.image ||
                   !!(annTitle && annTitle.trim()) || !!(annMsg && annMsg.trim())
               );
