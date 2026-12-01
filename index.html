@@ -4614,17 +4614,34 @@
       }, [isLoadingGallery, isDataLoaded]);
 
 
-      // 🔒 ADMIN ONLY ORDERS (Aam visitors ke browser mein orders download nahi honge)
+      // 🔒 STRICT ADMIN-ONLY DATA LOADER (Orders, Backgrounds & Devices sirf Admin Login ke baad load honge)
       useEffect(() => {
         if (!isAdmin) {
             setOrders([]);
+            setSavedBackgrounds([]);
+            setActiveSessions([]);
+            setAdminOrderSearch('');
+            setAdminArtSearch('');
+            setAdminOrderFilter('all');
+            setSlipOrder(null);
             return;
         }
         const unsubAdminOrders = db.collection("orders").onSnapshot(snap => {
             if (snap) setOrders(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)));
         });
-        return () => unsubAdminOrders();
+        const unsubAdminBgs = db.collection("RajaBackgrounds").onSnapshot(snap => {
+            if (snap) {
+                const allDocs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                setSavedBackgrounds(
+                    allDocs
+                        .filter(d => d.id !== 'site_logo' && !d.isSiteLogo && d.id !== 'artist_photo' && !d.isArtistPhoto)
+                        .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0))
+                );
+            }
+        });
+        return () => { unsubAdminOrders(); unsubAdminBgs(); };
       }, [isAdmin]);
+
         
       
       // 🚨 FIX 1: GLOBAL ONLINE/OFFLINE TRACKER (Bounce Glitch Fixed)
