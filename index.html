@@ -2306,8 +2306,12 @@
           }
       };
 
+      const likeLockRef = useRef({});
       const handleLikeArt = (art) => {
           if (!activeUserId) { showToast("⏳ Wait, connecting securely..."); return; }
+          const now = Date.now();
+          if (likeLockRef.current[art.id] && (now - likeLockRef.current[art.id] < 500)) return;
+          likeLockRef.current[art.id] = now;
 
           const isLiked = userLikes.includes(art.id);
           const newLikes = isLiked ? userLikes.filter(id => id !== art.id) : [...userLikes, art.id];
