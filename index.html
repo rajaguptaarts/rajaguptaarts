@@ -3292,7 +3292,9 @@
               label: 'How to Buy',
               hint: 'Steps for Originals, Prints & Cart',
               question: 'How do I buy an Original or Art Print?',
-              answer: "Ordering from **Raja Gupta Arts** is easy:\n1. Open **Home**, **Originals**, or **Prints** and tap any artwork to view its Detail Page.\n2. Swipe left/right to see all angles (**1/4 to 4/4**) or tap **Full view** for HD zoom.\n3. Select your size & quantity (**1 piece** for Originals, **max 3** for Prints) and tap **Add to Cart**.\n4. Open **Cart → Proceed to Checkout** (sign in if prompted — your bag auto-resumes), fill in your delivery details, and complete payment to get your instant **Order ID**.\n\nUse the top-right **₹ INR / $ USD** button anytime to switch currencies.",
+              answer: currentUser
+                  ? "Ordering from **Raja Gupta Arts** is easy:\n1. Open **Home**, **Originals**, or **Prints** and tap any artwork to view its Detail Page.\n2. Swipe left/right to see all angles (**1/4 to 4/4**) or tap **Full view** for HD zoom.\n3. Select your size & quantity (**1 piece** for Originals, **max 3** for Prints) and tap **Add to Cart**.\n4. Open **Cart → Proceed to Checkout**, fill in your delivery details, and complete payment to get your instant **Order ID**.\n\nUse the top-right **₹ INR / $ USD** button anytime to switch currencies."
+                  : "Ordering from **Raja Gupta Arts** is easy:\n1. Open **Home**, **Originals**, or **Prints** and tap any artwork to view its Detail Page.\n2. Swipe left/right to see all angles (**1/4 to 4/4**) or tap **Full view** for HD zoom.\n3. Select your size & quantity (**1 piece** for Originals, **max 3** for Prints) and tap **Add to Cart**.\n4. Open **Cart → Proceed to Checkout** (sign in if prompted — your bag auto-resumes), fill in your delivery details, and complete payment to get your instant **Order ID**.\n\nUse the top-right **₹ INR / $ USD** button anytime to switch currencies.",
               actions: [
                   { label: 'View Originals', view: 'originals' },
                   { label: 'View Prints', view: 'prints' },
