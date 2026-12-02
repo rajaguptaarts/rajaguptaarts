@@ -6669,10 +6669,12 @@
           const finalPhoneStr = (checkoutData.phone || (activeDialCode && activeLocalPhone ? `${activeDialCode} ${activeLocalPhone}` : '')).trim();
 
           if (checkoutData.type === 'Commission') {
+             if (orderSubmitLockRef.current) return;
              if (!navigator.onLine) {
                  setOrderModal({ type: 'error', title: 'No Internet Connection', msg: 'Please turn on mobile data or Wi-Fi and try again.' });
                  return;
              }
+             orderSubmitLockRef.current = true;
              setIsValidating(true);
              setOrderModal({ type: 'loading', title: 'Submitting Request...', msg: 'Please wait while we securely save your commission request. Do not close or press back.' });
 
