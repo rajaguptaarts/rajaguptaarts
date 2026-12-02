@@ -7234,11 +7234,12 @@
         const finalAmountBase = checkoutData.amount;
 
         const finalizeOrder = async () => {
-          if (isValidating) return;
+          if (isValidating || orderSubmitLockRef.current) return;
           if (!navigator.onLine) {
               setOrderModal({ type: 'error', title: 'No Internet Connection', msg: 'Please turn on mobile data or Wi-Fi and try again.' });
               return;
           }
+          orderSubmitLockRef.current = true;
           setIsValidating(true);
           setOrderModal({ type: 'loading', title: 'Confirming Your Order...', msg: 'Please wait while we confirm your order and generate your Order ID. Do not close or press back.' });
 
@@ -7309,11 +7310,15 @@
 
               setOrderModal({ type: 'success', title: 'Order Confirmed!', msg: 'Generating your Order ID...' });
               setTimeout(() => {
+                  orderSubmitLockRef.current = false;
+                  setIsValidating(false);
                   setOrderModal(null);
                   setIsOrderPlaced(true);
               }, 650);
           } catch (err) {
               console.error("Gallery Order Save Failed:", err);
+              orderSubmitLockRef.current = false;
+              setIsValidating(false);
               setOrderModal({
                   type: 'error',
                   title: 'Order Not Confirmed',
@@ -7321,8 +7326,6 @@
                       ? 'Network is slow or connection timed out. Please tap Try Again.'
                       : ('Could not confirm your order. Please check your internet and tap Try Again. (' + (err.code || err.message || 'Network Error') + ')')
               });
-          } finally {
-              setIsValidating(false);
           }
         };
 
