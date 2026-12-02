@@ -3423,7 +3423,9 @@
               label: 'Wishlist & Notifications',
               hint: 'Saving favourites & live studio offers',
               question: 'How do Wishlist and Studio Notifications work?',
-              answer: "• **Wishlist:** On Originals, tapping the bookmark icon directly saves/removes the Original A4 piece. On Prints, it opens a selector to save **A3, A4, or A5**.\n• **Notifications:** Open **Menu → Notifications** anytime for studio announcements, banners, and limited-time offers.\n• Sign in to keep your Wishlist synced permanently across all devices.",
+              answer: currentUser
+                  ? "• **Wishlist:** On Originals, tapping the bookmark icon directly saves/removes the Original A4 piece. On Prints, it opens a selector to save **A3, A4, or A5**.\n• **Notifications:** Open **Menu → Notifications** anytime for studio announcements, banners, and limited-time offers.\n• Since you are signed in, your Wishlist stays synced permanently across all your devices."
+                  : "• **Wishlist:** On Originals, tapping the bookmark icon directly saves/removes the Original A4 piece. On Prints, it opens a selector to save **A3, A4, or A5**.\n• **Notifications:** Open **Menu → Notifications** anytime for studio announcements, banners, and limited-time offers.\n• Sign in to keep your Wishlist synced permanently across all devices.",
               actions: [
                   { label: 'Open Wishlist', view: 'wishlist' },
                   { label: 'View Notifications', view: 'public_notifications' }
@@ -3436,11 +3438,15 @@
               label: 'Order History & Recovery',
               hint: 'View past orders or sync on new phone',
               question: 'How do I check or recover my Order History?',
-              answer: "Open **Menu → My Orders** anytime to view all your Studio Orders & Commission requests (tap any **Order ID** to copy it, or tap **See Details** for the full bill summary).\n\n**Changed devices or cleared browser data?** Sign in with the same **Gmail** used at checkout, open **My Orders**, expand **Recover Order History**, and tap **Sync & Recover Past Orders**.",
-              actions: [
-                  { label: 'Open My Orders', view: 'my_orders' },
-                  { label: 'Open Login Page', view: 'login' }
-              ],
+              answer: currentUser
+                  ? `Open **Menu → My Orders** anytime to view all your Studio Orders & Commission requests (tap any **Order ID** to copy it, or tap **See Details** for the full bill summary).\n\n**Missing a past order?** You are already signed in as **${currentUser.email || 'your account'}** — simply open **My Orders**, expand **Recover Order History**, and tap **Sync & Recover Past Orders**.`
+                  : "Open **Menu → My Orders** anytime to view all your Studio Orders & Commission requests (tap any **Order ID** to copy it, or tap **See Details** for the full bill summary).\n\n**Changed devices or cleared browser data?** Sign in with the same **Gmail** used at checkout, open **My Orders**, expand **Recover Order History**, and tap **Sync & Recover Past Orders**.",
+              actions: currentUser
+                  ? [{ label: 'Open My Orders', view: 'my_orders' }]
+                  : [
+                      { label: 'Open My Orders', view: 'my_orders' },
+                      { label: 'Open Login Page', view: 'login' }
+                  ],
               followUps: ['check_order', 'account_guest', 'delivery']
           },
           {
