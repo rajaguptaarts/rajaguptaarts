@@ -4401,16 +4401,19 @@
 
 
       const shareSite = () => {
-        const shareData = {
-          title: 'Raja Gupta Arts | Professional Colour Pencil Studio',
-          text: 'Check out the highly detailed realistic colour pencil artworks by Raja Gupta! We ship worldwide.',
-          url: window.location.href
-        };
+        const siteUrl = window.location.origin + window.location.pathname;
+        const fullSiteMsg = `Check out Raja Gupta Arts — Realistic Colour Pencil Studio!\n\nExplore 100% Handmade Originals, HD Fine Art Prints & Custom Portraits with Free India Delivery & Worldwide Shipping.\n\n${siteUrl}`;
         if (navigator.share) {
-          navigator.share(shareData).catch(console.error);
+          navigator.share({
+            title: 'Raja Gupta Arts | Professional Colour Pencil Studio',
+            text: fullSiteMsg
+          }).catch(() => {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullSiteMsg)
+            .then(() => showToast("📄 Studio link copied to clipboard!"))
+            .catch(() => showToast("⚠️ Could not copy link."));
         } else {
-          navigator.clipboard.writeText(window.location.href);
-          showToast("📄 Studio link copied to clipboard!");
+          showToast("📄 Studio link: " + siteUrl);
         }
       };
 
