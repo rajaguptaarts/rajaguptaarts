@@ -9114,12 +9114,12 @@
                             </div>
 
                             <div className="flex gap-1.5 shrink-0">
-                              <button type="button" onClick={() => startEditAnn(ann)} className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 cursor-pointer" title="Edit">
+                              <button type="button" disabled={!!annUploadStatus || !!pendingDeletes[ann.id]} onClick={() => startEditAnn(ann)} className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Edit">
                                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
                               </button>
                               <button
                                 type="button"
-                                disabled={!!pendingDeletes[ann.id]}
+                                disabled={!!annUploadStatus || !!pendingDeletes[ann.id]}
                                 onClick={() => {
                                   openConfirm({
                                     icon: '🗑️',
@@ -9129,6 +9129,7 @@
                                     cancelText: 'Cancel',
                                     confirmText: 'Yes, Delete',
                                     onConfirm: () => {
+                                      if (editAnnId === ann.id) resetAnnForm();
                                       setPendingDeletes(prev => ({ ...prev, [ann.id]: { ...ann, _isAnn: true } }));
                                       db.collection('announcements').doc(ann.id).delete().then(() => {
                                         showToast("🗑️ Notification Deleted");
