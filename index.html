@@ -6725,6 +6725,8 @@
 
                  setOrderModal({ type: 'success', title: 'Request Submitted!', msg: 'Your commission request has been confirmed.' });
                  setTimeout(() => {
+                     orderSubmitLockRef.current = false;
+                     setIsValidating(false);
                      setOrderModal(null);
                      setCommissionInput({ subject: '', size: '', budget: '', instagram: '' });
                      setCheckoutData({ name: '', email: '', phone: '', phoneCode: '', phoneNumber: '', address: '', pin: '', city: '', state: '', country: 'India', type: '', itemDetails: null, amount: 0, instagram: '' });
@@ -6733,6 +6735,8 @@
                  }, 700);
              } catch (err) {
                  console.error("Commission Order Save Failed:", err);
+                 orderSubmitLockRef.current = false;
+                 setIsValidating(false);
                  setOrderModal({
                      type: 'error',
                      title: 'Submission Failed',
@@ -6740,9 +6744,8 @@
                          ? 'Network is slow or connection timed out. Please try again.'
                          : ('Could not save your request. Please check your internet and try again. (' + (err.code || err.message || 'Network Error') + ')')
                  });
-             } finally {
-                 setIsValidating(false);
              }
+
           } else {
              setIsOrderPlaced(false);
              nav('payment');
