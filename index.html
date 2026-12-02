@@ -3889,13 +3889,21 @@
 
       const handleChatAction = (targetView) => {
           setIsChatMenuOpen(false);
+          if (targetView === 'login') {
+              if (firebase.auth().currentUser) {
+                  showToast("✅ You are already logged in!");
+                  return;
+              }
+              setIsChatOpen(false);
+              try {
+                  window.localStorage.setItem('raja_pending_action_v1', JSON.stringify({ action: 'return_view', view, savedAt: Date.now() }));
+              } catch(e) {}
+              window.location.href = 'login.html';
+              return;
+          }
           setIsChatOpen(false);
           if (targetView === 'size_guide') {
               openSizeGuide('original');
-              return;
-          }
-          if (targetView === 'login') {
-              window.location.href = 'login.html';
               return;
           }
           nav(targetView);
