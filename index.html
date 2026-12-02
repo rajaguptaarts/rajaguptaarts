@@ -11563,9 +11563,9 @@
                                               <p className="whitespace-pre-line">{renderChatText(msg.text, isUser)}</p>
 
                                               {/* Direct Page Action Buttons */}
-                                              {!isUser && Array.isArray(msg.actions) && msg.actions.length > 0 && (
+                                              {!isUser && Array.isArray(msg.actions) && msg.actions.filter(act => !(act.view === 'login' && currentUser)).length > 0 && (
                                                   <div className="mt-2.5 md:mt-3 flex flex-wrap gap-1.5 md:gap-2">
-                                                      {msg.actions.map((act, aIdx) => (
+                                                      {msg.actions.filter(act => !(act.view === 'login' && currentUser)).map((act, aIdx) => (
                                                           <button
                                                               key={aIdx}
                                                               type="button"
