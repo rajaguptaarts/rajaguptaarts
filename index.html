@@ -4982,23 +4982,28 @@
             return;
         }
 
-        // 🔴 FIX: Amazon Style Live Price Sync during Checkout!
-        let total = items.reduce((sum, item) => {
-            const liveArt = artworks.find(a => a.id === item.id);
-            if (liveArt) {
-                let livePrice = liveArt.priceOriginal;
-                if (item.selectedSize.includes('A3') && liveArt.priceA3) livePrice = liveArt.priceA3;
-                else if (item.selectedSize.includes('A4') && liveArt.priceA4) livePrice = liveArt.priceA4;
-                else if (item.selectedSize.includes('A5') && liveArt.priceA5) livePrice = liveArt.priceA5;
-                return sum + (Number(livePrice) * (item.qty || 1));
-            }
-            return sum + ((Number(item.price) || 0) * (item.qty || 1));
-        }, 0);
+        
+        // 🔴 FIX: Exact Original vs Print Live Price Sync (OrderBill + Total Dono 100% Sync)
+        const syncedItems = (type === 'Studio Order' || type === 'Gallery Purchase')
+            ? items.map(item => {
+                const liveArt = artworks.find(a => a.id === item.id);
+                if (!liveArt) return item;
+                const isOrig = Boolean(item.selectedSize && item.selectedSize.includes('Original'));
+                let livePrice = liveArt.priceOriginal || liveArt.priceOriginalOld || item.price;
+                if (!isOrig) {
+                    if (item.selectedSize === 'Print A3' && (liveArt.priceA3 || liveArt.priceA3Old)) livePrice = liveArt.priceA3 || liveArt.priceA3Old;
+                    else if (item.selectedSize === 'Print A4' && (liveArt.priceA4 || liveArt.priceA4Old)) livePrice = liveArt.priceA4 || liveArt.priceA4Old;
+                    else if (item.selectedSize === 'Print A5' && (liveArt.priceA5 || liveArt.priceA5Old)) livePrice = liveArt.priceA5 || liveArt.priceA5Old;
+                }
+                return { ...item, price: Number(livePrice) || 0 };
+            })
+            : items;
+        let total = syncedItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (item.qty || 1)), 0);
         const initCountry = currency === 'USD' ? 'International' : 'India';
         const insta = (extraData && extraData.instagram) ? extraData.instagram : '';
         const autoEmail = (liveAuthUser.email || '').toLowerCase().trim();
         
-        setCheckoutData({ name: '', email: autoEmail, phone: '', address: '', pin: '', city: '', state: '', country: initCountry, type: type, itemDetails: items, amount: total, instagram: insta });
+        setCheckoutData({ name: '', email: autoEmail, phone: '', address: '', pin: '', city: '', state: '', country: initCountry, type: type, itemDetails: syncedItems, amount: total, instagram: insta });
 
         setIsValidating(false);
         nav('checkout_form');
