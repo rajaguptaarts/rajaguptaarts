@@ -8345,6 +8345,35 @@
         const commissionOrdersCount = activeOrdersList.filter(o => o.type === 'Commission').length;
         const liveNotificationsCount = announcements.filter(a => !a.expireAt || a.expireAt > Date.now()).length;
 
+        const getOrderTimestamp = (o) => {
+            if (!o) return 0;
+            if (typeof o.createdAt === 'number' && !isNaN(o.createdAt) && o.createdAt > 0) return o.createdAt;
+            if (o.createdAt && typeof o.createdAt.toMillis === 'function') return o.createdAt.toMillis();
+            if (o.createdAt && typeof o.createdAt.seconds === 'number') return o.createdAt.seconds * 1000;
+            if (typeof o.createdAt === 'string' && /^\d+$/.test(o.createdAt.trim())) return Number(o.createdAt.trim());
+            const dateStr = String(o.date || '').trim();
+            const dMatch = dateStr.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (dMatch) {
+                const day = parseInt(dMatch[1], 10);
+                const month = parseInt(dMatch[2], 10) - 1;
+                let year = parseInt(dMatch[3], 10);
+                if (year < 100) year += 2000;
+                let hours = 0, mins = 0;
+                const timeStr = String(o.time || '').trim().toLowerCase();
+                const tMatch = timeStr.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i);
+                if (tMatch) {
+                    hours = parseInt(tMatch[1], 10);
+                    mins = parseInt(tMatch[2], 10);
+                    const mer = (tMatch[4] || '').toLowerCase();
+                    if (mer === 'pm' && hours < 12) hours += 12;
+                    if (mer === 'am' && hours === 12) hours = 0;
+                }
+                const ts = new Date(year, month, day, hours, mins).getTime();
+                if (!isNaN(ts)) return ts;
+            }
+            return 0;
+        };
+
         const baseFilteredOrders = adminOrderFilter === 'archived'
             ? archivedOrdersList
             : adminOrderFilter === 'studio'
@@ -8354,7 +8383,7 @@
                     : activeOrdersList;
 
         const cleanOrderQ = adminOrderSearch.trim().toLowerCase();
-        const displayedOrders = cleanOrderQ
+        const searchedOrders = cleanOrderQ
             ? baseFilteredOrders.filter(o => {
                 const itemsStr = Array.isArray(o.itemDetails)
                     ? o.itemDetails.map(it => `${it.title || ''} ${it.selectedSize || ''}`).join(' ')
@@ -8366,6 +8395,12 @@
                 return haystack.includes(cleanOrderQ);
             })
             : baseFilteredOrders;
+
+        const displayedOrders = [...searchedOrders].sort((a, b) => {
+            const diff = getOrderTimestamp(b) - getOrderTimestamp(a);
+            return adminOrderSort === 'oldest' ? -diff : diff;
+        });
+
 
         const allDisplayArtworks = [...artworks, ...Object.values(pendingDeletes).filter(p => p && p._isArt && !artworks.some(a => a.id === p.id))]
             .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
