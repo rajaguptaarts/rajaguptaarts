@@ -9212,7 +9212,7 @@
                   </div>
                   {adminOrderFilter !== 'archived' && activeOrdersList.length > 0 && (
                     <button type="button" onClick={clearAllOrders} className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3.5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer shrink-0">
-                      📦 Archive All Active ({activeOrdersList.length})
+                      📦 Archive All Orders ({activeOrdersList.length})
                     </button>
                   )}
                 </div>
@@ -9220,7 +9220,7 @@
                 {/* 4 Clean Filter Pills */}
                 <div className="flex items-center gap-1.5 md:gap-2 overflow-x-auto pb-1 hide-scrollbar">
                   {[
-                    { id: 'all', label: 'All Active', count: activeOrdersList.length },
+                    { id: 'all', label: 'All Orders', count: activeOrdersList.length },
                     { id: 'studio', label: 'Studio Orders', count: studioOrdersCount },
                     { id: 'commission', label: 'Commissions', count: commissionOrdersCount },
                     { id: 'archived', label: 'Archived', count: archivedOrdersList.length }
@@ -9242,6 +9242,34 @@
                     </button>
                   ))}
                 </div>
+
+                {/* Date & Time Sort Strip (Newest / Oldest — Works on All 4 Tabs) */}
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-purple-100/80">
+                  <span className="text-[10px] md:text-xs font-bold text-gray-500">
+                    Showing <strong className="text-gray-800">{displayedOrders.length}</strong> {displayedOrders.length === 1 ? 'order' : 'orders'}
+                  </span>
+                  <div className="inline-flex items-center bg-purple-50/80 p-0.5 rounded-lg border border-purple-200/80">
+                    <button
+                      type="button"
+                      onClick={() => setAdminOrderSort('newest')}
+                      className={`px-2.5 py-1 rounded-md text-[10px] md:text-xs font-bold transition cursor-pointer ${
+                        adminOrderSort === 'newest' ? 'bg-gray-900 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      ↓ Newest
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAdminOrderSort('oldest')}
+                      className={`px-2.5 py-1 rounded-md text-[10px] md:text-xs font-bold transition cursor-pointer ${
+                        adminOrderSort === 'oldest' ? 'bg-gray-900 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      ↑ Oldest
+                    </button>
+                  </div>
+                </div>
+
 
                 {/* Orders Cards List */}
                 {displayedOrders.length === 0 ? (
