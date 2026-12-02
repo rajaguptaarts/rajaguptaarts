@@ -4163,6 +4163,7 @@
 
       const [checkoutData, setCheckoutData] = useState({ name: '', email: '', phone: '', address: '', pin: '', city: '', state: '', country: 'India', type: '', itemDetails: null, amount: 0, instagram: '' });
       const [isValidating, setIsValidating] = useState(false);
+      const orderSubmitLockRef = useRef(false);
       const [artUploadStatus, setArtUploadStatus] = useState(''); // 🚨 Artwork ka apna switch
       const [annUploadStatus, setAnnUploadStatus] = useState(''); // 🚨 Announcement ka apna switch
       
