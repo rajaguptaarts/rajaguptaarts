@@ -2325,28 +2325,68 @@
       const shareArtwork = (art, mode = 'original', sizeId = null) => {
         if (!art || !art.id) return;
         const baseUrl = window.location.origin + window.location.pathname;
+        const isPrint = mode === 'print';
+        const cleanSize = (sizeId && ['a3', 'a4', 'a5'].includes(sizeId)) ? sizeId : (isPrint ? 'a4' : null);
+
         let query = `?art=${encodeURIComponent(art.id)}`;
-        if (mode === 'print') {
-            query += '&mode=print';
-            if (sizeId && ['a3', 'a4', 'a5'].includes(sizeId)) query += `&size=${sizeId}`;
+        if (isPrint) {
+            query += `&mode=print&size=${cleanSize}`;
         }
         const shareUrl = baseUrl + query;
-        const formatLabel = mode === 'print'
-            ? `${sizeId ? sizeId.toUpperCase() + ' ' : ''}Fine Art Print`
-            : '100% Handmade A4 Colour Pencil Original';
+
+        let livePrice = 0, oldPrice = 0;
+        if (!isPrint) {
+            livePrice = Number(art.priceOriginal || art.priceOriginalOld) || 0;
+            oldPrice = art.priceOriginal ? (Number(art.priceOriginalOld) || 0) : 0;
+        } else if (cleanSize === 'a3') {
+            livePrice = Number(art.priceA3 || art.priceA3Old) || 0;
+            oldPrice = art.priceA3 ? (Number(art.priceA3Old) || 0) : 0;
+        } else if (cleanSize === 'a5') {
+            livePrice = Number(art.priceA5 || art.priceA5Old) || 0;
+            oldPrice = art.priceA5 ? (Number(art.priceA5Old) || 0) : 0;
+        } else {
+            livePrice = Number(art.priceA4 || art.priceA4Old) || 0;
+            oldPrice = art.priceA4 ? (Number(art.priceA4Old) || 0) : 0;
+        }
+
+        const isIntlPrint = isPrint && currency === 'USD';
+        const hasDiscount = !isIntlPrint && !(!isPrint && art.isSold) && oldPrice > livePrice && livePrice > 0;
+        const savePct = hasDiscount ? Math.round(((oldPrice - livePrice) / oldPrice) * 100) : 0;
+
+        let detailLine = '';
+        if (!isPrint) {
+            if (art.isSold) {
+                detailLine = `1-of-1 Handmade Colour Pencil Original crafted by Raja Gupta.`;
+            } else if (savePct > 0) {
+                detailLine = `100% Handmade Colour Pencil Original — Save ${savePct}% OFF right now with Free Worldwide Delivery!`;
+            } else {
+                detailLine = `100% Handmade Colour Pencil Original — Free Delivery across India & Worldwide!`;
+            }
+        } else {
+            const sizeLabel = cleanSize.toUpperCase();
+            if (isIntlPrint) {
+                detailLine = `HD Archival Fine Art Print in ${sizeLabel} Size — crafted from the original handmade artwork.`;
+            } else if (savePct > 0) {
+                detailLine = `HD Fine Art Print in ${sizeLabel} Size — Save ${savePct}% OFF right now with Free India Delivery!`;
+            } else {
+                detailLine = `HD Fine Art Print in ${sizeLabel} Size — Museum-quality print with Free India Delivery!`;
+            }
+        }
+
         const shareTitle = `${art.title} | Raja Gupta Arts`;
-        const shareText = `✨ ${art.title} (${formatLabel}) by Raja Gupta Arts — view artwork & details:`;
+        const fullShareMsg = `Check out "${art.title}" on Raja Gupta Arts!\n\n${detailLine}\n\n${shareUrl}`;
 
         if (navigator.share) {
-            navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(() => {});
+            navigator.share({ title: shareTitle, text: fullShareMsg }).catch(() => {});
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(`${shareText}\n${shareUrl}`)
+            navigator.clipboard.writeText(fullShareMsg)
                 .then(() => showToast("🔗 Smart artwork link copied! Ready to share."))
                 .catch(() => showToast("⚠️ Could not copy link."));
         } else {
             showToast("🔗 Link ready: " + shareUrl);
         }
       };
+
 
       // HARDWARE FINGERPRINT (Strictly for Security / BlockedHackers Only)
       useEffect(() => {
