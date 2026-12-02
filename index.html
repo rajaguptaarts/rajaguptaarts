@@ -3368,11 +3368,23 @@
               ],
               followUps: ['delivery', 'packaging', 'whatsapp']
           },
-          {
+          currentUser ? {
+              id: 'account_guest',
+              icon: '✅',
+              label: 'My Account & Sync',
+              hint: 'Signed-in status, cloud sync & logout',
+              question: 'Check my account & sync status',
+              answer: `You are already logged in as **${currentUser.email || 'your account'}**!\n\n• **Permanent Cloud Sync:** Your Cart, Wishlist, Likes, and Order History are safely synced across all your devices (no 30-day guest expiry).\n• **Direct Checkout:** You can place Studio Orders and Commission requests right away.\n• **How to Logout:** Tap your profile icon at the top-right corner and select **Logout**.`,
+              actions: [
+                  { label: 'Open My Orders', view: 'my_orders' },
+                  { label: 'Privacy Policy', view: 'privacy' }
+              ],
+              followUps: ['history', 'wishlist_info', 'buy']
+          } : {
               id: 'account_guest',
               icon: '🔐',
               label: 'Login & 30-Day Guest Mode',
-              hint: 'Account sync, checkout login & password reset',
+              hint: 'Sign in to save permanently & checkout',
               question: 'How do Guest Mode, Account Login & Forgot Password work?',
               answer: "• **30-Day Guest Mode:** You can browse, like, save to Wishlist, and add to Cart without logging in. Guest items stay saved on your browser for **30 days** before auto-clearing.\n• **Mandatory Login for Orders:** Signing in (**Continue with Google** or **Email & Password**) is required to checkout or submit a commission. Your Cart or Commission details **auto-resume** right after login, and your data syncs permanently across devices.\n• **Forgot Password:** On the Login page, enter your registered email and tap **Forgot Password?** — check your Inbox & Spam folder for the reset link.",
               actions: [
