@@ -4740,6 +4740,52 @@
         return () => { unsubAdminOrders(); unsubAdminBgs(); };
       }, [isAdmin]);
 
+      // ⏱️ ADMIN 30-MINUTE INACTIVITY AUTO-LOCK (Security Session Timeout)
+      const adminBusyRef = useRef(false);
+      useEffect(() => {
+        adminBusyRef.current = Boolean(
+            artUploadStatus || annUploadStatus || isBgUploading || isGeneratingPreview || Object.keys(pendingDeletes).length > 0
+        );
+      }, [artUploadStatus, annUploadStatus, isBgUploading, isGeneratingPreview, pendingDeletes]);
+
+      useEffect(() => {
+        if (!isAdmin) return;
+        const ADMIN_IDLE_MS = 30 * 60 * 1000;
+        let idleTimer = null;
+
+        const resetIdleTimer = () => {
+            if (idleTimer) clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (adminBusyRef.current) {
+                    resetIdleTimer();
+                    return;
+                }
+                setIsAdmin(false);
+                setAdminStep(1);
+                setPassword('');
+                setOtpInput('');
+                setOtpTimeLeft(0);
+                setSlipOrder(null);
+                const devId = window.localStorage.getItem('raja_device_id');
+                if (devId) {
+                    db.collection('adminSessions').doc(devId).update({ lastSeen: Date.now(), isOnline: false }).catch(() => {});
+                    db.collection('trustedDevices').doc(devId).update({ lastSeen: Date.now(), isOnline: false }).catch(() => {});
+                }
+                showToast("🔒 Admin session auto-locked after 30 minutes of inactivity.");
+            }, ADMIN_IDLE_MS);
+        };
+
+        const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+        events.forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+        resetIdleTimer();
+
+        return () => {
+            if (idleTimer) clearTimeout(idleTimer);
+            events.forEach(ev => window.removeEventListener(ev, resetIdleTimer));
+        };
+      }, [isAdmin]);
+
+
         
       
       // 🚨 FIX 1: GLOBAL ONLINE/OFFLINE TRACKER (Bounce Glitch Fixed)
