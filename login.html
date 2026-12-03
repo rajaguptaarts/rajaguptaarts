@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Login | Raja Gupta Arts</title>
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="apple-touch-icon" href="logo.png" />
     <link rel="preload" as="image" href="logo.png" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,13 +95,13 @@
 </head>
 <body style="font-family: 'Lora', serif;" class="bg-gradient-to-br from-[#efeaf6] via-[#f4eef8] to-[#f7edf5] text-gray-900 antialiased selection:bg-purple-300 min-h-screen w-full flex flex-col items-center justify-center relative">
 
-  <!-- Soft Ambient Glows (Locked Inside Viewport — Zero Shift in Desktop Mode) -->
+  <!-- Soft Ambient Glows -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
     <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-purple-300/25 blur-3xl"></div>
     <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-pink-300/25 blur-3xl"></div>
   </div>
 
-  <!-- Centered Container (Always Centered on Phone & Desktop Site Mode) -->
+  <!-- Centered Container -->
   <main class="w-full min-h-screen flex flex-col items-center justify-center px-4 py-6 md:px-8 md:py-10 relative z-10">
     <div id="loginCardWrapper" class="w-full max-w-[400px] md:max-w-[540px] mx-auto transition-opacity duration-200">
 
@@ -151,6 +154,14 @@
             </p>
           </div>
 
+          <!-- Temporary Lockout Banner (Hidden unless 5 failed attempts) -->
+          <div id="lockoutBanner" class="hidden mb-4 bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs md:text-sm font-bold text-rose-700">🔒 Too many failed attempts</p>
+            <p class="text-[11px] md:text-xs font-medium text-rose-600 mt-0.5">
+              Please wait <span id="lockoutTimerText" class="font-mono font-bold text-rose-800">05:00</span> before trying Email Login again, or use Google Sign-In below.
+            </p>
+          </div>
+
           <!-- Email & Password Form (novalidate = Zero Ugly Browser Popups) -->
           <form id="authForm" novalidate class="space-y-3.5 md:space-y-4 mb-5 md:mb-6">
             <div>
@@ -161,6 +172,7 @@
                 type="email"
                 id="emailInput"
                 name="email"
+                maxlength="120"
                 autocomplete="username"
                 class="w-full bg-white border border-purple-200/90 focus:border-purple-600 focus:ring-2 focus:ring-purple-200/60 px-3.5 py-2.5 md:px-4 md:py-3 rounded-xl outline-none transition text-xs md:text-base text-gray-900 placeholder:text-gray-400 shadow-[0_2px_8px_rgba(30,17,54,0.03)]"
                 placeholder="name@example.com"
@@ -176,7 +188,7 @@
                 <button
                   type="button"
                   id="forgotPassBtn"
-                  class="text-[10px] md:text-xs font-bold text-purple-700 hover:text-pink-600 transition cursor-pointer"
+                  class="text-[10px] md:text-xs font-bold text-purple-700 hover:text-pink-600 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Forgot Password?
                 </button>
@@ -186,9 +198,10 @@
                   type="password"
                   id="passInput"
                   name="password"
+                  maxlength="128"
                   autocomplete="current-password"
                   class="w-full bg-white border border-purple-200/90 focus:border-purple-600 focus:ring-2 focus:ring-purple-200/60 px-3.5 py-2.5 md:px-4 md:py-3 pr-11 md:pr-12 rounded-xl outline-none transition text-xs md:text-base text-gray-900 placeholder:text-gray-400 shadow-[0_2px_8px_rgba(30,17,54,0.03)]"
-                  placeholder="Min 6 characters"
+                  placeholder="Enter password (8+ chars for Sign Up)"
                   required
                 >
                 <button
@@ -212,14 +225,14 @@
               <button
                 type="submit"
                 id="emailLoginBtn"
-                class="flex-1 bg-gradient-to-r from-purple-700 to-pink-600 text-white py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] shadow-md hover:opacity-95 hover:shadow-lg transition active:scale-[0.98] cursor-pointer"
+                class="flex-1 bg-gradient-to-r from-purple-700 to-pink-600 text-white py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] shadow-md hover:opacity-95 hover:shadow-lg transition active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 Login
               </button>
               <button
                 type="button"
                 id="emailSignupBtn"
-                class="flex-1 bg-purple-50/70 hover:bg-purple-100/80 border border-purple-300 text-purple-900 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] transition active:scale-[0.98] cursor-pointer"
+                class="flex-1 bg-purple-50/70 hover:bg-purple-100/80 border border-purple-300 text-purple-900 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] transition active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 Sign Up
               </button>
@@ -243,7 +256,7 @@
             <span id="googleBtnText">Continue with Google</span>
           </button>
 
-          <!-- Terms & Privacy Consent Box (Links Separated from Checkbox Label) -->
+          <!-- Terms & Privacy Consent Box -->
           <div id="termsBox" class="flex items-start gap-2.5 md:gap-3 bg-purple-50/50 p-3 md:p-3.5 rounded-xl border border-purple-200/70 transition-all">
             <input type="checkbox" id="termsCheck" class="w-4 h-4 md:w-5 md:h-5 mt-0.5 accent-purple-700 cursor-pointer shrink-0">
             <span class="text-[11px] md:text-xs text-gray-600 font-medium leading-relaxed">
@@ -264,7 +277,7 @@
     </div>
   </main>
 
-  <!-- PREMIUM FLOATING TOAST NOTIFICATION (MATCHING MAIN WEBSITE) -->
+  <!-- PREMIUM FLOATING TOAST NOTIFICATION -->
   <div id="customToast" class="fixed bottom-6 md:bottom-10 left-1/2 z-[100000] hidden w-[90%] sm:w-auto justify-center pointer-events-none">
     <div class="bg-gray-900 text-white px-5 py-3 md:px-7 md:py-4 rounded-2xl shadow-2xl font-bold text-xs md:text-base flex items-center gap-2.5 border border-gray-700 max-w-[90vw] sm:max-w-md text-left leading-relaxed">
       <span id="customToastText" class="whitespace-normal break-words"></span>
@@ -311,11 +324,14 @@
     const emailInput = document.getElementById('emailInput');
     const passInput = document.getElementById('passInput');
     const googleBtn = document.getElementById('googleLoginBtn');
+    const emailLoginBtn = document.getElementById('emailLoginBtn');
     const emailSignupBtn = document.getElementById('emailSignupBtn');
     const forgotPassBtn = document.getElementById('forgotPassBtn');
     const togglePassBtn = document.getElementById('togglePassBtn');
     const eyeOpenIcon = document.getElementById('eyeOpenIcon');
     const eyeCloseIcon = document.getElementById('eyeCloseIcon');
+    const lockoutBanner = document.getElementById('lockoutBanner');
+    const lockoutTimerText = document.getElementById('lockoutTimerText');
 
     const customToast = document.getElementById('customToast');
     const customToastText = document.getElementById('customToastText');
@@ -331,9 +347,134 @@
     let hasRedirected = false;
     let isActiveLoginAttempt = false;
     let isBusy = false;
-    let resetCooldownUntil = 0;
 
-    // Desktop Site toggle ya page load par card hamesha center rahe
+    // 🔒 PERSISTENT BRUTE-FORCE & FORGOT-PASSWORD RATE-LIMITER CONFIG
+    const LOGIN_FAIL_KEY = 'raja_login_fails_v1';
+    const LOGIN_LAST_FAIL_KEY = 'raja_login_last_fail_v1';
+    const LOGIN_LOCK_KEY = 'raja_login_lock_v1';
+    const RESET_LOG_KEY = 'raja_reset_log_v1';
+    const RESET_LOCK_KEY = 'raja_reset_lock_v1';
+
+    const MAX_LOGIN_ATTEMPTS = 5;
+    const LOGIN_LOCK_MS = 5 * 60 * 1000;      // 5 minutes lockout after 5 wrong attempts
+    const FAIL_RESET_WINDOW_MS = 15 * 60 * 1000;
+    const RESET_COOLDOWN_MS = 60 * 1000;      // 60 seconds cooldown per reset email
+    const RESET_WINDOW_MS = 15 * 60 * 1000;   // Max 3 reset emails in 15 minutes
+    const MAX_RESET_PER_WINDOW = 3;
+
+    function safeGet(k) { try { return window.localStorage.getItem(k); } catch(e) { return null; } }
+    function safeSet(k, v) { try { window.localStorage.setItem(k, String(v)); } catch(e) {} }
+    function safeDel(k) { try { window.localStorage.removeItem(k); } catch(e) {} }
+
+    function formatMMSS(ms) {
+        const totalSec = Math.max(1, Math.ceil(ms / 1000));
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function getLoginLockRemaining() {
+        const until = Number(safeGet(LOGIN_LOCK_KEY) || 0);
+        const diff = until - Date.now();
+        if (until > 0 && diff <= 0) {
+            safeDel(LOGIN_LOCK_KEY);
+            safeDel(LOGIN_FAIL_KEY);
+            safeDel(LOGIN_LAST_FAIL_KEY);
+            return 0;
+        }
+        return diff > 0 ? diff : 0;
+    }
+
+    function getResetLockRemaining() {
+        const until = Number(safeGet(RESET_LOCK_KEY) || 0);
+        const diff = until - Date.now();
+        if (until > 0 && diff <= 0) {
+            safeDel(RESET_LOCK_KEY);
+            return 0;
+        }
+        return diff > 0 ? diff : 0;
+    }
+
+    function registerLoginFailure(forceLock = false) {
+        const now = Date.now();
+        const lastFail = Number(safeGet(LOGIN_LAST_FAIL_KEY) || 0);
+        let fails = Number(safeGet(LOGIN_FAIL_KEY) || 0);
+        if (lastFail > 0 && (now - lastFail) > FAIL_RESET_WINDOW_MS) {
+            fails = 0;
+        }
+        fails += 1;
+        safeSet(LOGIN_LAST_FAIL_KEY, now);
+
+        if (forceLock || fails >= MAX_LOGIN_ATTEMPTS) {
+            safeSet(LOGIN_LOCK_KEY, now + LOGIN_LOCK_MS);
+            safeDel(LOGIN_FAIL_KEY);
+            passInput.value = '';
+            syncSecurityTimers();
+            return { locked: true, remaining: 0 };
+        }
+
+        safeSet(LOGIN_FAIL_KEY, fails);
+        return { locked: false, remaining: MAX_LOGIN_ATTEMPTS - fails };
+    }
+
+    function clearLoginFailures() {
+        safeDel(LOGIN_FAIL_KEY);
+        safeDel(LOGIN_LAST_FAIL_KEY);
+        safeDel(LOGIN_LOCK_KEY);
+        syncSecurityTimers();
+    }
+
+    function recordPasswordResetAttempt(forceLongLock = false) {
+        const now = Date.now();
+        if (forceLongLock) {
+            safeSet(RESET_LOCK_KEY, now + RESET_WINDOW_MS);
+            syncSecurityTimers();
+            return;
+        }
+        let log = [];
+        try {
+            const parsed = JSON.parse(safeGet(RESET_LOG_KEY) || '[]');
+            if (Array.isArray(parsed)) log = parsed.filter(ts => (now - Number(ts)) < RESET_WINDOW_MS);
+        } catch(e) { log = []; }
+        log.push(now);
+        safeSet(RESET_LOG_KEY, JSON.stringify(log));
+
+        if (log.length >= MAX_RESET_PER_WINDOW) {
+            safeSet(RESET_LOCK_KEY, now + RESET_WINDOW_MS);
+        } else {
+            safeSet(RESET_LOCK_KEY, now + RESET_COOLDOWN_MS);
+        }
+        syncSecurityTimers();
+    }
+
+    function syncSecurityTimers() {
+        const loginRem = getLoginLockRemaining();
+        if (loginRem > 0) {
+            lockoutBanner.classList.remove('hidden');
+            lockoutTimerText.innerText = formatMMSS(loginRem);
+            emailLoginBtn.disabled = true;
+            emailSignupBtn.disabled = true;
+        } else {
+            lockoutBanner.classList.add('hidden');
+            emailLoginBtn.disabled = false;
+            emailSignupBtn.disabled = false;
+        }
+
+        const resetRem = getResetLockRemaining();
+        if (resetRem > 0) {
+            forgotPassBtn.disabled = true;
+            forgotPassBtn.innerText = resetRem >= 60000
+                ? 'Wait ' + formatMMSS(resetRem)
+                : 'Wait ' + Math.ceil(resetRem / 1000) + 's';
+        } else {
+            forgotPassBtn.disabled = false;
+            forgotPassBtn.innerText = 'Forgot Password?';
+        }
+    }
+
+    syncSecurityTimers();
+    setInterval(syncSecurityTimers, 1000);
+
     window.scrollTo(0, 0);
 
     const ROYAL_LOADER_HTML = `
@@ -407,8 +548,12 @@
     }
 
     function isValidEmailFormat(val) {
-        if (!val || val.includes('..')) return false;
+        if (!val || val.includes('..') || val.length > 120) return false;
         return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,15}$/.test(val);
+    }
+
+    function isStrongSignupPassword(val) {
+        return val.length >= 8 && /[a-zA-Z]/.test(val) && /\d/.test(val);
     }
 
     function showStatus(type, title, msg, btnLabel = 'Try Again') {
@@ -451,9 +596,9 @@
 
     statusCloseBtn.addEventListener('click', hideStatus);
 
-    // Back button ya Desktop Site reload par atke hue loader ko turant saaf karein
     window.addEventListener('pageshow', (event) => {
         window.scrollTo(0, 0);
+        syncSecurityTimers();
         if (event.persisted || (!window.location.hash.includes('id_token=') && !hasRedirected && !isActiveLoginAttempt)) {
             document.documentElement.classList.remove('oauth-returning');
             hideStatus();
@@ -476,15 +621,21 @@
         ]);
     }
 
+    // 🛡️ STRICT SANITIZED ERRORS (Zero raw backend / tech-stack leaks)
     function getFriendlyError(error) {
         if (!navigator.onLine) return "No internet connection. Please turn on mobile data or Wi-Fi and try again.";
-        if (error && error.code === 'custom/timeout') return "Network is too slow or connection timed out. Please try again.";
-        if (error && error.code === 'auth/network-request-failed') return "Network error. Please check your internet connection and try again.";
-        if (error && error.code === 'auth/too-many-requests') return "Too many attempts right now. Please wait a few minutes and try again.";
-        if (error && error.code === 'auth/email-already-in-use') return "This email is already registered. Please tap 'Login' instead.";
-        if (error && error.code === 'auth/invalid-email') return "Please enter a valid email address.";
-        if (error && (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential')) return "Incorrect Email or Password. Please check and try again.";
-        return (error && error.message) ? error.message : "Login failed. Please try again.";
+        const code = (error && error.code) ? String(error.code) : '';
+        if (code === 'custom/timeout') return "Network is too slow or connection timed out. Please try again.";
+        if (code === 'auth/network-request-failed') return "Network error. Please check your internet connection and try again.";
+        if (code === 'auth/too-many-requests') return "Too many attempts right now. Please wait a few minutes and try again.";
+        if (code === 'auth/email-already-in-use') return "This email is already registered. Please tap 'Login' instead.";
+        if (code === 'auth/invalid-email') return "Please enter a valid email address.";
+        if (code === 'auth/weak-password') return "Please choose a stronger password (at least 8 characters with letters and numbers).";
+        if (code === 'auth/user-disabled') return "This account has been temporarily disabled. Please contact studio support.";
+        if (code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') {
+            return "Incorrect Email or Password. Please check and try again.";
+        }
+        return "Authentication failed. Please check your details and try again.";
     }
 
     async function goHome(user, showSuccessPopup = true) {
@@ -547,6 +698,7 @@
                 const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
                 const result = await withTimeout(auth.signInWithCredential(credential), 15000);
                 if (result && result.user) {
+                    clearLoginFailures();
                     goHome(result.user, true);
                 } else {
                     isActiveLoginAttempt = false;
@@ -612,15 +764,14 @@
         window.location.href = oauthUrl;
     });
 
-    // 🔐 FORGOT PASSWORD LOGIC (30s Cooldown + Anti-Enumeration Security)
+    // 🔐 FORGOT PASSWORD LOGIC (Persistent 60s Cooldown + Max 3/15min + Anti-Enumeration)
     forgotPassBtn.addEventListener('click', async (e) => {
         e.preventDefault();
         if (isBusy) return;
 
-        const now = Date.now();
-        if (now < resetCooldownUntil) {
-            const secsLeft = Math.ceil((resetCooldownUntil - now) / 1000);
-            showToast(`⏳ Please wait ${secsLeft}s before requesting another reset link.`);
+        const resetRem = getResetLockRemaining();
+        if (resetRem > 0) {
+            showToast(`⏳ Please wait ${resetRem >= 60000 ? formatMMSS(resetRem) : Math.ceil(resetRem / 1000) + 's'} before requesting another reset link.`);
             return;
         }
 
@@ -643,7 +794,7 @@
 
         try {
             await withTimeout(auth.sendPasswordResetEmail(email), 15000);
-            resetCooldownUntil = Date.now() + 30000;
+            recordPasswordResetAttempt(false);
             showStatus(
                 'info',
                 'Check Your Email',
@@ -651,9 +802,8 @@
                 'OK, Got It'
             );
         } catch (error) {
-            // Anti-Enumeration: Hacker ko yeh nahi batana ki email registered hai ya nahi
             if (error && error.code === 'auth/user-not-found') {
-                resetCooldownUntil = Date.now() + 30000;
+                recordPasswordResetAttempt(false);
                 showStatus(
                     'info',
                     'Check Your Email',
@@ -661,15 +811,24 @@
                     'OK, Got It'
                 );
             } else {
+                if (error && error.code === 'auth/too-many-requests') {
+                    recordPasswordResetAttempt(true);
+                }
                 showStatus('error', 'Request Failed', getFriendlyError(error));
             }
         }
     });
 
-    // EMAIL LOGIN LOGIC (Button + Enter Key Dono Par Unified Premium Toast)
+    // EMAIL LOGIN LOGIC (With Persistent 5-Attempt Lockout)
     async function performEmailLogin(e) {
         if (e) e.preventDefault();
         if (isBusy) return;
+
+        const lockRem = getLoginLockRemaining();
+        if (lockRem > 0) {
+            showToast(`🔒 Too many attempts. Please wait ${formatMMSS(lockRem)} and try again.`);
+            return;
+        }
 
         const email = emailInput.value.trim();
         const pass = passInput.value.trim();
@@ -689,28 +848,48 @@
 
         try {
             const res = await withTimeout(auth.signInWithEmailAndPassword(email, pass), 15000);
+            clearLoginFailures();
             goHome(res.user, true);
         } catch (error) {
             isActiveLoginAttempt = false;
             isBusy = false;
-            showStatus('error', 'Login Failed', getFriendlyError(error));
+            const code = (error && error.code) ? String(error.code) : '';
+            if (code === 'auth/too-many-requests') {
+                registerLoginFailure(true);
+                showStatus('error', 'Temporarily Locked', 'Too many failed attempts. Please wait 5 minutes and try again, or use Google Sign-In.');
+            } else if (code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') {
+                const failState = registerLoginFailure(false);
+                if (failState.locked) {
+                    showStatus('error', 'Temporarily Locked', '5 failed login attempts reached. Please wait 5 minutes before trying again, or use Google Sign-In.');
+                } else {
+                    showStatus('error', 'Login Failed', `Incorrect Email or Password. (${failState.remaining} ${failState.remaining === 1 ? 'attempt' : 'attempts'} left before temporary lockout)`);
+                }
+            } else {
+                showStatus('error', 'Login Failed', getFriendlyError(error));
+            }
         }
     }
 
     authForm.addEventListener('submit', performEmailLogin);
 
-    // EMAIL SIGNUP LOGIC (Exact Same Unified Premium Toast)
+    // EMAIL SIGNUP LOGIC (Strong Password + Lockout Protection)
     emailSignupBtn.addEventListener('click', async (e) => {
         e.preventDefault();
         if (isBusy) return;
+
+        const lockRem = getLoginLockRemaining();
+        if (lockRem > 0) {
+            showToast(`🔒 Too many attempts. Please wait ${formatMMSS(lockRem)} and try again.`);
+            return;
+        }
 
         const email = emailInput.value.trim();
         const pass = passInput.value.trim();
 
         if (!email) { showToast("⚠️ Please enter your Email Address to Sign Up.", emailInput); return; }
         if (!isValidEmailFormat(email)) { showToast("⚠️ Please enter a valid Email Address.", emailInput); return; }
-        if (!pass) { showToast("⚠️ Please enter a Password (minimum 6 characters).", passInput); return; }
-        if (pass.length < 6) { showToast("⚠️ Password must be at least 6 characters long.", passInput); return; }
+        if (!pass) { showToast("⚠️ Please enter a Password (minimum 8 characters with letters & numbers).", passInput); return; }
+        if (!isStrongSignupPassword(pass)) { showToast("⚠️ Password must be at least 8 characters and include both letters and numbers.", passInput); return; }
         if (!checkTerms()) return;
         if (!navigator.onLine) {
             showStatus('error', 'No Internet Connection', 'Please turn on mobile data or Wi-Fi and try again.');
@@ -723,10 +902,17 @@
 
         try {
             const res = await withTimeout(auth.createUserWithEmailAndPassword(email, pass), 15000);
+            clearLoginFailures();
             goHome(res.user, true);
         } catch (error) {
             isActiveLoginAttempt = false;
             isBusy = false;
+            const code = (error && error.code) ? String(error.code) : '';
+            if (code === 'auth/too-many-requests') {
+                registerLoginFailure(true);
+            } else if (code === 'auth/email-already-in-use') {
+                registerLoginFailure(false);
+            }
             showStatus('error', 'Sign Up Failed', getFriendlyError(error));
         }
     });
