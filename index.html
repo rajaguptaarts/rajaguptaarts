@@ -9707,7 +9707,7 @@
           verifyBlockStatus();
           
           return () => { isMounted = false; };
-      }, [deviceFingerprint]);
+      }, [deviceFingerprint, isAuthorizedAdminEmail]);
 
 
       const registerFail = (type, data) => {
