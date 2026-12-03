@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /login.html
+Disallow: /rajaguptaarts/login.html
+
 Sitemap: https://rajaguptaarts.github.io/rajaguptaarts/sitemap.xml
+
