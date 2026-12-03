@@ -7456,7 +7456,7 @@
                   title: 'Order Not Confirmed',
                   msg: err && err.code === 'custom/timeout'
                       ? 'Network is slow or connection timed out. Please tap Try Again.'
-                      : ('Could not confirm your order. Please check your internet and tap Try Again. (' + (err.code || err.message || 'Network Error') + ')')
+                      : 'Could not confirm your order right now. Please check your internet connection and tap Try Again.'
               });
           }
         };
