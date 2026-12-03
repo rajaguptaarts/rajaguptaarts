@@ -10659,7 +10659,20 @@
 
 
             {view === 'admin' ? (
-              blockUntil > Date.now() ? (
+              (!isAdmin && (!currentUser || !isAuthorizedAdminEmail)) ? (
+                  <div className="p-4 md:p-6 max-w-sm mx-auto mt-20 text-center">
+                    <div className="glass-panel p-8 md:p-10 rounded-3xl shadow-2xl border-t-8 border-purple-600 relative overflow-hidden">
+                        <div className="bg-purple-100 w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner border border-purple-200">
+                           <span className="text-3xl md:text-4xl">🔒</span>
+                        </div>
+                        <h2 className="font-black text-xl md:text-2xl mb-2 text-gray-900">Restricted Access</h2>
+                        <p className="text-xs md:text-sm font-bold text-gray-500 mb-5">This console is strictly for authorized studio administrators.</p>
+                        <button type="button" onClick={() => nav('gallery')} className="w-full bg-gradient-to-r from-purple-700 to-pink-600 text-white py-3 rounded-xl font-black text-xs md:text-sm shadow-md cursor-pointer">
+                           Back to Home
+                        </button>
+                    </div>
+                  </div>
+              ) : blockUntil > Date.now() ? (
                   <div className="p-4 md:p-6 max-w-sm mx-auto mt-20 text-center">
                     <div className="glass-panel p-8 md:p-10 rounded-3xl shadow-2xl border-t-8 border-red-600 bg-red-50 relative overflow-hidden">
                         <div className="bg-red-100 w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 shadow-inner border border-red-200">
