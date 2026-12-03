@@ -6874,7 +6874,7 @@
                      title: 'Submission Failed',
                      msg: err && err.code === 'custom/timeout'
                          ? 'Network is slow or connection timed out. Please try again.'
-                         : ('Could not save your request. Please check your internet and try again. (' + (err.code || err.message || 'Network Error') + ')')
+                         : 'Could not save your request right now. Please check your internet connection and try again.'
                  });
              }
 
