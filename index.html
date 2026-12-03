@@ -9641,9 +9641,13 @@
 
 
       
-      // 🚨 BACKGROUND SECURITY CHECK (Level 2: Page Load Verify)
+      // 🚨 BACKGROUND SECURITY CHECK (Level 2: Admin Only Verify)
       useEffect(() => {
           let isMounted = true;
+          if (!isAuthorizedAdminEmail) {
+              setIsCheckingSecurity(false);
+              return;
+          }
           
           const verifyBlockStatus = async () => {
               setIsCheckingSecurity(true); // Password box STRICTLY LOCKED rahega
