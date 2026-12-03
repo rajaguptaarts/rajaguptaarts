@@ -9975,12 +9975,28 @@
             return;
         }
 
+        let otpIdToken = '';
+        try {
+            const authUser = firebase.auth().currentUser;
+            otpIdToken = authUser ? await authUser.getIdToken() : '';
+        } catch (e) {}
+        if (!otpIdToken) {
+            showToast("🚫 Admin session expired. Please sign in again.");
+            setIsProcessingLogin(false);
+            return;
+        }
+
         try {
             const verifyRes = await fetch(GAS_WEB_APP_URL, {
                 method: 'POST',
-                body: JSON.stringify({ action: 'verify_otp', otp: otpInput, password: password })
+                body: JSON.stringify({ action: 'verify_otp', otp: otpInput, password: password, idToken: otpIdToken })
             });
             const verifyData = await verifyRes.json();
+            if (verifyData && (verifyData.status === 'rate_limited' || verifyData.status === 'busy' || verifyData.status === 'unauthorized')) {
+                showToast(verifyData.status === 'unauthorized' ? "🚫 Unauthorized session. Please login again." : "⏳ Too many requests. Please wait a moment.");
+                setIsProcessingLogin(false);
+                return;
+  }
 
             if (verifyData && verifyData.status === 'valid') {
                 setIsAdmin(true); 
