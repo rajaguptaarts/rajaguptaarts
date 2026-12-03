@@ -9925,7 +9925,7 @@
                 try {
                     const otpRes = await fetch(GAS_WEB_APP_URL, {
                         method: 'POST',
-                        body: JSON.stringify({ action: 'generate_otp', password: password, resends: '1' })
+                        body: JSON.stringify({ action: 'generate_otp', password: password, idToken: adminIdToken })
                     });
                     const otpData = await otpRes.json();
                     if (otpData && otpData.status === 'sent') {
@@ -9934,14 +9934,18 @@
                         setAdminStep(2); 
                         setResendTimer(30); 
                         window.localStorage.setItem('raja_admin_fails', '0'); 
-                        window.localStorage.setItem('raja_otp_resends', '1'); 
+                        window.localStorage.setItem('raja_otp_resends', String(otpData.attempt || 1)); 
                         window.localStorage.setItem('raja_otp_fails', '0');
+                    } else if (otpData && otpData.status === 'cooldown') {
+                        showToast(`⏳ Please wait ${otpData.waitSeconds || 15}s before requesting a new OTP.`);
                     } else if (otpData && otpData.status === 'blocked') {
                         const bTime = otpData.blockedUntil || (Date.now() + 15 * 60 * 1000);
                         setBlockUntil(bTime);
                         window.localStorage.setItem('raja_admin_block', bTime);
                         setAdminStep(1);
                         setPassword('');
+                    } else if (otpData && otpData.status === 'rate_limited') {
+                        showToast("⏳ Too many requests. Please wait a few minutes.");
                     } else {
                         showToast("⚠️ Failed to send OTP. Please try again.");
                     }
