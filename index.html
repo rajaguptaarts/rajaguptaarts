@@ -10071,55 +10071,62 @@
          if (resendTimer > 0 || isProcessingLogin) return;
          setIsProcessingLogin(true);
 
-         let resends = Number(window.localStorage.getItem('raja_otp_resends') || 0) + 1;
-         window.localStorage.setItem('raja_otp_resends', resends);
-         
-         if (resends > 3) {
-             const bTime = Date.now() + 15 * 60 * 1000;
-             setBlockUntil(bTime);
-             window.localStorage.setItem('raja_admin_block', bTime);
-             window.localStorage.setItem('raja_otp_resends', '0');
-             fetchDeviceDetails().then(dev => {
-                 const bData = { ip: dev.ip, deviceModel: dev.deviceModel, blockedUntil: bTime, reason: 'Spammed Resend OTP' };
-                 if (deviceFingerprint) db.collection('BlockedHackers').doc(deviceFingerprint).set(bData).catch(e=>{});
-                 if (dev && dev.ip && !dev.ip.includes("Unknown")) {
-                     db.collection('BlockedHackers').doc(dev.ip.replace(/\./g, '_')).set(bData).catch(e=>{});
-                 }
-                 sendLoginAlert('BLOCKED', 'Spammed Resend OTP', dev);
+         let resendIdToken = '';
+         try {
+             const authUser = firebase.auth().currentUser;
+             resendIdToken = authUser ? await authUser.getIdToken() : '';
+         } catch (e) {}
+         if (!resendIdToken) {
+             showToast("🚫 Admin session expired. Please sign in again.");
+             setIsProcessingLogin(false);
+             return;
+         }
+
+         window.localStorage.setItem('raja_admin_fails', '0'); 
+         try {
+             const otpRes = await fetch(GAS_WEB_APP_URL, {
+                 method: 'POST',
+                 body: JSON.stringify({ action: 'generate_otp', password: password, idToken: resendIdToken })
              });
-             setAdminStep(1);
-             setPassword('');
-             setLiveOTP('');
-             setOtpTimeLeft(0);
-         } else {
-             window.localStorage.setItem('raja_admin_fails', '0'); 
-             try {
-                 const otpRes = await fetch(GAS_WEB_APP_URL, {
-                     method: 'POST',
-                     body: JSON.stringify({ action: 'generate_otp', password: password, resends: String(resends) })
+             const otpData = await otpRes.json();
+             if (otpData && otpData.status === 'sent') {
+                 const attemptNum = otpData.attempt || 1;
+                 const secs = otpData.expiresAt ? Math.max(0, Math.ceil((otpData.expiresAt - Date.now()) / 1000)) : 60;
+                 window.localStorage.setItem('raja_otp_resends', String(attemptNum));
+                 setOtpTimeLeft(secs);
+                 setResendTimer(30);
+                 showToast(`✅ New 6-Digit OTP Sent! (Attempt ${attemptNum}/3)`);
+             } else if (otpData && otpData.status === 'cooldown') {
+                 showToast(`⏳ Please wait ${otpData.waitSeconds || 15}s before resending OTP.`);
+             } else if (otpData && otpData.status === 'blocked') {
+                 const bTime = otpData.blockedUntil || (Date.now() + 15 * 60 * 1000);
+                 setBlockUntil(bTime);
+                 window.localStorage.setItem('raja_admin_block', bTime);
+                 window.localStorage.setItem('raja_otp_resends', '0');
+                 fetchDeviceDetails().then(dev => {
+                     const bData = { ip: dev.ip, deviceModel: dev.deviceModel, blockedUntil: bTime, reason: 'Exceeded OTP Resend Limit' };
+                     if (deviceFingerprint) db.collection('BlockedHackers').doc(deviceFingerprint).set(bData).catch(e=>{});
+                     if (dev && dev.ip && !dev.ip.includes("Unknown")) {
+                         db.collection('BlockedHackers').doc(dev.ip.replace(/\./g, '_')).set(bData).catch(e=>{});
+                     }
+                     sendLoginAlert('BLOCKED', 'Exceeded OTP Resend Limit', dev);
                  });
-                 const otpData = await otpRes.json();
-                 if (otpData && otpData.status === 'sent') {
-                     const secs = otpData.expiresAt ? Math.max(0, Math.ceil((otpData.expiresAt - Date.now()) / 1000)) : 60;
-                     setOtpTimeLeft(secs);
-                     setResendTimer(30);
-                     showToast(`✅ New 6-Digit OTP Sent! (Resend ${resends}/3)`);
-                 } else if (otpData && otpData.status === 'blocked') {
-                     const bTime = otpData.blockedUntil || (Date.now() + 15 * 60 * 1000);
-                     setBlockUntil(bTime);
-                     window.localStorage.setItem('raja_admin_block', bTime);
-                     setAdminStep(1);
-                     setPassword('');
-                     setOtpTimeLeft(0);
-                 } else {
-                     showToast("⚠️ Failed to resend OTP. Please try again.");
-                 }
-             } catch (e) {
-                 showToast("⚠️ Network error while resending OTP.");
+                 setAdminStep(1);
+                 setPassword('');
+                 setLiveOTP('');
+                 setOtpTimeLeft(0);
+                 showToast("🚫 OTP Resend limit reached! Blocked for 15 minutes.");
+             } else if (otpData && otpData.status === 'rate_limited') {
+                 showToast("⏳ Too many requests. Please wait a few minutes.");
+             } else {
+                 showToast("⚠️ Failed to resend OTP. Please try again.");
              }
+         } catch (e) {
+             showToast("⚠️ Network error while resending OTP.");
          }
          setIsProcessingLogin(false);
       };
+         
             
 
       return (
