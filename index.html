@@ -9790,11 +9790,26 @@
             return;
         }
 
+        const authUser = firebase.auth().currentUser;
+        if (!authUser || !isAuthorizedAdminEmail) {
+            showToast("🚫 Authorized Admin Google Sign-In required.");
+            setIsProcessingLogin(false);
+            return;
+        }
+        let adminIdToken = '';
+        try {
+            adminIdToken = await authUser.getIdToken(true);
+        } catch (e) {
+            showToast("⚠️ Session expired. Please sign in with Google again.");
+            setIsProcessingLogin(false);
+            return;
+        }
+
         let isPasswordValid = false;
         try {
             const passRes = await fetch(GAS_WEB_APP_URL, {
                 method: 'POST',
-                body: JSON.stringify({ action: 'verify_password', password: password })
+                body: JSON.stringify({ action: 'verify_password', password: password, idToken: adminIdToken })
             });
             const passData = await passRes.json();
             if (passData && passData.status === 'blocked') {
@@ -9807,6 +9822,21 @@
                 showToast("🚫 Too many failed attempts. Blocked for 15 minutes.");
                 return;
             }
+            if (passData && passData.status === 'rate_limited') {
+                showToast("⏳ Too many requests. Please wait a few minutes and try again.");
+                setIsProcessingLogin(false);
+                return;
+            }
+            if (passData && passData.status === 'unauthorized') {
+                showToast("🚫 Unauthorized Admin session. Please sign in again.");
+                setIsProcessingLogin(false);
+                return;
+            }
+            if (passData && passData.status === 'busy') {
+                showToast("⏳ Security server busy. Please try again in a second.");
+                setIsProcessingLogin(false);
+                return;
+            }
             if (passData && passData.status === 'valid') {
                 isPasswordValid = true;
             }
@@ -9815,6 +9845,7 @@
             setIsProcessingLogin(false);
             return;
         }
+
 
          if (isPasswordValid) {
 
