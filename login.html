@@ -271,15 +271,10 @@
           </button>
 
           <!-- 18+ & Terms/Privacy Consent Box -->
-          <div id="termsBox" class="flex items-start gap-2 md:gap-3 bg-purple-50/50 px-2.5 py-2 md:p-3.5 rounded-xl border border-purple-200/70 transition-all">
-            <input type="checkbox" id="termsCheck" class="w-3.5 h-3.5 md:w-4 md:h-4 mt-0.5 accent-purple-700 cursor-pointer shrink-0">
-            <span class="text-[10px] sm:text-[11px] md:text-xs text-gray-600 font-medium leading-snug md:leading-relaxed">
-              <label for="termsCheck" class="cursor-pointer">I am <strong>18+</strong> and agree to the </label>
-              <span class="whitespace-nowrap">
-                <a href="index.html?open=terms" target="_blank" rel="noopener noreferrer" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Terms of Service</a>
-                <label for="termsCheck" class="cursor-pointer"> &amp; </label>
-                <a href="index.html?open=privacy" target="_blank" rel="noopener noreferrer" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Privacy Policy</a>.
-              </span>
+          <div id="termsBox" class="rga-consent-box flex items-center justify-center gap-1.5 md:gap-2 bg-purple-50/50 px-2 py-2.5 md:px-3 md:py-3 rounded-xl border border-purple-200/70 transition-all">
+            <input type="checkbox" id="termsCheck" class="w-3.5 h-3.5 md:w-[15px] md:h-[15px] accent-purple-700 cursor-pointer shrink-0">
+            <span class="rga-consent-text text-gray-600 font-medium leading-none whitespace-nowrap">
+              <label for="termsCheck" class="cursor-pointer">I am <strong>18+</strong> &amp; agree to </label><a href="index.html?open=terms" target="_blank" rel="noopener noreferrer" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Terms of Service</a><label for="termsCheck" class="cursor-pointer"> &amp; </label><a href="index.html?open=privacy" target="_blank" rel="noopener noreferrer" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Privacy Policy</a>.
             </span>
           </div>
 
