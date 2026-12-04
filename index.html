@@ -4603,6 +4603,28 @@
         };
       }, []);
 
+            useEffect(() => {
+          try {
+              const safeViews = ['gallery', 'originals', 'prints', 'cart', 'wishlist', 'commission', 'my_orders', 'artwork_detail', 'about', 'public_notifications'];
+              if (safeViews.includes(view)) {
+                  window.sessionStorage.setItem('raja_last_view_v1', view);
+                  if (selectedArtId) window.sessionStorage.setItem('raja_last_art_id_v1', selectedArtId);
+                  window.sessionStorage.setItem('raja_last_art_mode_v1', selectedArtMode || 'original');
+              }
+          } catch(e) {}
+      }, [view, selectedArtId, selectedArtMode]);
+
+      useEffect(() => {
+          try {
+              if (commissionInput.subject || commissionInput.size || commissionInput.budget || commissionInput.instagram) {
+                  window.sessionStorage.setItem('raja_comm_draft_v1', JSON.stringify(commissionInput));
+              } else {
+                  window.sessionStorage.removeItem('raja_comm_draft_v1');
+              }
+          } catch(e) {}
+      }, [commissionInput]);
+
+
       // 🌐 REAL-TIME 3-LAYER NETWORK CHECKER (Zero-Flicker, All Devices & Browsers)
       useEffect(() => {
         if (!isLoadingGallery && isDataLoaded) {
