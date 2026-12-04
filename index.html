@@ -4929,7 +4929,7 @@
           heartbeatInterval = setInterval(startPresenceTracker, 5000); 
 
           // 1. Tab close, browser uda dena ya page refresh karna
-          window.addEventListener('beforeunload', stopPresenceTracker);
+          window.addEventListener('pagehide', stopPresenceTracker);
           
           // 2. Tab switch karna, phone minimize karna, ya dusre app me jana
           const handleVisibilityChange = () => {
@@ -4943,7 +4943,7 @@
 
           return () => {
               clearInterval(heartbeatInterval);
-              window.removeEventListener('beforeunload', stopPresenceTracker);
+              window.removeEventListener('pagehide', stopPresenceTracker);
               document.removeEventListener('visibilitychange', handleVisibilityChange);
           };
       }, [isAdmin]);
