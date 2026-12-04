@@ -12239,148 +12239,17 @@
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<App />);
   </script>
-
-  <!-- Google Analytics (GA4) + Slim Cookie Consent Banner -->
-<style>
-  #rga-cookie-bar {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    max-width: 520px;
-    margin: 0 auto;
-    z-index: 99999;
-    background: rgba(24, 24, 27, 0.96);
-    color: #f4f4f5;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
-    padding: 10px 12px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font-family: system-ui, -apple-system, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  #rga-cookie-bar p {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.4;
-    color: #e4e4e7;
-    flex: 1 1 200px;
-  }
-  #rga-cookie-bar .rga-cookie-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  #rga-cookie-bar button {
-    border: none;
-    border-radius: 8px;
-    padding: 6px 11px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  #rga-cookie-essential {
-    background: transparent;
-    color: #d4d4d8;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-  }
-  #rga-cookie-accept {
-    background: #facc15;
-    color: #18181b;
-  }
-</style>
+  
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-T65SEQL282"></script>
 <script>
-  (function () {
-    var GA_ID = 'G-T65SEQL282';
-    var CONSENT_KEY = 'rga_cookie_consent_v1';
-
-    function loadGA() {
-      if (window.__rgaGaLoaded) return;
-      window.__rgaGaLoaded = true;
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      window.gtag('js', new Date());
-      window.gtag('config', GA_ID, {
-        anonymize_ip: true,
-        cookie_flags: 'SameSite=None;Secure'
-      });
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
-      document.head.appendChild(s);
-    }
-
-    function getConsent() {
-      try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; }
-    }
-
-    function setConsent(val) {
-      try { localStorage.setItem(CONSENT_KEY, val); } catch (e) {}
-    }
-
-    var saved = getConsent();
-    if (saved === 'accepted') {
-      loadGA();
-      return;
-    }
-    if (saved === 'essential') {
-      return;
-    }
-
-    function showBanner() {
-      if (document.getElementById('rga-cookie-bar')) return;
-      var bar = document.createElement('div');
-      bar.id = 'rga-cookie-bar';
-      bar.setAttribute('role', 'dialog');
-      bar.setAttribute('aria-label', 'Cookie preferences');
-
-      var p = document.createElement('p');
-      p.textContent = 'We use essential cookies for cart & login, and optional analytics to improve Raja Gupta Arts.';
-
-      var actions = document.createElement('div');
-      actions.className = 'rga-cookie-actions';
-
-      var btnEssential = document.createElement('button');
-      btnEssential.id = 'rga-cookie-essential';
-      btnEssential.type = 'button';
-      btnEssential.textContent = 'Essential Only';
-      btnEssential.onclick = function () {
-        setConsent('essential');
-        bar.remove();
-      };
-
-      var btnAccept = document.createElement('button');
-      btnAccept.id = 'rga-cookie-accept';
-      btnAccept.type = 'button';
-      btnAccept.textContent = 'Accept';
-      btnAccept.onclick = function () {
-        setConsent('accepted');
-        bar.remove();
-        loadGA();
-      };
-
-      actions.appendChild(btnEssential);
-      actions.appendChild(btnAccept);
-      bar.appendChild(p);
-      bar.appendChild(actions);
-      document.body.appendChild(bar);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', showBanner);
-    } else {
-      showBanner();
-    }
-  })();
-</script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-T65SEQL282', {
+    anonymize_ip: true,
+    cookie_flags: 'SameSite=None;Secure'
+  });
+</script>  
 </body>
   </html>
-
