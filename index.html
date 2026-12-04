@@ -3776,12 +3776,12 @@
               };
           }
 
-          // 7. Copyright, Commercial Use, Terms & Jurisdiction
+          // 7. Copyright, Commercial Use, Terms, 18+ Eligibility & Jurisdiction
           if (hasIntentMatch(words, clean,
-              ['terms', 'copyright', 'resell', 'commercial', 'reproduce', 'scan', 'legal', 'court', 'jurisdiction', 'law'],
-              ['terms of service', 'terms and conditions', 'can i resell', 'commercial use', 'usage rights'])) {
+              ['terms', 'copyright', 'resell', 'commercial', 'reproduce', 'scan', 'legal', 'court', 'jurisdiction', 'law', 'age', 'underage', 'minor', 'parent', 'parental', 'guardian'],
+              ['terms of service', 'terms and conditions', 'can i resell', 'commercial use', 'usage rights', 'under 18', 'below 18', '18 plus', 'age limit', 'parent permission'])) {
               return {
-                  text: "Key points from our **Terms of Service**:\n• **Authenticity:** Every Original is 100% handmade colour pencil art (zero AI or digital filters).\n• **Valid Orders:** Submitting an order or tapping *'I Have Successfully Paid'* without paying marks the order as **Invalid / Cancelled**.\n• **Copyright:** Raja Gupta retains full copyright over all artworks and website content. Purchasing a piece gives you physical ownership for **personal display only** — copying, scanning, reselling, or commercial use is not permitted without written permission.\n• **Jurisdiction:** Governed by the laws of India (courts in **Deoghar, Jharkhand**).",
+                  text: "Key points from our **Terms of Service**:\n• **Authenticity:** Every Original is 100% handmade colour pencil art (zero AI or digital filters).\n• **Age Rule (18+):** Accounts, orders, and commissions are for individuals aged **18+** (under 18 requires parent or legal guardian permission).\n• **Valid Orders:** Submitting an order or tapping *'I Have Successfully Paid'* without paying marks the order as **Invalid / Cancelled**.\n• **Copyright:** Raja Gupta retains full copyright over all artworks and website content. Purchasing a piece gives you physical ownership for **personal display only** — copying, scanning, reselling, or commercial use is not permitted without written permission.\n• **Jurisdiction:** Governed by the laws of India (courts in **Deoghar, Jharkhand**).",
                   actions: [
                       { label: 'Read Terms of Service', view: 'terms' }
                   ],
@@ -3789,12 +3789,12 @@
               };
           }
 
-          // 8. Privacy Policy, Data Safety & Deletion Requests
+          // 8. Privacy Policy, Browser Storage, Data Safety & Deletion Requests
           if (hasIntentMatch(words, clean,
-              ['privacy', 'personal', 'delete', 'remove', 'selling', 'safe', 'secure'],
-              ['privacy policy', 'my data', 'data safe', 'delete my data', 'delete account', 'remove my data', 'card details', 'upi pin'])) {
+              ['privacy', 'personal', 'delete', 'remove', 'selling', 'safe', 'secure', 'cookie', 'cookies', 'storage', 'tracking'],
+              ['privacy policy', 'my data', 'data safe', 'delete my data', 'delete account', 'remove my data', 'card details', 'upi pin', 'browser storage', 'use cookies'])) {
               return {
-                  text: "Your privacy is protected under our **Privacy Policy**:\n• **Minimal Data:** We only collect details needed to confirm & deliver your order (Name, Email, WhatsApp, Address/PIN, and Instagram ID for commissions).\n• **Payment Safety:** We never ask for or store your UPI PIN, bank password, or card numbers.\n• **Zero Data Selling:** Your contact details are never sold or shared with advertisers — only with courier partners for delivery.\n• **Data Deletion:** Email **rajaguptaarts@gmail.com** anytime to request removal of your saved account or contact data.",
+                  text: "Your privacy is protected under our **Privacy Policy**:\n• **Minimal Data:** We only collect details needed to confirm & deliver your order (Name, Email, WhatsApp, Address/PIN, and Instagram ID for commissions).\n• **Browser Storage:** Essential storage is used only to save your Cart, Wishlist, currency, and anonymous site performance.\n• **Payment Safety:** We never ask for or store your UPI PIN, bank password, or card numbers.\n• **Zero Data Selling:** Your contact details are never sold or shared with advertisers — only with courier partners for delivery.\n• **Data Deletion:** Email **rajaguptaarts@gmail.com** anytime to request removal of your saved account or contact data.",
                   actions: [
                       { label: 'Read Privacy Policy', view: 'privacy' }
                   ],
