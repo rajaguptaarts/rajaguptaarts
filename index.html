@@ -2267,7 +2267,8 @@
                   });
               }, () => {});
 
-              setIsDataLoaded(true);
+            silentHydrateRef.current = false;
+            setIsDataLoaded(true);
               setTimeout(() => {
                   if (runId === authRunIdRef.current) {
                       isHydratingRef.current = false;
