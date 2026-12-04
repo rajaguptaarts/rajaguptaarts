@@ -1786,7 +1786,7 @@
           return () => clearInterval(interval);
       }, [otpTimeLeft]);
 
-      const [artworks, setArtworks] = useState([]);
+      const [artworks, setArtworks] = useState(() => sessionRestoreRef.current.active ? sessionRestoreRef.current.artworks : []);
       const [directArt, setDirectArt] = useState(null);
       const [directArtStatus, setDirectArtStatus] = useState('idle');
       const [directArtRetry, setDirectArtRetry] = useState(0);
@@ -1841,7 +1841,7 @@
           };
       }, [view, selectedArtId, artworks, directArtRetry]);
 
-      const [isLoadingGallery, setIsLoadingGallery] = useState(true); 
+      const [isLoadingGallery, setIsLoadingGallery] = useState(() => !sessionRestoreRef.current.active);
       const [showEmptyGallery, setShowEmptyGallery] = useState(false);
       const [networkStatus, setNetworkStatus] = useState(() => (typeof navigator !== 'undefined' && !navigator.onLine) ? 'offline' : 'online');
       
@@ -1940,7 +1940,7 @@
       });
 
 
-      const [isDataLoaded, setIsDataLoaded] = useState(false);
+      const [isDataLoaded, setIsDataLoaded] = useState(() => sessionRestoreRef.current.active);
 
       // 30 Days Expiry Logic for Guest Cloud Saves (Gmail users = Permanent)
       const getExpiry = () => firebase.auth().currentUser ? null : Date.now() + (30 * 24 * 60 * 60 * 1000);
@@ -4230,7 +4230,7 @@
       }, [cart, activeUserId, isDataLoaded]);
 
       
-      const [commissionInput, setCommissionInput] = useState({ subject: '', size: '', budget: '', instagram: '' });
+      const [commissionInput, setCommissionInput] = useState(() => sessionRestoreRef.current.commDraft || { subject: '', size: '', budget: '', instagram: '' });
 
       // 🚨 NAYA LOGIC: STATIC LOCATION DATA (NO API, 100% RELIABLE)
       const staticLocationData = {
