@@ -607,12 +607,12 @@
 
     function checkTerms() {
        if (!termsCheck.checked) {
-           showToast("⚠️ Please tick the Terms of Service & Privacy Policy checkbox first.", termsBox);
+           showToast("⚠️ Please confirm you are 18+ and agree to the Terms of Service & Privacy Policy.", termsBox);
            return false;
        }
        termsBox.classList.remove('error-glow');
        return true;
-    }
+   }
 
     function withTimeout(promise, ms = 15000) {
         return Promise.race([
