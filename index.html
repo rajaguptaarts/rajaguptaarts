@@ -1640,15 +1640,55 @@
     }
   }, []);
 
+      const sessionRestoreRef = useRef(null);
+      if (sessionRestoreRef.current === null) {
+          let restored = { active: false, artworks: [], view: null, artId: null, artMode: 'original', commDraft: null };
+          try {
+              const fromLogin = window.sessionStorage.getItem('raja_from_login_v1') === '1';
+              const sessReady = window.sessionStorage.getItem('raja_session_ready_v1') === '1';
+              if (fromLogin && sessReady) {
+                  window.sessionStorage.removeItem('raja_from_login_v1');
+                  const rawArts = window.sessionStorage.getItem('raja_artworks_sess_v1');
+                  const parsedArts = rawArts ? JSON.parse(rawArts) : [];
+                  if (Array.isArray(parsedArts) && parsedArts.length > 0) {
+                      restored.active = true;
+                      restored.artworks = parsedArts;
+                  }
+                  const savedView = window.sessionStorage.getItem('raja_last_view_v1');
+                  const allowedViews = ['gallery', 'originals', 'prints', 'cart', 'wishlist', 'commission', 'my_orders', 'artwork_detail', 'about', 'public_notifications'];
+                  if (savedView && allowedViews.includes(savedView)) {
+                      restored.view = savedView;
+                  }
+                  restored.artId = window.sessionStorage.getItem('raja_last_art_id_v1') || null;
+                  restored.artMode = window.sessionStorage.getItem('raja_last_art_mode_v1') === 'print' ? 'print' : 'original';
+                  const rawComm = window.sessionStorage.getItem('raja_comm_draft_v1');
+                  if (rawComm) {
+                      const parsedComm = JSON.parse(rawComm);
+                      if (parsedComm && typeof parsedComm === 'object') restored.commDraft = parsedComm;
+                  }
+              }
+          } catch(e) {}
+          sessionRestoreRef.current = restored;
+      }
+      const silentHydrateRef = useRef(sessionRestoreRef.current.active);
+
       const [view, setView] = useState(() => {
           const p = new URLSearchParams(window.location.search);
           if (p.get('art')) return 'artwork_detail';
           if (p.get('open') === 'terms') return 'terms';
           if (p.get('open') === 'privacy') return 'privacy';
+          if (sessionRestoreRef.current.active && sessionRestoreRef.current.view) {
+              return sessionRestoreRef.current.view;
+          }
           return 'gallery';
       });
-      const [selectedArtId, setSelectedArtId] = useState(() => new URLSearchParams(window.location.search).get('art') || null);
-      const [selectedArtMode, setSelectedArtMode] = useState(() => new URLSearchParams(window.location.search).get('mode') === 'print' ? 'print' : 'original');
+      const [selectedArtId, setSelectedArtId] = useState(() => new URLSearchParams(window.location.search).get('art') || (sessionRestoreRef.current.active ? sessionRestoreRef.current.artId : null));
+      const [selectedArtMode, setSelectedArtMode] = useState(() => {
+          const p = new URLSearchParams(window.location.search);
+          if (p.get('mode')) return p.get('mode') === 'print' ? 'print' : 'original';
+          return sessionRestoreRef.current.active ? sessionRestoreRef.current.artMode : 'original';
+      });
+
       const [selectedArtInitialSize, setSelectedArtInitialSize] = useState(() => {
           const s = (new URLSearchParams(window.location.search).get('size') || '').toLowerCase();
           return ['a3', 'a4', 'a5'].includes(s) ? s : null;
