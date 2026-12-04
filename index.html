@@ -4542,6 +4542,22 @@
 
               const fetchedArts = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
               setArtworks(fetchedArts);
+              try {
+                  window.sessionStorage.setItem('raja_session_ready_v1', '1');
+                  if (fetchedArts.length > 0) {
+                      try {
+                          window.sessionStorage.setItem('raja_artworks_sess_v1', JSON.stringify(fetchedArts));
+                      } catch (quotaErr) {
+                          Promise.all(fetchedArts.map(async (a) => ({
+                              ...a,
+                              customMockups: [],
+                              image: await makeTinyThumb(a.image)
+                          }))).then(slimArts => {
+                              try { window.sessionStorage.setItem('raja_artworks_sess_v1', JSON.stringify(slimArts)); } catch(e) {}
+                          }).catch(() => {});
+                      }
+                  }
+              } catch(e) {}
 
               if (snap.empty) {
                   if (snap.metadata && !snap.metadata.fromCache) {
