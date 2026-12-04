@@ -2102,6 +2102,7 @@
                       setGuestExpiresAt(Number(window.localStorage.getItem('raja_guest_expires_at_v1') || 0));
                   }
                   setActiveUserId('guest_local');
+                  silentHydrateRef.current = false;
                   setIsDataLoaded(true);
                   setTimeout(() => {
                       if (runId === authRunIdRef.current) {
