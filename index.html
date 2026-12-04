@@ -2078,7 +2078,9 @@
               const runId = ++authRunIdRef.current;
               unsubCart(); unsubOrders(); unsubSaves();
               isHydratingRef.current = true;
-              setIsDataLoaded(false);
+              if (!silentHydrateRef.current) {
+                  setIsDataLoaded(false);
+              }
               setCurrentUser(user);
 
               if (!user) {
