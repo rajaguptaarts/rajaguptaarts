@@ -10503,7 +10503,7 @@
           ) : null}
 
           {/* Dynamic top padding below fixed header (+ ticker height on Home, Originals, Prints & Detail Page) */}
-          <main className={`flex-grow z-10 relative pb-12 md:pb-16 ${['gallery', 'originals', 'prints', 'artwork_detail'].includes(view) ? 'pt-[80px] md:pt-[128px]' : 'pt-14 md:pt-24'}`}>
+          <main className="flex-grow z-10 relative pb-12 md:pb-16 pt-2 md:pt-4 overflow-x-clip">
             <div className={view === 'gallery' ? 'block' : 'hidden'}>
               {GalleryView()}
             </div>
