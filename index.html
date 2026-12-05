@@ -255,6 +255,39 @@
       z-index: 40 !important;
       background-color: #ffffff !important;
     }
+    
+    /* ✨ ZERO WHITE GAP + GPU-SMOOTH INITIAL LOADER */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #efeaf6 0%, #f4eef8 50%, #f7edf5 100%);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    .raja-dual-outer, .raja-dual-inner {
+      will-change: transform;
+    }
+    .rga-init-ticker { height: 24px; font-size: 10px; }
+    .rga-init-nav { height: 48px; padding: 0 10px; gap: 4px; }
+    .rga-init-logo { width: 24px; height: 24px; }
+    .rga-init-brand { font-size: 16px; }
+    .rga-init-ring { width: 56px; height: 56px; }
+    .rga-init-r { font-size: 22px; }
+    .rga-init-text { font-size: 14px; }
+    @media (min-width: 640px) {
+      .rga-init-logo { width: 32px; height: 32px; }
+      .rga-init-brand { font-size: 21px; }
+    }
+    @media (min-width: 768px) {
+      .rga-init-ticker { height: 32px; font-size: 12px; }
+      .rga-init-nav { height: 80px; padding: 0 32px; gap: 8px; }
+      .rga-init-logo { width: 40px; height: 40px; }
+      .rga-init-brand { font-size: 30px; }
+      .rga-init-ring { width: 96px; height: 96px; }
+      .rga-init-r { font-size: 36px; }
+      .rga-init-text { font-size: 18px; }
+    }
   </style>
 </head>
 <body style="font-family: 'Lora', serif;" class="bg-gradient-to-br from-[#efeaf6] via-[#f4eef8] to-[#f7edf5] text-gray-900 antialiased selection:bg-purple-300">
