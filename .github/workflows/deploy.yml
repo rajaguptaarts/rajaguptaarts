@@ -87,7 +87,8 @@ jobs:
 
             // 6. Replace heavy CDN scripts with cache-busted compiled files
             const ver = Date.now();
-            html = html.replace(/<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>/i, `<link rel="stylesheet" href="styles.css?v=${ver}">`);
+            const twCss = fs.readFileSync("dist/styles.css", "utf8");
+            html = html.replace(/<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>/i, () => `<style>${twCss}</style>`);
             html = html.replace(/<script[^>]*@babel\/standalone[^>]*><\/script>/i, "");
             html = html.replace(/<script\s+type=["']text\/babel["']>[\s\S]*?<\/script>/i, `<script src="app.bundle.js?v=${ver}" defer></script>`);
             if (hasOptLogo) {
