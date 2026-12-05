@@ -1,0 +1,84 @@
+name: Build and Deploy Fast Studio
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Fast Compiler (esbuild + Tailwind v3)
+        run: npm install --no-save esbuild tailwindcss@3
+
+      - name: Pre-compile React JSX & Tailwind CSS
+        run: |
+          mkdir -p dist
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const { execSync } = require("child_process");
+
+            // 1. Copy all static files (logo.png, login.html, 404.html, sitemap.xml, etc.)
+            for (const entry of fs.readdirSync(".")) {
+              if ([".git", ".github", "node_modules", "dist", "package.json", "package-lock.json"].includes(entry)) continue;
+              fs.cpSync(entry, path.join("dist", entry), { recursive: true });
+            }
+
+            // 2. Read index.html and extract Babel JSX
+            let html = fs.readFileSync("index.html", "utf8");
+            const babelMatch = html.match(/<script\s+type=["\x27]text\/babel["\x27]>([\s\S]*?)<\/script>/i);
+            if (!babelMatch) {
+              console.error("Babel script not found in index.html");
+              process.exit(1);
+            }
+            fs.writeFileSync("temp_app.jsx", babelMatch[1], "utf8");
+
+            // 3. Compile JSX -> fast minified JS (zero logic change)
+            execSync("npx esbuild temp_app.jsx --minify --outfile=dist/app.bundle.js --loader:.jsx=jsx", { stdio: "inherit" });
+
+            // 4. Compile Tailwind CSS -> tiny minified CSS
+            fs.writeFileSync("temp_tw.css", "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n", "utf8");
+            execSync("npx tailwindcss -i temp_tw.css -o dist/styles.css --content \"./index.html\" --minify", { stdio: "inherit" });
+
+            // 5. Replace heavy CDN scripts with compiled files
+            html = html.replace(/<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>/i, "<link rel=\"stylesheet\" href=\"styles.css\">");
+            html = html.replace(/<script[^>]*@babel\/standalone[^>]*><\/script>/i, "");
+            html = html.replace(/<script\s+type=["\x27]text\/babel["\x27]>[\s\S]*?<\/script>/i, "<script src=\"app.bundle.js\" defer><\/script>");
+
+            fs.writeFileSync("dist/index.html", html, "utf8");
+          '
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
