@@ -4551,6 +4551,24 @@
 
         msg += `<b>Total Final Payable:</b> ${escapeTgHtml(orderInfo.displayAmount)}\n`;
 
+        try {
+            if (typeof window.gtag === 'function') {
+                if (orderInfo.type === 'Commission') {
+                    window.gtag('event', 'generate_lead', {
+                        currency: 'INR',
+                        value: Number(orderInfo.amount) || 0,
+                        event_category: 'Commission'
+                    });
+                } else {
+                    window.gtag('event', 'purchase', {
+                        transaction_id: String(orderInfo.orderId || orderInfo.orderDocId || ''),
+                        currency: 'INR',
+                        value: Number(orderInfo.amount) || 0
+                    });
+                }
+            }
+        } catch(e) {}
+
         enqueueTelegram('order', msg, 'HTML', orderInfo.orderId || ('COMM_' + (orderInfo.createdAt || Date.now())), orderInfo.orderDocId || '');
       };
 
@@ -5184,6 +5202,7 @@
 
         lastAddedTimeRef.current = now;
         setLastAddedTime(now);
+        
         try {
             if (typeof window.gtag === 'function') {
                 window.gtag('event', 'add_to_cart', {
