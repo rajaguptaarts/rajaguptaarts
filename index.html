@@ -5184,6 +5184,15 @@
 
         lastAddedTimeRef.current = now;
         setLastAddedTime(now);
+        try {
+            if (typeof window.gtag === 'function') {
+                window.gtag('event', 'add_to_cart', {
+                    currency: 'INR',
+                    value: (Number(price) || 0) * safeAddQty,
+                    items: [{ item_id: String(art.id || ''), item_name: String(art.title || ''), item_variant: String(size || ''), quantity: safeAddQty }]
+                });
+            }
+        } catch(e) {}
 
         const img = new Image();
         img.onload = () => {
