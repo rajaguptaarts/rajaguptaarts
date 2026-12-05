@@ -56,8 +56,51 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- BRAND NAME, ARTIST & SOCIAL MEDIA SCHEMA (SEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://rajaguptaarts.github.io/rajaguptaarts/#website",
+        "name": "Raja Gupta Arts",
+        "alternateName": "Raja Gupta Arts Studio",
+        "url": "https://rajaguptaarts.github.io/rajaguptaarts/"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://rajaguptaarts.github.io/rajaguptaarts/#organization",
+        "name": "Raja Gupta Arts",
+        "url": "https://rajaguptaarts.github.io/rajaguptaarts/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://rajaguptaarts.github.io/rajaguptaarts/logo.png"
+        },
+        "email": "rajaguptaarts@gmail.com",
+        "description": "100% authentic handmade colour pencil portraits, original A4 artworks, fine art prints and custom commissions from Deoghar, Jharkhand, India.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Deoghar",
+          "addressRegion": "Jharkhand",
+          "addressCountry": "IN"
+        },
+        "founder": {
+          "@type": "Person",
+          "name": "Raja Gupta",
+          "jobTitle": "Colour Pencil Portrait Artist"
+        },
+        "sameAs": [
+          "https://www.instagram.com/rajaguptaarts/",
+          "https://pin.it/1RNSnRb2m",
+          "https://www.threads.com/@rajaguptaarts"
+        ]
+      }
+    ]
+  }
+  </script>
 
   <!-- FIREBASE CLOUD DATABASE -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
