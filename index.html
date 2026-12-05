@@ -5072,13 +5072,77 @@
 
         
 
-      useEffect(() => { 
+      useEffect(() => {
+        if (view === 'artwork_detail') return;
+        const seoMap = {
+          gallery: {
+            t: 'Raja Gupta Arts | Professional Colour Pencil Studio',
+            d: 'Raja Gupta Arts — 100% authentic handmade colour pencil portraits, original A4 artworks, fine art prints & custom commissions. Free India delivery & worldwide shipping.'
+          },
+          originals: {
+            t: 'Original Handmade Artworks | Raja Gupta Arts',
+            d: 'Shop 1-of-1 handmade A4 colour pencil original artworks by Raja Gupta with free India and worldwide shipping.'
+          },
+          prints: {
+            t: 'Fine Art Prints (A3, A4, A5) | Raja Gupta Arts',
+            d: 'High-resolution archival fine art prints of handmade colour pencil drawings in A3, A4, and A5 sizes with free India delivery.'
+          },
+          commission: {
+            t: 'Book a Custom Portrait Commission | Raja Gupta Arts',
+            d: 'Commission a 100% handmade realistic colour pencil portrait on A4 or A3 paper from your favourite photograph.'
+          },
+          about: {
+            t: 'About Raja Gupta | Colour Pencil Artist',
+            d: 'Meet Raja Gupta, a self-taught realistic colour pencil portrait artist based in Deoghar, Jharkhand, India.'
+          },
+          public_notifications: {
+            t: 'Studio Updates & Offers | Raja Gupta Arts',
+            d: 'Latest announcements, new artwork releases, and special studio offers from Raja Gupta Arts.'
+          },
+          cart: {
+            t: 'Your Shopping Bag | Raja Gupta Arts',
+            d: 'Review your selected original artworks and fine art prints before secure checkout.'
+          },
+          wishlist: {
+            t: 'My Wishlist | Raja Gupta Arts',
+            d: 'Your saved handmade original artworks and fine art prints at Raja Gupta Arts.'
+          },
+          my_orders: {
+            t: 'Order History | Raja Gupta Arts',
+            d: 'Track your studio orders and custom portrait commission requests.'
+          },
+          terms: {
+            t: 'Terms of Service | Raja Gupta Arts',
+            d: 'Official Terms of Service for orders, commissions, shipping, and copyright at Raja Gupta Arts.'
+          },
+          privacy: {
+            t: 'Privacy Policy | Raja Gupta Arts',
+            d: 'How Raja Gupta Arts collects, uses, and protects your order and account information.'
+          },
+          refund: {
+            t: 'Payment, Cancellation & Refund Policy | Raja Gupta Arts',
+            d: 'Payment methods, order cancellation, and damaged art print protection rules at Raja Gupta Arts.'
+          },
+          disclaimer: {
+            t: 'Disclaimer | Raja Gupta Arts',
+            d: 'Colour display, handmade art texture, unframed shipping, and courier responsibility details.'
+          },
+          care: {
+            t: 'Artwork Care Instructions | Raja Gupta Arts',
+            d: 'Simple handling, framing, and storage tips to keep your colour pencil artwork vibrant for decades.'
+          },
+          faq: {
+            t: 'Frequently Asked Questions | Raja Gupta Arts',
+            d: 'Answers about handmade originals, fine art prints, custom commissions, payments, and delivery.'
+          }
+        };
+        const meta = seoMap[view] || seoMap.gallery;
+        document.title = meta.t;
         try {
-            if (window.feather) {
-                window.feather.replace(); 
-            }
-        } catch(e) { console.log(e); }
-      }, [view, menuOpen, currency]);
+          const descTag = document.querySelector('meta[name="description"]');
+          if (descTag) descTag.setAttribute('content', meta.d);
+        } catch(e) {}
+      }, [view, selectedArtId, artworks, directArtRetry]);
 
       const nav = (v, returnTo = null) => { 
           if (v === 'refund' || v === 'faq') {
