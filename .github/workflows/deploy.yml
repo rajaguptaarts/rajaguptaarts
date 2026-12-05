@@ -29,8 +29,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Fast Compiler (esbuild + Tailwind v3)
-        run: npm install --no-save esbuild tailwindcss@3
+      - name: Install Fast Compiler (esbuild + Babel Scoping + Tailwind v3)
+        run: npm install --no-save esbuild tailwindcss@3 @babel/core @babel/plugin-transform-block-scoping
 
       - name: Pre-compile React JSX & Tailwind CSS
         run: |
@@ -39,6 +39,7 @@ jobs:
             const fs = require("fs");
             const path = require("path");
             const { execSync } = require("child_process");
+            const babel = require("@babel/core");
 
             // 1. Copy all static files (logo.png, login.html, 404.html, sitemap.xml, etc.)
             for (const entry of fs.readdirSync(".")) {
@@ -55,17 +56,24 @@ jobs:
             }
             fs.writeFileSync("temp_app.jsx", babelMatch[1], "utf8");
 
-            // 3. Compile JSX -> fast minified JS (zero logic change)
-            execSync("npx esbuild temp_app.jsx --minify --outfile=dist/app.bundle.js --loader:.jsx=jsx", { stdio: "inherit" });
+            // 3. Transform JSX -> JS, preserve Babel scoping compatibility, then minify
+            execSync("npx esbuild temp_app.jsx --outfile=temp_jsx.js --loader:.jsx=jsx", { stdio: "inherit" });
+            const transformed = babel.transformFileSync("temp_jsx.js", {
+              plugins: ["@babel/plugin-transform-block-scoping"],
+              compact: false
+            });
+            fs.writeFileSync("temp_var.js", transformed.code, "utf8");
+            execSync("npx esbuild temp_var.js --minify --outfile=dist/app.bundle.js", { stdio: "inherit" });
 
             // 4. Compile Tailwind CSS -> tiny minified CSS
             fs.writeFileSync("temp_tw.css", "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n", "utf8");
             execSync("npx tailwindcss -i temp_tw.css -o dist/styles.css --content \"./index.html\" --minify", { stdio: "inherit" });
 
-            // 5. Replace heavy CDN scripts with compiled files
-            html = html.replace(/<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>/i, "<link rel=\"stylesheet\" href=\"styles.css\">");
+            // 5. Replace heavy CDN scripts with cache-busted compiled files
+            const ver = Date.now();
+            html = html.replace(/<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>/i, `<link rel="stylesheet" href="styles.css?v=${ver}">`);
             html = html.replace(/<script[^>]*@babel\/standalone[^>]*><\/script>/i, "");
-            html = html.replace(/<script\s+type=["\x27]text\/babel["\x27]>[\s\S]*?<\/script>/i, "<script src=\"app.bundle.js\" defer><\/script>");
+            html = html.replace(/<script\s+type=["\x27]text\/babel["\x27]>[\s\S]*?<\/script>/i, `<script src="app.bundle.js?v=${ver}" defer><\/script>`);
 
             fs.writeFileSync("dist/index.html", html, "utf8");
           '
@@ -81,4 +89,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
