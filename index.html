@@ -4498,7 +4498,7 @@
                 const parts = String(attemptedData || '').split('|');
                 msg += `<b>Status:</b> ❌ INCORRECT OTP ENTERED\n<b>Wrong Attempt No:</b> ${escapeTgHtml(parts[1])}\n<b>Wrong OTP:</b> <code>${escapeTgHtml(parts[0] || 'Empty')}</code>\n`;
             }
-            else if (status === 'FAILED') msg += `<b>Status:</b> ❌ FAILED LOGIN ATTEMPT (Attempt ${failsCount}/3)\n<b>Wrong Password:</b> <code>${escapeTgHtml(attemptedData)}</code>\n`;
+            else if (status === 'FAILED') msg += `<b>Status:</b> ❌ FAILED LOGIN ATTEMPT (Attempt ${failsCount}/3)\n`;
             else if (status === 'BLOCKED') msg += `<b>Status:</b> ⛔ IP/DEVICE BLOCKED FOR 15 MINS\n<b>Reason:</b> ${escapeTgHtml(attemptedData)}\n`;
             else if (status === 'SECURE_LOGOUT') msg += `<b>Status:</b> 🔓 SECURE LOGOUT (Device Saved)\n`;
             else if (status === 'TRUST_REVOKED') msg += `<b>Status:</b> 🚫 ACCESS REVOKED (Device Removed)\n<b>Removed Device:</b> <code>${escapeTgHtml(attemptedData)}</code>\n<b>Action:</b> Unauthorized device forcefully logged out.\n`;
@@ -10195,7 +10195,7 @@
             }
           }
         } else {
-          registerFail('FAILED', password);
+          registerFail('FAILED', 'Failed Password Attempt');
         }
         setIsProcessingLogin(false); 
       };
