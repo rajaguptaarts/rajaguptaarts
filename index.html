@@ -4230,13 +4230,7 @@
          lastFetchTime = Date.now();
          return cachedDevInfo;
       };
-      
-
-      // 3. BACKGROUND PRE-LOADER (Jaldi click karne par "Unknown" nahi aayega)
-      useEffect(() => {
-          setTimeout(() => { fetchDeviceDetails(); }, 1500); 
-      }, []);
-
+     
 
       const [cart, setCart] = useState(() => {
         try {
@@ -7666,13 +7660,6 @@
 
               setLastOrderId(generatedId);
 
-              if ((finalPayload.type === 'Studio Order' || finalPayload.type === 'Gallery Purchase') && cleanItems.length > 0) {
-                 cleanItems.forEach(item => {
-                    if (item.selectedSize && item.selectedSize.includes('Original') && item.id) {
-                       db.collection('RajaStudio').doc(item.id).update({ isSold: true }).catch(e => console.log(e));
-                    }
-                 });
-              }
 
               setCart([]); 
               try { window.localStorage.removeItem('raja_cart_live_v1'); } catch(e){}
