@@ -4414,6 +4414,7 @@
               const idToken = authUser ? await authUser.getIdToken().catch(() => '') : '';
 
               for (let item of queue) {
+              if (item.nextTry && Date.now() < item.nextTry) continue;
                   try {
                       const ctrl = new AbortController();
                       const timer = setTimeout(() => ctrl.abort(), 12000);
