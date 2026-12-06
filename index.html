@@ -4432,11 +4432,20 @@
                           })
                       });
                       clearTimeout(timer);
-                      if (res.ok) {
-                          let latest = [];
-                          try { latest = JSON.parse(window.localStorage.getItem('raja_tg_queue') || "[]"); } catch(e){}
-                          window.localStorage.setItem('raja_tg_queue', JSON.stringify(latest.filter(q => q.id !== item.id)));
-                      }
+        if (res.ok) {
+          let resData = null;
+          try { resData = await res.json(); } catch (e) {}
+          const st = resData && resData.status;
+          const retryable = !resData || st === 'rate_limited' || st === 'busy' || st === 'error';
+          let latest = [];
+          try { latest = JSON.parse(window.localStorage.getItem('raja_tg_queue') || '[]'); } catch (e) {}
+          if (retryable && (item.tries || 0) < 30) {
+            latest = latest.map(q => q.id === item.id ? { ...q, tries: (q.tries || 0) + 1, nextTry: Date.now() + 30000 } : q);
+          } else {
+            latest = latest.filter(q => q.id !== item.id);
+          }
+          window.localStorage.setItem('raja_tg_queue', JSON.stringify(latest));
+        }
                   } catch(e) {
                       // Fail/Timeout hone par queue mein safe rahega, 5s mein auto-retry hoga
                   }
