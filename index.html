@@ -5981,8 +5981,8 @@
             ) : (
               <div className="space-y-3 md:space-y-4">
                 {cart.map((item, i) => {
-                  const liveArt = artworks.find(a => a.id === item.id);
-                  const isDeleted = !isLoadingGallery && !liveArt;
+                  const liveArt = findArtById(item.id);
+                  const isDeleted = isCartArtDeleted(item.id);
                   const isItemSoldOut = liveArt && item.selectedSize && item.selectedSize.includes('Original') && liveArt.isSold;
 
                   let cLive = item.price;
