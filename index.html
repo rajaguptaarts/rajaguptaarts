@@ -5890,10 +5890,15 @@
       
       // 🛒 PREMIUM COMPACT CART VIEW (100% ORIGINAL LOGIC PRESERVED)
       const CartView = () => {
-        const validItems = cart.filter(item => artworks.some(a => a.id === item.id));
+        const isCartArtDeleted = (id) => {
+            const a = findArtById(id);
+            return !isLoadingGallery && (a === null || (!hasMoreArtworks && !a));
+        };
+
+        const validItems = cart.filter(item => !isCartArtDeleted(item.id));
 
         const total = validItems.reduce((sum, item) => {
-            const liveArt = artworks.find(a => a.id === item.id);
+            const liveArt = findArtById(item.id);
             if (liveArt) {
                 let livePrice = liveArt.priceOriginal || liveArt.priceOriginalOld || item.price;
                 if (item.selectedSize === 'Print A3') livePrice = liveArt.priceA3 || item.price;
@@ -5904,15 +5909,13 @@
             return sum + ((Number(item.price) || 0) * (item.qty || 1));
         }, 0);
 
-        const hasDeletedItems = cart.some(item => {
-           const liveArt = artworks.find(a => a.id === item.id);
-           return !isLoadingGallery && !liveArt;
-        });
+        const hasDeletedItems = cart.some(item => isCartArtDeleted(item.id));
 
         const hasSoldOutItems = cart.some(item => {
-           const liveArt = artworks.find(a => a.id === item.id);
+           const liveArt = findArtById(item.id);
            return liveArt && item.selectedSize && item.selectedSize.includes('Original') && liveArt.isSold;
         });
+
 
         const hasOriginalsInCart = validItems.some(item => item.selectedSize && item.selectedSize.includes('Original'));
         const hasIntlPrintsInCart = currency === 'USD' && validItems.some(item => item.selectedSize && !item.selectedSize.includes('Original'));
