@@ -1908,6 +1908,26 @@
       const [directArt, setDirectArt] = useState(null);
       const [directArtStatus, setDirectArtStatus] = useState('idle');
       const [directArtRetry, setDirectArtRetry] = useState(0);
+      const ART_PAGE_SIZE = 12;
+      const [hasMoreArtworks, setHasMoreArtworks] = useState(false);
+      const [isLoadingMore, setIsLoadingMore] = useState(false);
+      const [loadMoreError, setLoadMoreError] = useState(false);
+      const [extraArtMap, setExtraArtMap] = useState({});
+      const lastArtDocRef = useRef(null);
+      const isLoadingMoreRef = useRef(false);
+      const wasAdminRef = useRef(false);
+      const checkoutCheckLockRef = useRef(false);
+
+      const findArtById = (id) => {
+          if (!id) return undefined;
+          const inList = artworks.find(a => a.id === id);
+          if (inList) return inList;
+          if (directArt && directArt.id === id) return directArt;
+          if (Object.prototype.hasOwnProperty.call(extraArtMap, id)) {
+              return extraArtMap[id];
+          }
+          return undefined;
+      };
 
       useEffect(() => {
           if (view !== 'artwork_detail' || !selectedArtId) {
