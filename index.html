@@ -5557,13 +5557,37 @@
       };
 
 
-      const startCheckout = (items, type, extraData) => {
+      const startCheckout = async (items, type, extraData) => {
+        if (checkoutCheckLockRef.current) return;
+        let freshArtMap = {};
         if (type === 'Studio Order' || type === 'Gallery Purchase') {
+           checkoutCheckLockRef.current = true;
+           try {
+               const uniqueIds = Array.from(new Set(items.map(i => i && i.id).filter(Boolean)));
+               if (navigator.onLine && uniqueIds.length > 0) {
+                   await Promise.all(uniqueIds.map(async (id) => {
+                       try {
+                           const doc = await withOrderTimeout(db.collection('RajaStudio').doc(id).get(), 8000);
+                           freshArtMap[id] = (doc && doc.exists) ? { id: doc.id, ...doc.data() } : null;
+                       } catch (e) {
+                           freshArtMap[id] = findArtById(id);
+                       }
+                   }));
+                   setExtraArtMap(prev => ({ ...prev, ...freshArtMap }));
+                   setArtworks(prev => prev.map(a => freshArtMap[a.id] ? freshArtMap[a.id] : a));
+               }
+           } finally {
+               checkoutCheckLockRef.current = false;
+           }
+
            let soldItems = [];
            let deletedItems = [];
            
            items.forEach(cartItem => {
-               const liveArt = artworks.find(a => a.id === cartItem.id);
+               const liveArt = Object.prototype.hasOwnProperty.call(freshArtMap, cartItem.id)
+                   ? freshArtMap[cartItem.id]
+                   : findArtById(cartItem.id);
+
                
                // Naya Logic: Naam ke sath uska Size bhi jod diya gaya hai ek line mein
                const itemNameWithSize = `${cartItem.title} - [Size: ${cartItem.selectedSize}]`;
