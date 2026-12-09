@@ -4694,19 +4694,26 @@
         }
       };
 
-      useEffect(() => {
-        let unsubArt = () => {};
-        let unsubOrd = () => {};
-        let unsubAnn = () => {};
-        let unsubBg = () => {};
+      const loadInitialArtworks = async () => {
+          if (!navigator.onLine) {
+              setNetworkStatus('offline');
+              return false;
+          }
+          try {
+              const snap = await withOrderTimeout(
+                  db.collection("RajaStudio").orderBy("createdAt", "desc").limit(ART_PAGE_SIZE + 1).get(),
+                  12000
+              );
+              const allDocs = snap ? snap.docs : [];
+              const hasMore = allDocs.length > ART_PAGE_SIZE;
+              const pageDocs = hasMore ? allDocs.slice(0, ART_PAGE_SIZE) : allDocs;
+              const fetchedArts = pageDocs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-        try {
-            unsubArt = db.collection("RajaStudio").onSnapshot({ includeMetadataChanges: true }, snap => {
-              if (!snap) return;
-              if (snap.metadata.hasPendingWrites) return; // 🚨 VIP Treatment Blocked: Server success hone tak wait karega
-
-              const fetchedArts = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+              lastArtDocRef.current = pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null;
+              setHasMoreArtworks(hasMore);
+              setLoadMoreError(false);
               setArtworks(fetchedArts);
+
               try {
                   window.sessionStorage.setItem('raja_session_ready_v1', '1');
                   if (fetchedArts.length > 0) {
@@ -4724,27 +4731,121 @@
                   }
               } catch(e) {}
 
-              if (snap.empty) {
-                  if (snap.metadata && !snap.metadata.fromCache) {
-                      setShowEmptyGallery(true);
-                      setIsLoadingGallery(false);
-                      setNetworkStatus('online');
-                  }
-              } else {
-                  setShowEmptyGallery(false);
-                  setIsLoadingGallery(false);
-                  setNetworkStatus('online');
-              }
-            }, (error) => {
-                console.log("Data connection failed:", error);
-                setNetworkStatus(navigator.onLine ? 'slow' : 'offline');
-            });
+              setShowEmptyGallery(fetchedArts.length === 0);
+              setIsLoadingGallery(false);
+              setNetworkStatus('online');
+              return true;
+          } catch (error) {
+              console.log("Initial gallery load failed:", error);
+              setNetworkStatus(navigator.onLine ? 'slow' : 'offline');
+              return false;
+          }
+      };
 
-            // Orders ab sirf Admin Login ke baad hi load honge
+      const loadMoreArtworks = async () => {
+          if (isLoadingMoreRef.current || !hasMoreArtworks || !lastArtDocRef.current) return;
+          isLoadingMoreRef.current = true;
+          setIsLoadingMore(true);
+          setLoadMoreError(false);
+
+          if (!navigator.onLine) {
+              setTimeout(() => {
+                  isLoadingMoreRef.current = false;
+                  setIsLoadingMore(false);
+                  setLoadMoreError(true);
+              }, 350);
+              return;
+          }
+
+          try {
+              const snap = await withOrderTimeout(
+                  db.collection("RajaStudio")
+                    .orderBy("createdAt", "desc")
+                    .startAfter(lastArtDocRef.current)
+                    .limit(ART_PAGE_SIZE + 1)
+                    .get(),
+                  12000
+              );
+              const allDocs = snap ? snap.docs : [];
+              const hasMore = allDocs.length > ART_PAGE_SIZE;
+              const pageDocs = hasMore ? allDocs.slice(0, ART_PAGE_SIZE) : allDocs;
+              const nextArts = pageDocs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+              if (pageDocs.length > 0) {
+                  lastArtDocRef.current = pageDocs[pageDocs.length - 1];
+              }
+              setHasMoreArtworks(hasMore);
+              setArtworks(prev => {
+                  const seen = new Set(prev.map(a => a.id));
+                  const fresh = nextArts.filter(a => !seen.has(a.id));
+                  return [...prev, ...fresh];
+              });
+          } catch (err) {
+              console.log("Load more failed:", err);
+              setLoadMoreError(true);
+          } finally {
+              isLoadingMoreRef.current = false;
+              setIsLoadingMore(false);
+          }
+      };
+
+      const renderLoadMore = (horizontal = false) => {
+          if (!hasMoreArtworks) return null;
+          return (
+              <div className={horizontal ? "flex-none flex items-center justify-center min-w-[92px] md:min-w-[116px] px-2 select-none" : "w-full flex items-center justify-center pt-5 pb-2 md:pt-7 select-none"}>
+                  {isLoadingMore ? (
+                      <div className="w-6 h-6 md:w-7 md:h-7 rounded-full border-[2.5px] border-purple-200 border-t-purple-700 animate-spin" aria-label="Loading more artworks"></div>
+                  ) : loadMoreError ? (
+                      <button
+                          type="button"
+                          onClick={loadMoreArtworks}
+                          className="flex flex-col items-center justify-center gap-1 text-rose-600 hover:text-rose-700 active:scale-95 transition cursor-pointer focus:outline-none"
+                      >
+                          <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M21 12a9 9 0 11-2.64-6.36" />
+                              <polyline points="21 3 21 9 15 9" />
+                          </svg>
+                          <span className="text-xs md:text-sm font-bold tracking-wide">Retry</span>
+                      </button>
+                  ) : (
+                      <button
+                          type="button"
+                          onClick={loadMoreArtworks}
+                          className="text-xs md:text-sm font-bold text-purple-700 hover:text-pink-600 active:scale-95 transition cursor-pointer whitespace-nowrap focus:outline-none py-2 px-1"
+                      >
+                          Load More
+                      </button>
+                  )}
+              </div>
+          );
+      };
+
+      useEffect(() => {
+        let isMounted = true;
+        let retryTimer = null;
+        let unsubAnn = () => {};
+        let unsubBg = () => {};
+
+        const bootGallery = async () => {
+            if (!isMounted) return;
+            const ok = await loadInitialArtworks();
+            if (!ok && isMounted && navigator.onLine) {
+                retryTimer = setTimeout(bootGallery, 4000);
+            }
+        };
+
+        const handleBackOnline = () => {
+            if (!isMounted) return;
+            if (!lastArtDocRef.current) bootGallery();
+        };
+
+        try {
+            bootGallery();
+            window.addEventListener('online', handleBackOnline);
 
             unsubAnn = db.collection("announcements").onSnapshot({ includeMetadataChanges: true }, snap => {
               if (snap) {
-                if (snap.metadata.hasPendingWrites) return; // 🚨 VIP Treatment Blocked
+                if (snap.metadata.hasPendingWrites) return;
                 setAnnouncements(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)));
               }
             });
@@ -4757,16 +4858,54 @@
                 else window.localStorage.removeItem('raja_artist_photo_v1');
               } catch(e) {}
             }, () => {});
-
-
         } catch (err) {
             console.log("Anti-Crash System Active");
         }
 
         return () => {
-            unsubArt(); unsubOrd(); unsubAnn(); unsubBg();
+            isMounted = false;
+            if (retryTimer) clearTimeout(retryTimer);
+            window.removeEventListener('online', handleBackOnline);
+            unsubAnn(); unsubBg();
         };
       }, []);
+
+      // 🔄 CART & WISHLIST SAFE SYNC (Purane artworks jo abhi load nahi hue unhe silently verify karega)
+      useEffect(() => {
+        if (isLoadingGallery || !navigator.onLine) return;
+        const neededIds = Array.from(new Set([
+            ...(Array.isArray(cart) ? cart.map(c => c && c.id) : []),
+            ...(Array.isArray(wishlist) ? wishlist.map(w => w && w.id) : [])
+        ].filter(Boolean)));
+
+        const missingIds = neededIds.filter(id =>
+            !artworks.some(a => a.id === id) &&
+            !(directArt && directArt.id === id) &&
+            !Object.prototype.hasOwnProperty.call(extraArtMap, id)
+        );
+        if (missingIds.length === 0) return;
+
+        let isMounted = true;
+        Promise.all(missingIds.map(async (id) => {
+            try {
+                const doc = await db.collection('RajaStudio').doc(id).get();
+                return [id, doc && doc.exists ? { id: doc.id, ...doc.data() } : null];
+            } catch (e) {
+                return [id, undefined];
+            }
+        })).then((entries) => {
+            if (!isMounted) return;
+            const updates = {};
+            let hasAny = false;
+            entries.forEach(([id, val]) => {
+                if (val !== undefined) { updates[id] = val; hasAny = true; }
+            });
+            if (hasAny) setExtraArtMap(prev => ({ ...prev, ...updates }));
+        });
+
+        return () => { isMounted = false; };
+      }, [cart, wishlist, artworks, directArt, isLoadingGallery, extraArtMap]);
+        
 
             useEffect(() => {
           try {
