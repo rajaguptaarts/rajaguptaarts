@@ -11041,21 +11041,24 @@
                   </h1>
                 </div>
                 {artworks.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
-                    {artworks.map(art => (
-                      <ArtworkGridCard
-                        key={art.id + '-' + view}
-                        art={art}
-                        mode={view === 'prints' ? 'print' : 'original'}
-                        onOpenDetail={openArtworkDetail}
-                        wishlist={wishlist || []}
-                        userLikes={userLikes || []}
-                        handleLikeArt={handleLikeArt}
-                        toggleWishlist={toggleWishlist}
-                        setWishlistPopupArt={setWishlistPopupArt}
-                      />
-                    ))}
-                  </div>
+                  <>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
+                      {artworks.map(art => (
+                        <ArtworkGridCard
+                          key={art.id + '-' + view}
+                          art={art}
+                          mode={view === 'prints' ? 'print' : 'original'}
+                          onOpenDetail={openArtworkDetail}
+                          wishlist={wishlist || []}
+                          userLikes={userLikes || []}
+                          handleLikeArt={handleLikeArt}
+                          toggleWishlist={toggleWishlist}
+                          setWishlistPopupArt={setWishlistPopupArt}
+                        />
+                      ))}
+                    </div>
+                    {renderLoadMore(false)}
+                  </>
                 ) : (
                   <div className="text-center p-10 bg-white/80 rounded-2xl border border-purple-100 text-gray-500 font-bold">
                     No artworks available right now.
