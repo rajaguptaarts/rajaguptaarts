@@ -6840,9 +6840,13 @@
 
       // 🔖 PREMIUM COMPACT WISHLIST VIEW (MATCHING CART DESIGN & 100% LOGIC PRESERVED)
       const WishlistView = () => {
-        const hasDeletedWishlist = wishlist.some(wItem => !isLoadingGallery && !artworks.find(a => a.id === wItem.id));
+        const isWishArtDeleted = (id) => {
+            const a = findArtById(id);
+            return !isLoadingGallery && (a === null || (!hasMoreArtworks && !a));
+        };
+        const hasDeletedWishlist = wishlist.some(wItem => isWishArtDeleted(wItem.id));
         const hasSoldOutWishlist = wishlist.some(wItem => {
-            const liveArt = artworks.find(a => a.id === wItem.id);
+            const liveArt = findArtById(wItem.id);
             const savedSize = wItem.savedSize || 'Original Artwork';
             return liveArt && savedSize.includes('Original') && liveArt.isSold;
         });
