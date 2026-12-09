@@ -2530,10 +2530,15 @@
           likeLockRef.current[art.id] = now;
 
           const isLiked = userLikes.includes(art.id);
+          const delta = isLiked ? -1 : 1;
           const newLikes = isLiked ? userLikes.filter(id => id !== art.id) : [...userLikes, art.id];
           setUserLikes(newLikes); 
 
-          db.collection('RajaStudio').doc(art.id).update({ realLikes: firebase.firestore.FieldValue.increment(isLiked ? -1 : 1) }).catch(e=>console.log(e));
+          setArtworks(prev => prev.map(a => a.id === art.id ? { ...a, realLikes: Math.max(0, (Number(a.realLikes) || 0) + delta) } : a));
+          setDirectArt(prev => (prev && prev.id === art.id) ? { ...prev, realLikes: Math.max(0, (Number(prev.realLikes) || 0) + delta) } : prev);
+          setExtraArtMap(prev => prev[art.id] ? { ...prev, [art.id]: { ...prev[art.id], realLikes: Math.max(0, (Number(prev[art.id].realLikes) || 0) + delta) } } : prev);
+
+          db.collection('RajaStudio').doc(art.id).update({ realLikes: firebase.firestore.FieldValue.increment(delta) }).catch(e=>console.log(e));
       };
 
 
