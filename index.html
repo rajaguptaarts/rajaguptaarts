@@ -5124,7 +5124,7 @@
       }, [isLoadingGallery, isDataLoaded]);
 
 
-      // 🔒 STRICT ADMIN-ONLY DATA LOADER (Orders, Backgrounds & Devices sirf Admin Login ke baad load honge)
+      // 🔒 STRICT ADMIN-ONLY DATA LOADER (Artworks, Orders & Backgrounds live Admin Login ke baad)
       useEffect(() => {
         if (!isAdmin) {
             setOrders([]);
@@ -5134,8 +5134,22 @@
             setAdminArtSearch('');
             setAdminOrderFilter('all');
             setSlipOrder(null);
+            if (wasAdminRef.current) {
+                wasAdminRef.current = false;
+                lastArtDocRef.current = null;
+                loadInitialArtworks();
+            }
             return;
         }
+        wasAdminRef.current = true;
+        const unsubAdminArts = db.collection("RajaStudio").onSnapshot({ includeMetadataChanges: true }, snap => {
+            if (!snap || snap.metadata.hasPendingWrites) return;
+            const allArts = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+            setArtworks(allArts);
+            setHasMoreArtworks(false);
+            setShowEmptyGallery(allArts.length === 0);
+            setIsLoadingGallery(false);
+        });
         const unsubAdminOrders = db.collection("orders").onSnapshot(snap => {
             if (snap) setOrders(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)));
         });
@@ -5149,8 +5163,9 @@
                 );
             }
         });
-        return () => { unsubAdminOrders(); unsubAdminBgs(); };
+        return () => { unsubAdminArts(); unsubAdminOrders(); unsubAdminBgs(); };
       }, [isAdmin]);
+
 
       // ⏱️ ADMIN 30-MINUTE INACTIVITY AUTO-LOCK (Security Session Timeout)
       const adminBusyRef = useRef(false);
