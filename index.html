@@ -4697,33 +4697,43 @@
         }
       };
 
-      const loadInitialArtworks = async () => {
+      const loadInitialArtworks = () => {
+          if (galleryRetryTimerRef.current) {
+              clearTimeout(galleryRetryTimerRef.current);
+              galleryRetryTimerRef.current = null;
+          }
+          if (initialArtUnsubRef.current) {
+              try { initialArtUnsubRef.current(); } catch(e) {}
+              initialArtUnsubRef.current = null;
+          }
           if (!navigator.onLine) {
               setNetworkStatus('offline');
-              return false;
+              return;
           }
-          try {
-              const snap = await withOrderTimeout(
-                  db.collection("RajaStudio").orderBy("createdAt", "desc").limit(ART_PAGE_SIZE + 1).get(),
-                  12000
-              );
-              const allDocs = snap ? snap.docs : [];
-              const hasMore = allDocs.length > ART_PAGE_SIZE;
-              const pageDocs = hasMore ? allDocs.slice(0, ART_PAGE_SIZE) : allDocs;
-              const fetchedArts = pageDocs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-              lastArtDocRef.current = pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null;
-              setHasMoreArtworks(hasMore);
-              setLoadMoreError(false);
-              setArtworks(fetchedArts);
+          let settled = false;
+          let unsubFn = null;
+          let shouldUnsubImmediately = false;
 
+          const finishUnsub = () => {
+              if (settled) return;
+              settled = true;
+              if (unsubFn) {
+                  try { unsubFn(); } catch(e) {}
+                  if (initialArtUnsubRef.current === unsubFn) initialArtUnsubRef.current = null;
+              } else {
+                  shouldUnsubImmediately = true;
+              }
+          };
+
+          const saveSessionArts = (list) => {
               try {
                   window.sessionStorage.setItem('raja_session_ready_v1', '1');
-                  if (fetchedArts.length > 0) {
+                  if (list.length > 0) {
                       try {
-                          window.sessionStorage.setItem('raja_artworks_sess_v1', JSON.stringify(fetchedArts));
+                          window.sessionStorage.setItem('raja_artworks_sess_v1', JSON.stringify(list));
                       } catch (quotaErr) {
-                          Promise.all(fetchedArts.map(async (a) => ({
+                          Promise.all(list.map(async (a) => ({
                               ...a,
                               customMockups: [],
                               image: await makeTinyThumb(a.image)
@@ -4733,15 +4743,94 @@
                       }
                   }
               } catch(e) {}
+          };
 
-              setShowEmptyGallery(fetchedArts.length === 0);
-              setIsLoadingGallery(false);
-              setNetworkStatus('online');
-              return true;
-          } catch (error) {
-              console.log("Initial gallery load failed:", error);
+          try {
+              const q = db.collection("RajaStudio").orderBy("createdAt", "desc").limit(ART_PAGE_SIZE + 1);
+              unsubFn = q.onSnapshot({ includeMetadataChanges: true }, async (snap) => {
+                  if (!snap || snap.metadata.hasPendingWrites) return;
+                  const allDocs = snap.docs || [];
+
+                  if (allDocs.length === 0) {
+                      // Khali cache par kabhi "No artworks" nahi dikhega — server confirm hone tak R loader chalega
+                      if (snap.metadata && snap.metadata.fromCache) return;
+
+                      finishUnsub();
+                      try {
+                          const fbSnap = await withOrderTimeout(
+                              db.collection("RajaStudio").limit(ART_PAGE_SIZE + 1).get({ source: 'server' }),
+                              10000
+                          );
+                          const fbDocs = fbSnap ? fbSnap.docs : [];
+                          if (fbDocs.length > 0) {
+                              useFallbackOrderRef.current = true;
+                              const hasMore = fbDocs.length > ART_PAGE_SIZE;
+                              const pageDocs = hasMore ? fbDocs.slice(0, ART_PAGE_SIZE) : fbDocs;
+                              const fetchedArts = pageDocs
+                                  .map(doc => ({ id: doc.id, ...doc.data() }))
+                                  .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+                              lastArtDocRef.current = pageDocs[pageDocs.length - 1];
+                              setHasMoreArtworks(hasMore);
+                              setLoadMoreError(false);
+                              setArtworks(fetchedArts);
+                              saveSessionArts(fetchedArts);
+                              setShowEmptyGallery(false);
+                              setIsLoadingGallery(false);
+                              setNetworkStatus('online');
+                              return;
+                          }
+                      } catch (fbErr) {
+                          setNetworkStatus(navigator.onLine ? 'slow' : 'offline');
+                          if (navigator.onLine) {
+                              galleryRetryTimerRef.current = setTimeout(() => loadInitialArtworks(), 4000);
+                          }
+                          return;
+                      }
+
+                      lastArtDocRef.current = null;
+                      setHasMoreArtworks(false);
+                      setArtworks([]);
+                      setShowEmptyGallery(true);
+                      setIsLoadingGallery(false);
+                      setNetworkStatus('online');
+                      return;
+                  }
+
+                  useFallbackOrderRef.current = false;
+                  const hasMore = allDocs.length > ART_PAGE_SIZE;
+                  const pageDocs = hasMore ? allDocs.slice(0, ART_PAGE_SIZE) : allDocs;
+                  const fetchedArts = pageDocs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                  lastArtDocRef.current = pageDocs[pageDocs.length - 1];
+                  setHasMoreArtworks(hasMore);
+                  setLoadMoreError(false);
+                  setArtworks(fetchedArts);
+                  saveSessionArts(fetchedArts);
+                  setShowEmptyGallery(false);
+                  setIsLoadingGallery(false);
+                  setNetworkStatus('online');
+
+                  // Server se fresh artworks aate hi listener auto-close (zero extra reads on Likes)
+                  if (!snap.metadata || !snap.metadata.fromCache) {
+                      finishUnsub();
+                  }
+              }, (error) => {
+                  console.log("Initial gallery load failed:", error);
+                  finishUnsub();
+                  setNetworkStatus(navigator.onLine ? 'slow' : 'offline');
+                  if (navigator.onLine) {
+                      galleryRetryTimerRef.current = setTimeout(() => loadInitialArtworks(), 4000);
+                  }
+              });
+
+              if (shouldUnsubImmediately) {
+                  try { unsubFn(); } catch(e) {}
+              } else {
+                  initialArtUnsubRef.current = unsubFn;
+              }
+          } catch (err) {
+              console.log("Initial gallery boot error:", err);
               setNetworkStatus(navigator.onLine ? 'slow' : 'offline');
-              return false;
           }
       };
 
@@ -4761,14 +4850,11 @@
           }
 
           try {
-              const snap = await withOrderTimeout(
-                  db.collection("RajaStudio")
-                    .orderBy("createdAt", "desc")
-                    .startAfter(lastArtDocRef.current)
-                    .limit(ART_PAGE_SIZE + 1)
-                    .get(),
-                  12000
-              );
+              const baseQuery = useFallbackOrderRef.current
+                  ? db.collection("RajaStudio").startAfter(lastArtDocRef.current).limit(ART_PAGE_SIZE + 1)
+                  : db.collection("RajaStudio").orderBy("createdAt", "desc").startAfter(lastArtDocRef.current).limit(ART_PAGE_SIZE + 1);
+
+              const snap = await withOrderTimeout(baseQuery.get({ source: 'server' }), 12000);
               const allDocs = snap ? snap.docs : [];
               const hasMore = allDocs.length > ART_PAGE_SIZE;
               const pageDocs = hasMore ? allDocs.slice(0, ART_PAGE_SIZE) : allDocs;
@@ -4824,26 +4910,15 @@
       };
 
       useEffect(() => {
-        let isMounted = true;
-        let retryTimer = null;
         let unsubAnn = () => {};
         let unsubBg = () => {};
 
-        const bootGallery = async () => {
-            if (!isMounted) return;
-            const ok = await loadInitialArtworks();
-            if (!ok && isMounted && navigator.onLine) {
-                retryTimer = setTimeout(bootGallery, 4000);
-            }
-        };
-
         const handleBackOnline = () => {
-            if (!isMounted) return;
-            if (!lastArtDocRef.current) bootGallery();
+            if (!lastArtDocRef.current) loadInitialArtworks();
         };
 
         try {
-            bootGallery();
+            loadInitialArtworks();
             window.addEventListener('online', handleBackOnline);
 
             unsubAnn = db.collection("announcements").onSnapshot({ includeMetadataChanges: true }, snap => {
@@ -4866,49 +4941,59 @@
         }
 
         return () => {
-            isMounted = false;
-            if (retryTimer) clearTimeout(retryTimer);
+            if (galleryRetryTimerRef.current) { clearTimeout(galleryRetryTimerRef.current); galleryRetryTimerRef.current = null; }
+            if (initialArtUnsubRef.current) { try { initialArtUnsubRef.current(); } catch(e) {} initialArtUnsubRef.current = null; }
             window.removeEventListener('online', handleBackOnline);
             unsubAnn(); unsubBg();
         };
       }, []);
 
-      // 🔄 CART & WISHLIST SAFE SYNC (Purane artworks jo abhi load nahi hue unhe silently verify karega)
+      // 🔄 SIRF CART AUR WISHLIST ITEMS PAR LIVE SYNC (Zero Extra Load, Instant Sold/Price/Delete Update)
+      const cartWishIdsKey = Array.from(new Set([
+          ...(Array.isArray(cart) ? cart.map(c => c && c.id) : []),
+          ...(Array.isArray(wishlist) ? wishlist.map(w => w && w.id) : [])
+      ].filter(Boolean))).sort().join('|');
+
       useEffect(() => {
-        if (isLoadingGallery || !navigator.onLine) return;
-        const neededIds = Array.from(new Set([
-            ...(Array.isArray(cart) ? cart.map(c => c && c.id) : []),
-            ...(Array.isArray(wishlist) ? wishlist.map(w => w && w.id) : [])
-        ].filter(Boolean)));
+        if (isAdmin) {
+            setExtraArtMap({});
+            return;
+        }
+        const ids = cartWishIdsKey ? cartWishIdsKey.split('|') : [];
+        const idSet = new Set(ids);
 
-        const missingIds = neededIds.filter(id =>
-            !artworks.some(a => a.id === id) &&
-            !(directArt && directArt.id === id) &&
-            !Object.prototype.hasOwnProperty.call(extraArtMap, id)
-        );
-        if (missingIds.length === 0) return;
-
-        let isMounted = true;
-        Promise.all(missingIds.map(async (id) => {
-            try {
-                const doc = await db.collection('RajaStudio').doc(id).get();
-                return [id, doc && doc.exists ? { id: doc.id, ...doc.data() } : null];
-            } catch (e) {
-                return [id, undefined];
-            }
-        })).then((entries) => {
-            if (!isMounted) return;
-            const updates = {};
-            let hasAny = false;
-            entries.forEach(([id, val]) => {
-                if (val !== undefined) { updates[id] = val; hasAny = true; }
+        setExtraArtMap(prev => {
+            const next = {};
+            let changed = false;
+            Object.keys(prev).forEach(k => {
+                if (idSet.has(k)) next[k] = prev[k];
+                else changed = true;
             });
-            if (hasAny) setExtraArtMap(prev => ({ ...prev, ...updates }));
+            return changed ? next : prev;
         });
 
-        return () => { isMounted = false; };
-      }, [cart, wishlist, artworks, directArt, isLoadingGallery, extraArtMap]);
-        
+        if (ids.length === 0) return;
+
+        const unsubs = ids.map((id) =>
+            db.collection('RajaStudio').doc(id).onSnapshot({ includeMetadataChanges: true }, (doc) => {
+                if (!doc || doc.metadata.hasPendingWrites) return;
+                if (doc.exists) {
+                    const liveData = { id: doc.id, ...doc.data() };
+                    setExtraArtMap(prev => ({ ...prev, [id]: liveData }));
+                    setArtworks(prev => prev.some(a => a.id === id) ? prev.map(a => a.id === id ? liveData : a) : prev);
+                    setDirectArt(prev => (prev && prev.id === id) ? liveData : prev);
+                } else if (!doc.metadata.fromCache) {
+                    setExtraArtMap(prev => ({ ...prev, [id]: null }));
+                    setArtworks(prev => prev.filter(a => a.id !== id));
+                    setDirectArt(prev => (prev && prev.id === id) ? null : prev);
+                }
+            }, () => {})
+        );
+
+        return () => {
+            unsubs.forEach(fn => { try { fn(); } catch(e) {} });
+        };
+      }, [cartWishIdsKey, isAdmin]);
 
             useEffect(() => {
           try {
