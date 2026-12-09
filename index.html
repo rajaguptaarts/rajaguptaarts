@@ -5644,7 +5644,7 @@
         // 🔴 FIX: Exact Original vs Print Live Price Sync (OrderBill + Total Dono 100% Sync)
         const syncedItems = (type === 'Studio Order' || type === 'Gallery Purchase')
             ? items.map(item => {
-                const liveArt = artworks.find(a => a.id === item.id);
+                const liveArt = Object.prototype.hasOwnProperty.call(freshArtMap, item.id) ? freshArtMap[item.id] : findArtById(item.id);
                 if (!liveArt) return item;
                 const isOrig = Boolean(item.selectedSize && item.selectedSize.includes('Original'));
                 let livePrice = liveArt.priceOriginal || liveArt.priceOriginalOld || item.price;
