@@ -5649,37 +5649,39 @@
 
       const startCheckout = async (items, type, extraData) => {
         if (checkoutCheckLockRef.current) return;
-        let freshArtMap = {};
-        if (type === 'Studio Order' || type === 'Gallery Purchase') {
-           checkoutCheckLockRef.current = true;
-           try {
-               const uniqueIds = Array.from(new Set(items.map(i => i && i.id).filter(Boolean)));
-               if (navigator.onLine && uniqueIds.length > 0) {
-                   await Promise.all(uniqueIds.map(async (id) => {
+        const isStudioOrder = (type === 'Studio Order' || type === 'Gallery Purchase');
+        let fetchedMissing = {};
+
+        if (isStudioOrder) {
+           const missingIds = hasMoreArtworks
+               ? Array.from(new Set(items.map(i => i && i.id).filter(Boolean))).filter(id => findArtById(id) === undefined)
+               : [];
+
+           if (missingIds.length > 0 && navigator.onLine) {
+               checkoutCheckLockRef.current = true;
+               try {
+                   await Promise.all(missingIds.map(async (id) => {
                        try {
-                           const doc = await withOrderTimeout(db.collection('RajaStudio').doc(id).get(), 8000);
-                           freshArtMap[id] = (doc && doc.exists) ? { id: doc.id, ...doc.data() } : null;
+                           const doc = await withOrderTimeout(db.collection('RajaStudio').doc(id).get({ source: 'server' }), 8000);
+                           fetchedMissing[id] = (doc && doc.exists) ? { id: doc.id, ...doc.data() } : null;
                        } catch (e) {
-                           freshArtMap[id] = findArtById(id);
+                           fetchedMissing[id] = findArtById(id);
                        }
                    }));
-                   setExtraArtMap(prev => ({ ...prev, ...freshArtMap }));
-                   setArtworks(prev => prev.map(a => freshArtMap[a.id] ? freshArtMap[a.id] : a));
+                   setExtraArtMap(prev => ({ ...prev, ...fetchedMissing }));
+               } finally {
+                   checkoutCheckLockRef.current = false;
                }
-           } finally {
-               checkoutCheckLockRef.current = false;
            }
 
            let soldItems = [];
            let deletedItems = [];
            
            items.forEach(cartItem => {
-               const liveArt = Object.prototype.hasOwnProperty.call(freshArtMap, cartItem.id)
-                   ? freshArtMap[cartItem.id]
+               const liveArt = Object.prototype.hasOwnProperty.call(fetchedMissing, cartItem.id)
+                   ? fetchedMissing[cartItem.id]
                    : findArtById(cartItem.id);
 
-               
-               // Naya Logic: Naam ke sath uska Size bhi jod diya gaya hai ek line mein
                const itemNameWithSize = `${cartItem.title} - [Size: ${cartItem.selectedSize}]`;
 
                if (!liveArt) {
@@ -5700,7 +5702,6 @@
                return;
            }
         }
-        
 
         // 🔐 MANDATORY GOOGLE LOGIN FOR CHECKOUT & COMMISSION (WITH AUTO-RESUME)
         const liveAuthUser = firebase.auth().currentUser;
@@ -5730,11 +5731,10 @@
             return;
         }
 
-        
         // 🔴 FIX: Exact Original vs Print Live Price Sync (OrderBill + Total Dono 100% Sync)
-        const syncedItems = (type === 'Studio Order' || type === 'Gallery Purchase')
+        const syncedItems = isStudioOrder
             ? items.map(item => {
-                const liveArt = Object.prototype.hasOwnProperty.call(freshArtMap, item.id) ? freshArtMap[item.id] : findArtById(item.id);
+                const liveArt = Object.prototype.hasOwnProperty.call(fetchedMissing, item.id) ? fetchedMissing[item.id] : findArtById(item.id);
                 if (!liveArt) return item;
                 const isOrig = Boolean(item.selectedSize && item.selectedSize.includes('Original'));
                 let livePrice = liveArt.priceOriginal || liveArt.priceOriginalOld || item.price;
@@ -5756,6 +5756,7 @@
         setIsValidating(false);
         nav('checkout_form');
       };
+
 
       const GalleryView = () => (
         <div className="p-3 md:p-8 max-w-7xl mx-auto space-y-3 md:space-y-8">
