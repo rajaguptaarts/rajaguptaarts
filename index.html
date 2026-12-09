@@ -6086,7 +6086,7 @@
                             </a>
                           ) : (
                             <button type="button" disabled={isDeleted} onClick={async () => {
-                                const liveArt = artworks.find(a => a.id === item.id);
+                                const liveArt = findArtById(item.id);
                                 if (liveArt) {
                                     const isWishlisted = wishlist.some(w => w.id === liveArt.id && (w.savedSize || 'Original A4 Colour Pencil') === item.selectedSize);
                                     if (isWishlisted) {
