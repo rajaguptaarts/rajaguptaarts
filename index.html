@@ -5729,7 +5729,7 @@
 
               {artworks.length > 0 ? (
                 <div className="space-y-10 md:space-y-14">
-                  {/* SECTION 1: ORIGINALS */}
+                  {/* SECTION 1: ORIGINALS (HORIZONTAL SWIPE + NEXT CARD PEEK) */}
                   <section className="space-y-4">
                     <div className="flex items-end justify-between border-b border-purple-200/70 pb-2">
                       <div>
@@ -5740,24 +5740,26 @@
                         View All &rarr;
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
+                    <div className="flex gap-3 md:gap-5 overflow-x-auto pb-3 hide-scrollbar items-stretch">
                       {artworks.map(art => (
-                        <ArtworkGridCard
-                          key={art.id + '-orig'}
-                          art={art}
-                          mode="original"
-                          onOpenDetail={openArtworkDetail}
-                          wishlist={wishlist || []}
-                          userLikes={userLikes || []}
-                          handleLikeArt={handleLikeArt}
-                          toggleWishlist={toggleWishlist}
-                          setWishlistPopupArt={setWishlistPopupArt}
-                        />
+                        <div key={art.id + '-orig'} className="flex-none w-[44%] sm:w-[43%] md:w-[29.5%] lg:w-[23%] flex">
+                          <ArtworkGridCard
+                            art={art}
+                            mode="original"
+                            onOpenDetail={openArtworkDetail}
+                            wishlist={wishlist || []}
+                            userLikes={userLikes || []}
+                            handleLikeArt={handleLikeArt}
+                            toggleWishlist={toggleWishlist}
+                            setWishlistPopupArt={setWishlistPopupArt}
+                          />
+                        </div>
                       ))}
+                      {renderLoadMore(true)}
                     </div>
                   </section>
 
-                  {/* SECTION 2: ART PRINTS */}
+                  {/* SECTION 2: ART PRINTS (HORIZONTAL SWIPE + NEXT CARD PEEK) */}
                   <section className="space-y-4">
                     <div className="flex items-end justify-between border-b border-purple-200/70 pb-2">
                       <div>
@@ -5768,20 +5770,22 @@
                         View All &rarr;
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
+                    <div className="flex gap-3 md:gap-5 overflow-x-auto pb-3 hide-scrollbar items-stretch">
                       {artworks.map(art => (
-                        <ArtworkGridCard
-                          key={art.id + '-print'}
-                          art={art}
-                          mode="print"
-                          onOpenDetail={openArtworkDetail}
-                          wishlist={wishlist || []}
-                          userLikes={userLikes || []}
-                          handleLikeArt={handleLikeArt}
-                          toggleWishlist={toggleWishlist}
-                          setWishlistPopupArt={setWishlistPopupArt}
-                        />
+                        <div key={art.id + '-print'} className="flex-none w-[44%] sm:w-[43%] md:w-[29.5%] lg:w-[23%] flex">
+                          <ArtworkGridCard
+                            art={art}
+                            mode="print"
+                            onOpenDetail={openArtworkDetail}
+                            wishlist={wishlist || []}
+                            userLikes={userLikes || []}
+                            handleLikeArt={handleLikeArt}
+                            toggleWishlist={toggleWishlist}
+                            setWishlistPopupArt={setWishlistPopupArt}
+                          />
+                        </div>
                       ))}
+                      {renderLoadMore(true)}
                     </div>
                   </section>
                 </div>
