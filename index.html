@@ -6917,8 +6917,8 @@
             ) : (
               <div className="space-y-3 md:space-y-4">
                  {wishlist.map(wItem => {
-                    const liveArt = artworks.find(a => a.id === wItem.id);
-                    const isDeleted = !isLoadingGallery && !liveArt;
+                    const liveArt = findArtById(wItem.id);
+                    const isDeleted = isWishArtDeleted(wItem.id); 
 
                     const currentArt = liveArt || wItem;
                     const isLiked = userLikes.includes(currentArt.id);
