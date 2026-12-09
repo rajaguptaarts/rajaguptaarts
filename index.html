@@ -1917,15 +1917,18 @@
       const isLoadingMoreRef = useRef(false);
       const wasAdminRef = useRef(false);
       const checkoutCheckLockRef = useRef(false);
+      const initialArtUnsubRef = useRef(null);
+      const galleryRetryTimerRef = useRef(null);
+      const useFallbackOrderRef = useRef(false);
 
       const findArtById = (id) => {
           if (!id) return undefined;
-          const inList = artworks.find(a => a.id === id);
-          if (inList) return inList;
-          if (directArt && directArt.id === id) return directArt;
           if (Object.prototype.hasOwnProperty.call(extraArtMap, id)) {
               return extraArtMap[id];
           }
+          const inList = artworks.find(a => a.id === id);
+          if (inList) return inList;
+          if (directArt && directArt.id === id) return directArt;
           return undefined;
       };
 
