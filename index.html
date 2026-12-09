@@ -11060,7 +11060,7 @@
               </div>
             ) : null}
             {view === 'artwork_detail' ? (() => {
-              const activeArt = artworks.find(a => a.id === selectedArtId) || (directArt && directArt.id === selectedArtId ? directArt : null);
+              const activeArt = findArtById(selectedArtId) || null;
               if (!activeArt) {
                 if (directArtStatus === 'not_found') {
                   return (
