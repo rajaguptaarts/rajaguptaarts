@@ -370,13 +370,15 @@
             id={'art-' + art.id + '-' + mode}
             onClick={() => onOpenDetail(art, mode)}
             style={{ WebkitUserSelect: 'none', userSelect: 'none', WebkitTouchCallout: 'none' }}
-            className="bg-white p-2.5 md:p-3.5 shadow-[0_8px_26px_rgba(30,17,54,0.10)] hover:shadow-[0_12px_34px_rgba(88,28,135,0.16)] border border-purple-100/80 flex flex-col cursor-pointer transition-all duration-300 group select-none"
+            className="w-full bg-white p-2.5 md:p-3.5 shadow-[0_8px_26px_rgba(30,17,54,0.10)] hover:shadow-[0_12px_34px_rgba(88,28,135,0.16)] border border-purple-100/80 flex flex-col cursor-pointer transition-all duration-300 group select-none"
           >
             {/* Sharp Artwork Photo Inside Unified White Frame */}
             <div className="w-full aspect-[4/5] bg-gray-100 relative overflow-hidden">
               <img
                 src={art.image}
                 alt={art.title}
+                loading="lazy"
+                decoding="async"
                 onContextMenu={(e) => e.preventDefault()}
                 className="w-full h-full object-cover hd-art-crisp transition-transform duration-500 group-hover:scale-[1.04]"
               />
