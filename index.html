@@ -5230,6 +5230,8 @@
             return;
         }
         wasAdminRef.current = true;
+        if (galleryRetryTimerRef.current) { clearTimeout(galleryRetryTimerRef.current); galleryRetryTimerRef.current = null; }
+        if (initialArtUnsubRef.current) { try { initialArtUnsubRef.current(); } catch(e) {} initialArtUnsubRef.current = null; }
         const unsubAdminArts = db.collection("RajaStudio").onSnapshot({ includeMetadataChanges: true }, snap => {
             if (!snap || snap.metadata.hasPendingWrites) return;
             const allArts = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
