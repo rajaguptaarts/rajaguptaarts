@@ -4948,7 +4948,7 @@
         };
       }, []);
 
-      // 🔄 SIRF CART AUR WISHLIST ITEMS PAR LIVE SYNC (Zero Extra Load, Instant Sold/Price/Delete Update)
+      // 🔄 SIRF CART AUR WISHLIST ITEMS PAR LIVE SYNC (Gallery Load Hone Ke Baad Automatic Start)
       const cartWishIdsKey = Array.from(new Set([
           ...(Array.isArray(cart) ? cart.map(c => c && c.id) : []),
           ...(Array.isArray(wishlist) ? wishlist.map(w => w && w.id) : [])
@@ -4959,6 +4959,8 @@
             setExtraArtMap({});
             return;
         }
+        if (isLoadingGallery) return;
+
         const ids = cartWishIdsKey ? cartWishIdsKey.split('|') : [];
         const idSet = new Set(ids);
 
@@ -4974,26 +4976,31 @@
 
         if (ids.length === 0) return;
 
-        const unsubs = ids.map((id) =>
-            db.collection('RajaStudio').doc(id).onSnapshot({ includeMetadataChanges: true }, (doc) => {
-                if (!doc || doc.metadata.hasPendingWrites) return;
-                if (doc.exists) {
-                    const liveData = { id: doc.id, ...doc.data() };
-                    setExtraArtMap(prev => ({ ...prev, [id]: liveData }));
-                    setArtworks(prev => prev.some(a => a.id === id) ? prev.map(a => a.id === id ? liveData : a) : prev);
-                    setDirectArt(prev => (prev && prev.id === id) ? liveData : prev);
-                } else if (!doc.metadata.fromCache) {
-                    setExtraArtMap(prev => ({ ...prev, [id]: null }));
-                    setArtworks(prev => prev.filter(a => a.id !== id));
-                    setDirectArt(prev => (prev && prev.id === id) ? null : prev);
-                }
-            }, () => {})
-        );
+        let unsubs = [];
+        const startTimer = setTimeout(() => {
+            unsubs = ids.map((id) =>
+                db.collection('RajaStudio').doc(id).onSnapshot({ includeMetadataChanges: true }, (doc) => {
+                    if (!doc || doc.metadata.hasPendingWrites) return;
+                    if (doc.exists) {
+                        const liveData = { id: doc.id, ...doc.data() };
+                        setExtraArtMap(prev => ({ ...prev, [id]: liveData }));
+                        setArtworks(prev => prev.some(a => a.id === id) ? prev.map(a => a.id === id ? liveData : a) : prev);
+                        setDirectArt(prev => (prev && prev.id === id) ? liveData : prev);
+                    } else if (!doc.metadata.fromCache) {
+                        setExtraArtMap(prev => ({ ...prev, [id]: null }));
+                        setArtworks(prev => prev.filter(a => a.id !== id));
+                        setDirectArt(prev => (prev && prev.id === id) ? null : prev);
+                    }
+                }, () => {})
+            );
+        }, 400);
 
         return () => {
+            clearTimeout(startTimer);
             unsubs.forEach(fn => { try { fn(); } catch(e) {} });
         };
-      }, [cartWishIdsKey, isAdmin]);
+      }, [cartWishIdsKey, isAdmin, isLoadingGallery]);
+
 
             useEffect(() => {
           try {
