@@ -10887,7 +10887,14 @@
                   ) : null}
                 </div>
 
-                {currentUser ? (
+                {!isAuthReady ? (
+                  <div
+                    aria-label="Checking account"
+                    className="w-7 h-7 md:w-10 md:h-10 rounded-full border border-purple-200/80 bg-purple-50/70 flex items-center justify-center flex-shrink-0 pointer-events-none select-none"
+                  >
+                    <div className="w-3.5 h-3.5 md:w-4 md:h-4 rounded-full border-2 border-purple-200 border-t-purple-600 animate-spin"></div>
+                  </div>
+                ) : currentUser ? (
                   <div className="relative">
                     <button
                       type="button"
