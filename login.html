@@ -295,6 +295,35 @@
     </div>
   </div>
 
+  <!-- 🛡️ SIGN UP HUMAN VERIFICATION (reCAPTCHA v2) POPUP MODAL -->
+  <div id="recaptchaModal" class="fixed inset-0 z-50 bg-[#140a24]/65 backdrop-blur-sm hidden items-center justify-center p-4">
+     <div class="bg-white rounded-3xl p-5 sm:p-6 md:p-8 w-full max-w-[360px] md:max-w-[420px] shadow-2xl text-center border-t-4 border-purple-600 relative">
+        <button id="recaptchaCloseBtn" type="button" aria-label="Close Verification" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs flex items-center justify-center cursor-pointer transition active:scale-90">
+          ✕
+        </button>
+        <div class="w-12 h-12 rounded-full bg-purple-50 border border-purple-200 flex items-center justify-center mx-auto mb-3 text-xl shadow-inner">
+          🛡️
+        </div>
+        <h3 style="font-family: 'Playfair Display', serif;" class="font-bold text-lg md:text-2xl text-gray-900 mb-1">
+          Security Verification
+        </h3>
+        <p class="text-[11px] md:text-xs font-medium text-gray-500 leading-relaxed mb-4">
+          Please confirm you are human to create your studio account.
+        </p>
+
+        <div class="min-h-[84px] flex flex-col items-center justify-center my-2">
+          <p id="recaptchaLoadingText" class="text-xs font-bold text-purple-700 animate-pulse">
+            Loading verification...
+          </p>
+          <div id="recaptchaContainer" class="flex justify-center max-[360px]:scale-[0.88] origin-center"></div>
+        </div>
+
+        <button id="recaptchaCancelBtn" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs md:text-sm transition active:scale-95 cursor-pointer">
+          Cancel
+        </button>
+     </div>
+  </div>
+
   <!-- LIVE STATUS / SUCCESS / ERROR POPUP MODAL -->
   <div id="statusModal" class="fixed inset-0 z-50 bg-[#140a24]/65 backdrop-blur-sm hidden items-center justify-center p-4">
      <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600" id="statusCard">
@@ -311,9 +340,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <script>
-   try { window.sessionStorage.setItem('raja_from_login_v1', '1'); } catch(e) {}  
+    try { window.sessionStorage.setItem('raja_from_login_v1', '1'); } catch(e) {}
     const GOOGLE_CLIENT_ID = "9946165167-rnq7dirshmi8thut5dueo92hmulsv1pr.apps.googleusercontent.com";
     const REDIRECT_URI = "https://rajaguptaarts.github.io/rajaguptaarts/login.html";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzDl2K7tO_O0LdYU2KITp26UmT-AAW5_pz-fAQWoS2jvwX4YIdhms2IGKU3RwCrmlym/exec";
+    const RECAPTCHA_SITE_KEY = "6LdldUQuAAAAAOp_QWl3SS7FEln_cq6n1QwBgq0l";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBCX9rALYZSxzYvawPexwXIHTSA3uhU24E",
@@ -884,8 +915,167 @@
 
     authForm.addEventListener('submit', performEmailLogin);
 
-    // EMAIL SIGNUP LOGIC (Strong Password + Lockout Protection)
-    emailSignupBtn.addEventListener('click', async (e) => {
+    // 🛡️ ON-DEMAND GOOGLE reCAPTCHA v2 ENGINE (Loads ONLY on Sign Up — Zero Speed Impact)
+    const recaptchaModal = document.getElementById('recaptchaModal');
+    const recaptchaContainer = document.getElementById('recaptchaContainer');
+    const recaptchaLoadingText = document.getElementById('recaptchaLoadingText');
+    const recaptchaCloseBtn = document.getElementById('recaptchaCloseBtn');
+    const recaptchaCancelBtn = document.getElementById('recaptchaCancelBtn');
+
+    let recaptchaWidgetId = null;
+    let recaptchaScriptPromise = null;
+    let pendingSignupCreds = null;
+
+    function loadRecaptchaScript() {
+        if (window.grecaptcha && typeof window.grecaptcha.render === 'function') {
+            return Promise.resolve();
+        }
+        if (recaptchaScriptPromise) return recaptchaScriptPromise;
+        recaptchaScriptPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+            script.async = true;
+            script.defer = true;
+            const timer = setTimeout(() => {
+                recaptchaScriptPromise = null;
+                reject(new Error('timeout'));
+            }, 12000);
+            script.onload = () => {
+                if (window.grecaptcha && typeof window.grecaptcha.ready === 'function') {
+                    window.grecaptcha.ready(() => {
+                        clearTimeout(timer);
+                        resolve();
+                    });
+                } else {
+                    clearTimeout(timer);
+                    recaptchaScriptPromise = null;
+                    reject(new Error('load_failed'));
+                }
+            };
+            script.onerror = () => {
+                clearTimeout(timer);
+                recaptchaScriptPromise = null;
+                reject(new Error('load_error'));
+            };
+            document.head.appendChild(script);
+        });
+        return recaptchaScriptPromise;
+    }
+
+    function closeRecaptchaModal() {
+        recaptchaModal.classList.add('hidden');
+        recaptchaModal.classList.remove('flex');
+        pendingSignupCreds = null;
+        if (recaptchaWidgetId !== null && window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
+            try { window.grecaptcha.reset(recaptchaWidgetId); } catch(e) {}
+        }
+    }
+
+    recaptchaCloseBtn.addEventListener('click', closeRecaptchaModal);
+    recaptchaCancelBtn.addEventListener('click', closeRecaptchaModal);
+    recaptchaModal.addEventListener('click', (e) => {
+        if (e.target === recaptchaModal) closeRecaptchaModal();
+    });
+
+    window.addEventListener('pageshow', () => {
+        closeRecaptchaModal();
+    });
+
+    async function completeVerifiedSignup(recaptchaToken) {
+        const creds = pendingSignupCreds;
+        closeRecaptchaModal();
+        if (!creds || !recaptchaToken) return;
+
+        if (!navigator.onLine) {
+            showStatus('error', 'No Internet Connection', 'Please turn on mobile data or Wi-Fi and try again.');
+            return;
+        }
+
+        isActiveLoginAttempt = true;
+        isBusy = true;
+        showStatus('loading', 'Verifying Security...', 'Confirming human verification...');
+
+        try {
+            const verifyRes = await withTimeout(
+                fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'verify_recaptcha', token: recaptchaToken })
+                }),
+                15000
+            );
+            const verifyData = await verifyRes.json();
+
+            if (!verifyData || verifyData.status !== 'valid') {
+                isActiveLoginAttempt = false;
+                isBusy = false;
+                if (verifyData && verifyData.status === 'rate_limited') {
+                    showStatus('error', 'Too Many Requests', 'Too many sign-up attempts right now. Please wait a minute and try again.');
+                } else if (verifyData && verifyData.status === 'not_configured') {
+                    showStatus('error', 'Verification Unavailable', 'Security verification is temporarily unavailable. Please use Continue with Google.');
+                } else {
+                    showStatus('error', 'Verification Failed', 'Human verification failed or expired. Please tap Sign Up and try again.');
+                }
+                return;
+            }
+
+            showStatus('loading', 'Creating Account...', 'Setting up your new studio account...');
+            const res = await withTimeout(auth.createUserWithEmailAndPassword(creds.email, creds.pass), 15000);
+            clearLoginFailures();
+            goHome(res.user, true);
+        } catch (error) {
+            isActiveLoginAttempt = false;
+            isBusy = false;
+            const code = (error && error.code) ? String(error.code) : '';
+            if (code === 'auth/too-many-requests') {
+                registerLoginFailure(true);
+            } else if (code === 'auth/email-already-in-use') {
+                registerLoginFailure(false);
+            }
+            showStatus('error', 'Sign Up Failed', getFriendlyError(error));
+        }
+    }
+
+    async function openRecaptchaForSignup(email, pass) {
+        closeMobileKeyboard();
+        pendingSignupCreds = { email, pass };
+        recaptchaLoadingText.classList.remove('hidden');
+        recaptchaModal.classList.remove('hidden');
+        recaptchaModal.classList.add('flex');
+
+        try {
+            await loadRecaptchaScript();
+            if (!pendingSignupCreds) return;
+            recaptchaLoadingText.classList.add('hidden');
+
+            if (recaptchaWidgetId === null) {
+                recaptchaWidgetId = window.grecaptcha.render(recaptchaContainer, {
+                    sitekey: RECAPTCHA_SITE_KEY,
+                    theme: 'light',
+                    callback: (token) => {
+                        completeVerifiedSignup(token);
+                    },
+                    'expired-callback': () => {
+                        showToast("⚠️ Verification expired. Please tick the box again.");
+                        if (recaptchaWidgetId !== null) {
+                            try { window.grecaptcha.reset(recaptchaWidgetId); } catch(e) {}
+                        }
+                    },
+                    'error-callback': () => {
+                        closeRecaptchaModal();
+                        showStatus('error', 'Verification Error', 'Could not load security check. Please check your internet and try again.');
+                    }
+                });
+            } else {
+                window.grecaptcha.reset(recaptchaWidgetId);
+            }
+        } catch (err) {
+            closeRecaptchaModal();
+            showStatus('error', 'Verification Unavailable', 'Could not load security check. Please check your internet connection or disable ad-blocker and try again.');
+        }
+    }
+
+    // EMAIL SIGNUP LOGIC (Strong Password + Lockout + Server-Verified reCAPTCHA v2)
+    emailSignupBtn.addEventListener('click', (e) => {
         e.preventDefault();
         if (isBusy) return;
 
@@ -908,25 +1098,7 @@
             return;
         }
 
-        isActiveLoginAttempt = true;
-        isBusy = true;
-        showStatus('loading', 'Creating Account...', 'Setting up your new studio account...');
-
-        try {
-            const res = await withTimeout(auth.createUserWithEmailAndPassword(email, pass), 15000);
-            clearLoginFailures();
-            goHome(res.user, true);
-        } catch (error) {
-            isActiveLoginAttempt = false;
-            isBusy = false;
-            const code = (error && error.code) ? String(error.code) : '';
-            if (code === 'auth/too-many-requests') {
-                registerLoginFailure(true);
-            } else if (code === 'auth/email-already-in-use') {
-                registerLoginFailure(false);
-            }
-            showStatus('error', 'Sign Up Failed', getFriendlyError(error));
-        }
+        openRecaptchaForSignup(email, pass);
     });
   </script>
 </body>
