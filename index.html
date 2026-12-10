@@ -6958,6 +6958,7 @@
             const a = findArtById(id);
             return !isLoadingGallery && (a === null || (!hasMoreArtworks && !a));
         };
+        const hasPendingWishSync = navigator.onLine && !isLoadingGallery && isDataLoaded && hasMoreArtworks && wishlist.some(wItem => findArtById(wItem.id) === undefined);
         const hasDeletedWishlist = wishlist.some(wItem => isWishArtDeleted(wItem.id));
         const hasSoldOutWishlist = wishlist.some(wItem => {
             const liveArt = findArtById(wItem.id);
@@ -7017,7 +7018,12 @@
             })()}
 
 
-            {(isLoadingGallery || !isDataLoaded || wishlist.length === 0) ? (
+            {hasPendingWishSync ? (
+              <div className="p-8 md:p-12 bg-white/75 rounded-xl md:rounded-2xl text-center border border-purple-200/80 flex flex-col items-center justify-center gap-3">
+                <div className="w-7 h-7 rounded-full border-[2.5px] border-purple-200 border-t-purple-700 animate-spin"></div>
+                <p className="text-gray-500 font-bold text-xs md:text-sm">Syncing your wishlist...</p>
+              </div>
+            ) : (isLoadingGallery || !isDataLoaded || wishlist.length === 0) ? (
               <div className="p-6 md:p-10 bg-white/75 rounded-xl md:rounded-2xl text-center border border-dashed border-purple-200/90 space-y-3">
                 <p className="text-gray-500 font-medium text-xs md:text-base">Your wishlist is empty. Save your favourite artworks here!</p>
                 <button
