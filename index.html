@@ -12292,28 +12292,30 @@
                   style={{ height: '100dvh' }}
               >
                   {/* Royal Dark Studio Chat Header */}
-                  <div className="bg-gradient-to-r from-[#1b0f30] via-[#281347] to-[#160b29] px-3.5 md:px-6 py-3 md:py-3.5 text-white shrink-0 shadow-[0_4px_18px_rgba(27,15,48,0.22)] border-b border-purple-500/25">
+                  <div className="bg-gradient-to-r from-[#1b0f30] via-[#281347] to-[#160b29] px-3 md:px-6 py-2.5 md:py-3.5 text-white shrink-0 shadow-[0_4px_18px_rgba(27,15,48,0.22)] border-b border-purple-500/25">
                       <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
-                              <div className="w-9 h-9 md:w-11 md:h-11 rounded-full bg-white/10 p-0.5 border border-purple-300/35 relative shrink-0 shadow-sm">
-                                  <img src="logo.png" alt="Raja Gupta Arts" className="w-full h-full rounded-full object-contain bg-white/95" />
-                                  <span className="w-2.5 h-2.5 bg-emerald-400 border-2 border-[#1b0f30] rounded-full absolute -bottom-0.5 -right-0.5"></span>
+                          <div className="flex items-center gap-2.5 md:gap-3 min-w-0 flex-1">
+                              <div className="w-9 h-9 md:w-11 md:h-11 rounded-full bg-white/10 p-0.5 border border-purple-300/35 shrink-0 shadow-sm overflow-hidden">
+                                  <img src="logo.png?v=2" alt="Raja Gupta Arts" decoding="sync" className="w-full h-full rounded-full object-contain bg-white/95 hd-art-crisp" />
                               </div>
                               <div className="min-w-0 text-left">
-                                  <h3 style={{ fontFamily: "'Playfair Display', serif" }} className="font-bold text-sm md:text-lg leading-tight tracking-wide truncate text-white">
+                                  <h3 style={{ fontFamily: "'Playfair Display', serif" }} className="font-bold text-[13px] sm:text-sm md:text-lg leading-tight tracking-wide whitespace-nowrap truncate text-white">
                                       Raja Studio Assistant
                                   </h3>
-                                  <p className="text-[10px] md:text-xs text-purple-200/85 font-medium flex items-center gap-1.5 mt-0.5">
-                                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full inline-block animate-pulse"></span>
-                                      Online &bull; Official Studio Support
+                                  <p className="text-[10px] md:text-xs text-purple-200/85 font-medium leading-tight whitespace-nowrap truncate mt-0.5">
+                                      Official Studio Support
+                                  </p>
+                                  <p className="text-[9.5px] md:text-[11px] text-emerald-300 font-semibold leading-tight flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
+                                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full inline-block animate-pulse flex-shrink-0"></span>
+                                      <span>Online</span>
                                   </p>
                               </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
                               <button
                                   type="button"
                                   onClick={handleEndChat}
-                                  className="px-3 md:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-rose-600/90 border border-white/20 text-purple-100 hover:text-white font-bold text-[10px] md:text-xs uppercase tracking-wider transition active:scale-95 cursor-pointer"
+                                  className="px-2.5 md:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-rose-600/90 border border-white/20 text-purple-100 hover:text-white font-bold text-[9.5px] md:text-xs uppercase tracking-wider whitespace-nowrap transition active:scale-95 cursor-pointer"
                               >
                                   End Chat
                               </button>
@@ -12329,6 +12331,7 @@
                           </div>
                       </div>
                   </div>
+
 
                   {/* Chat Messages Canvas */}
                   <div
