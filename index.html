@@ -6279,7 +6279,7 @@
             )}
 
             {/* 💳 POLISHED FLOATING CHECKOUT BAR */}
-            {view === 'cart' && !isLoadingGallery && isDataLoaded && cart.length > 0 && (
+            {view === 'cart' && !isLoadingGallery && isDataLoaded && !hasPendingCartSync && cart.length > 0 && (
                 <>
                 <style>{`
                     main { z-index: 20 !important; } 
