@@ -5241,6 +5241,12 @@
         if (initialArtUnsubRef.current) { try { initialArtUnsubRef.current(); } catch(e) {} initialArtUnsubRef.current = null; }
         const unsubAdminArts = db.collection("RajaStudio").onSnapshot({ includeMetadataChanges: true }, snap => {
             if (!snap || snap.metadata.hasPendingWrites) return;
+            const missingTimeDocs = snap.docs.filter(doc => typeof doc.data().createdAt !== 'number');
+            if (missingTimeDocs.length > 0) {
+                missingTimeDocs.forEach((doc, idx) => {
+                    db.collection("RajaStudio").doc(doc.id).update({ createdAt: Date.now() - (idx * 1000) }).catch(() => {});
+                });
+            }
             const allArts = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
             setArtworks(allArts);
             setHasMoreArtworks(false);
