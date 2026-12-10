@@ -1997,6 +1997,7 @@
       const isLoggingOutRef = useRef(false);
       const isHydratingRef = useRef(true);
       const [currentUser, setCurrentUser] = useState(null);
+      const [isAuthReady, setIsAuthReady] = useState(false);
       const GUEST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
       const isGuestStorageExpired = () => {
