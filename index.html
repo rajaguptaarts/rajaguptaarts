@@ -6029,6 +6029,7 @@
         const hasIntlPrintsInCart = currency === 'USD' && validItems.some(item => item.selectedSize && !item.selectedSize.includes('Original'));
         const guestDaysLeft = getGuestDaysLeft();
         const isGuestUrgent = guestDaysLeft <= 7;
+        const hasPendingCartSync = navigator.onLine && !isLoadingGallery && isDataLoaded && hasMoreArtworks && cart.some(item => findArtById(item.id) === undefined);
 
 
         return (
@@ -6075,7 +6076,12 @@
             ) : null)}
 
 
-            {(isLoadingGallery || !isDataLoaded || cart.length === 0) ? (
+            {hasPendingCartSync ? (
+              <div className="p-8 md:p-12 bg-white/75 rounded-xl md:rounded-2xl text-center border border-purple-200/80 flex flex-col items-center justify-center gap-3">
+                <div className="w-7 h-7 rounded-full border-[2.5px] border-purple-200 border-t-purple-700 animate-spin"></div>
+                <p className="text-gray-500 font-bold text-xs md:text-sm">Syncing your cart...</p>
+              </div>
+            ) : (isLoadingGallery || !isDataLoaded || cart.length === 0) ? (
               <div className="p-6 md:p-10 bg-white/75 rounded-xl md:rounded-2xl text-center border border-dashed border-purple-200/90 space-y-3">
                 <p className="text-gray-500 font-medium text-xs md:text-base">Your shopping bag is currently empty.</p>
                 <button
