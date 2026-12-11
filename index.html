@@ -2095,6 +2095,26 @@
       const lastSavesWriteRef = useRef(0);
       const authRunIdRef = useRef(0);
 
+      // 🚀 HIGH-QUALITY WEBP ENCODER (Automatic HD JPEG Fallback + Safe Firestore Size Guard)
+      const encodeSmartWebP = (canvas, quality = 0.92, maxChars = 720000) => {
+          let mime = 'image/jpeg';
+          try {
+              const test = canvas.toDataURL('image/webp', quality);
+              if (test && test.startsWith('data:image/webp')) {
+                  mime = 'image/webp';
+                  if (!maxChars || test.length <= maxChars) return test;
+              }
+          } catch(e) {}
+
+          let q = quality;
+          let out = canvas.toDataURL(mime, q);
+          while (maxChars && out.length > maxChars && q > 0.72) {
+              q = Number((q - 0.04).toFixed(2));
+              out = canvas.toDataURL(mime, q);
+          }
+          return out;
+      };
+
       // Tiny Thumbnail Generator (~3KB) taaki Wishlist & Cart kabhi 1MB limit cross na karein
       const makeTinyThumb = (src) => new Promise((resolve) => {
           if (!src || typeof src !== 'string') return resolve('');
@@ -2110,12 +2130,13 @@
                   c.width = Math.max(1, Math.round(w));
                   c.height = Math.max(1, Math.round(h));
                   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                  resolve(c.toDataURL('image/jpeg', 0.7));
+                  resolve(encodeSmartWebP(c, 0.78, 18000));
               } catch(e) { resolve(''); }
           };
           img.onerror = () => resolve('');
           img.src = src;
       });
+
 
       const sanitizeWishlistList = (list) => {
           if (!Array.isArray(list)) return [];
