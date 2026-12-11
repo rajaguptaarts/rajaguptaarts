@@ -8862,8 +8862,16 @@
                 savedBgAdjustments: art.savedBgAdjustments || {}
             });
 
-            setSelectedBgs(art.savedBgsList || []);
-            setBgAdjustments(art.savedBgAdjustments || {});
+            const validBgIds = new Set(savedBackgrounds.map(b => b.id));
+            const cleanSavedBgs = (art.savedBgsList || []).filter(id => validBgIds.has(id));
+            const cleanBgAdj = {};
+            cleanSavedBgs.forEach(id => {
+                if (art.savedBgAdjustments && art.savedBgAdjustments[id]) {
+                    cleanBgAdj[id] = art.savedBgAdjustments[id];
+                }
+            });
+            setSelectedBgs(cleanSavedBgs);
+            setBgAdjustments(cleanBgAdj);
             setPreviewMockups([]);
 
             setTimeout(() => {
