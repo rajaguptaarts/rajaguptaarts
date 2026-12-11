@@ -12920,7 +12920,24 @@
     anonymize_ip: true,
     cookie_flags: 'SameSite=None;Secure'
   });
-</script>  
+</script>
+
+<!-- Microsoft Clarity (3s Delayed Load for 0% Speed Impact + Auto-Skip on Trusted Admin Devices) -->
+<script>
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      try {
+        if (window.localStorage.getItem('raja_device_id') || window.localStorage.getItem('raja_permanent_device_id')) return;
+      } catch(e) {}
+      (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "zr9qloo93c");
+    }, 3000);
+  });
+</script>
+  
   <noscript>
     <main>
       <h2>Raja Gupta Arts — Official Website &amp; Colour Pencil Portrait Studio</h2>
