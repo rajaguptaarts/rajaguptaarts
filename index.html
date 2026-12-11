@@ -10919,7 +10919,7 @@
                     {profileMenuOpen ? (
                       <>
                         <div className="fixed inset-0 z-40" onClick={() => setProfileMenuOpen(false)}></div>
-                        <div className="absolute right-0 mt-2.5 w-60 md:w-72 bg-white rounded-2xl shadow-2xl border border-purple-100 p-3.5 md:p-4 z-50">
+                        <div data-clarity-mask="true" className="absolute right-0 mt-2.5 w-60 md:w-72 bg-white rounded-2xl shadow-2xl border border-purple-100 p-3.5 md:p-4 z-50">
                           <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
                             <img
                               src={currentUser.photoURL || 'https://ui-avatars.com/api/?name=' + (currentUser.displayName || 'User') + '&background=a855f7&color=fff'}
