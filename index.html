@@ -11626,6 +11626,7 @@
           {/* 📦 ADMIN 1-CLICK SHIPPING SLIP PREVIEW & EXPORT MODAL */}
           {isAdmin && slipOrder && (
               <div
+                  data-clarity-mask="true"
                   onClick={() => setSlipOrder(null)}
                   className="fixed inset-0 z-[99997] bg-black/65 backdrop-blur-sm flex items-end md:items-center justify-center md:p-6"
               >
