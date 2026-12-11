@@ -8445,7 +8445,7 @@
                 ctx.drawImage(img, -scaledW / 2, -scaledH / 2, scaledW, scaledH);
                 ctx.restore();
 
-                const bgData = canvas.toDataURL('image/jpeg', 0.90);
+                const bgData = encodeSmartWebP(canvas, 0.92, 720000);
                 db.collection('RajaBackgrounds').add({ image: bgData, createdAt: Date.now() })
                   .then(() => {
                       showToast("✅ Background Cropped & Saved in HD!");
