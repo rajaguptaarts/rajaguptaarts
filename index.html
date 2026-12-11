@@ -2206,6 +2206,7 @@
 
       useEffect(() => {
           const urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.get('from') === 'login') setPolicyReturnView('login');
           if (urlParams.get('open') === 'terms') setView('terms');
           if (urlParams.get('open') === 'privacy') setView('privacy');
           if (urlParams.get('art')) {
