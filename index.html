@@ -8925,7 +8925,7 @@
                 ctx.drawImage(img, -scaledW / 2, -scaledH / 2, scaledW, scaledH);
                 ctx.restore();
 
-                setAnnBanner(canvas.toDataURL('image/jpeg', 0.88));
+                setAnnBanner(encodeSmartWebP(canvas, 0.90, 600000));
                 setRawAnnBanner(null);
                 showToast("✅ 16:9 HD Banner Cropped & Ready!");
             };
