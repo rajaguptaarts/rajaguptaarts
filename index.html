@@ -5297,6 +5297,16 @@
         return () => { unsubAdminArts(); unsubAdminOrders(); unsubAdminBgs(); };
       }, [isAdmin]);
 
+      // 🧹 AUTO-CLEAN DELETED BACKGROUND IDS FROM SELECTION (Prevents Stuck 3/3 Limit Bug)
+      useEffect(() => {
+        if (!isAdmin) return;
+        const validBgIds = new Set(savedBackgrounds.map(b => b.id));
+        setSelectedBgs(prev => {
+            const cleaned = prev.filter(id => validBgIds.has(id));
+            return cleaned.length === prev.length ? prev : cleaned;
+        });
+      }, [savedBackgrounds, isAdmin]);
+
 
       // ⏱️ ADMIN 30-MINUTE INACTIVITY AUTO-LOCK (Security Session Timeout)
       const adminBusyRef = useRef(false);
