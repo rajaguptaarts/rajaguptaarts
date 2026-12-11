@@ -1812,7 +1812,11 @@
           return ['a3', 'a4', 'a5'].includes(s) ? s : null;
       });
       const [artReturnView, setArtReturnView] = useState(() => new URLSearchParams(window.location.search).get('art') ? 'gallery' : null);
-      const [policyReturnView, setPolicyReturnView] = useState('gallery');
+      const [policyReturnView, setPolicyReturnView] = useState(() => {
+          const p = new URLSearchParams(window.location.search);
+          return p.get('from') === 'login' ? 'login' : 'gallery';
+      });
+      
       const [menuOpen, setMenuOpen] = useState(false); 
       const openArtworkDetail = (art, mode = 'original', initialSize = null) => {
           if (!art || !art.id) return;
