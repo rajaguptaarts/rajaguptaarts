@@ -8365,10 +8365,10 @@
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, sX, sY, sW, sH, 0, 0, TARGET_W, TARGET_H);
-                    const jpgData = canvas.toDataURL('image/jpeg', 0.88);
+                    const webpData = encodeSmartWebP(canvas, 0.92, 650000);
                     db.collection('RajaBackgrounds').doc('artist_photo').set({
                         isArtistPhoto: true,
-                        image: jpgData,
+                        image: webpData,
                         updatedAt: Date.now()
                     }).then(() => {
                         setIsArtistPhotoUploading(false);
