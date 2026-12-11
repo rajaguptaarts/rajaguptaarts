@@ -11150,8 +11150,8 @@
             {view === 'wishlist' ? WishlistView() : null}
 
             
-            {view === 'terms' ? TermsView({nav}) : null}
-            {view === 'privacy' ? PrivacyView({nav}) : null}
+            {view === 'terms' ? TermsView({nav, returnView: policyReturnView}) : null}
+            {view === 'privacy' ? PrivacyView({nav, returnView: policyReturnView}) : null}
             {view === 'refund' ? RefundView({nav, returnView: policyReturnView}) : null}
             {view === 'disclaimer' ? DisclaimerView({nav}) : null}
             {view === 'care' ? CareView({nav}) : null}
