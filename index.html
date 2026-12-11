@@ -8571,7 +8571,7 @@
                         ctx.drawImage(artImg, -w / 2, -h / 2, w, h);
                         ctx.restore();
 
-                        resolve(canvas.toDataURL('image/jpeg', 0.90));
+                        resolve(encodeSmartWebP(canvas, 0.92, 720000));
                     };
                     artImg.src = artDataUrl;
                 };
