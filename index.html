@@ -5616,7 +5616,7 @@
             const lightCartItem = {
                 id: art.id,
                 title: art.title,
-                image: canvas.toDataURL('image/jpeg', 0.85), 
+                image: encodeSmartWebP(canvas, 0.88, 32000),
                 selectedSize: size,
                 price: Number(price),
                 priceOriginalOld: oldPrice ? Number(oldPrice) : null,
