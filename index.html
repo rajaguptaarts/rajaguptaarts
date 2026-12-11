@@ -11146,9 +11146,9 @@
             {view === 'cart' ? CartView() : null}
             {view === 'commission' ? CommissionView() : null}
             {view === 'checkout_form' ? CheckoutForm() : null}
-            {view === 'payment' ? PaymentView() : null}
+            {view === 'payment' ? <div data-clarity-mask="true">{PaymentView()}</div> : null}
             {view === 'public_notifications' ? PublicNotificationsView() : null}
-            {view === 'my_orders' ? MyOrdersView() : null}
+            {view === 'my_orders' ? <div data-clarity-mask="true">{MyOrdersView()}</div> : null}
             {view === 'wishlist' ? WishlistView() : null}
 
             
