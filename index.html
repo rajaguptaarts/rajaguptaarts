@@ -8470,8 +8470,11 @@
             if (file) {
                 const reader = new FileReader();
                 reader.onload = (event) => {
+                    const def = { scale: 100, x: 50, y: 50 };
                     setRawBgFile(event.target.result);
-                    setBgCropAdj({ scale: 100, x: 50, y: 50 });
+                    bgCropLatestRef.current = def;
+                    setBgCropAdj(def);
+                    setBgCropHist({ stack: [def], idx: 0 });
                 };
                 reader.readAsDataURL(file);
             }
