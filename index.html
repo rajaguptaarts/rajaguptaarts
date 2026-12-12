@@ -1874,6 +1874,57 @@
       const [isBgUploading, setIsBgUploading] = useState(false);
       const [rawBgFile, setRawBgFile] = useState(null);
       const [bgCropAdj, setBgCropAdj] = useState({ scale: 100, x: 50, y: 50 });
+      const [bgCropHist, setBgCropHist] = useState({ stack: [{ scale: 100, x: 50, y: 50 }], idx: 0 });
+      const bgCropLatestRef = useRef({ scale: 100, x: 50, y: 50 });
+
+      const updateBgCropLive = (updater) => {
+          setBgCropAdj(prev => {
+              const next = typeof updater === 'function' ? updater(prev) : updater;
+              bgCropLatestRef.current = next;
+              return next;
+          });
+      };
+
+      const pushBgCropHist = (adjObj) => {
+          const target = adjObj || bgCropLatestRef.current;
+          const snap = {
+              scale: Math.round(target.scale),
+              x: Math.round(target.x),
+              y: Math.round(target.y)
+          };
+          setBgCropHist(prev => {
+              const trimmed = prev.stack.slice(0, prev.idx + 1);
+              const last = trimmed[trimmed.length - 1];
+              if (last && last.scale === snap.scale && last.x === snap.x && last.y === snap.y) return prev;
+              const nextStack = [...trimmed, snap].slice(-30);
+              return { stack: nextStack, idx: nextStack.length - 1 };
+          });
+      };
+
+      const undoBgCrop = () => {
+          if (bgCropHist.idx <= 0) return;
+          const nextIdx = bgCropHist.idx - 1;
+          const target = { ...bgCropHist.stack[nextIdx] };
+          setBgCropHist(prev => ({ ...prev, idx: nextIdx }));
+          bgCropLatestRef.current = target;
+          setBgCropAdj(target);
+      };
+
+      const redoBgCrop = () => {
+          if (bgCropHist.idx >= bgCropHist.stack.length - 1) return;
+          const nextIdx = bgCropHist.idx + 1;
+          const target = { ...bgCropHist.stack[nextIdx] };
+          setBgCropHist(prev => ({ ...prev, idx: nextIdx }));
+          bgCropLatestRef.current = target;
+          setBgCropAdj(target);
+      };
+
+      const resetBgCrop = () => {
+          const def = { scale: 100, x: 50, y: 50 };
+          bgCropLatestRef.current = def;
+          setBgCropAdj(def);
+          pushBgCropHist(def);
+      };
       
       const [isMediaModified, setIsMediaModified] = useState(false);
 
