@@ -1790,9 +1790,15 @@
       }
       const silentHydrateRef = useRef(sessionRestoreRef.current.active);
 
+      const sanitizeArtId = (raw) => {
+          if (!raw) return null;
+          const clean = String(raw).trim().replace(/^\/+|\/+$/g, '').split(/[/?#&\s]+/)[0];
+          return clean || null;
+      };
+
       const [view, setView] = useState(() => {
           const p = new URLSearchParams(window.location.search);
-          if (p.get('art')) return 'artwork_detail';
+          if (sanitizeArtId(p.get('art'))) return 'artwork_detail';
           if (p.get('open') === 'terms') return 'terms';
           if (p.get('open') === 'privacy') return 'privacy';
           if (sessionRestoreRef.current.active && sessionRestoreRef.current.view) {
@@ -1800,7 +1806,7 @@
           }
           return 'gallery';
       });
-      const [selectedArtId, setSelectedArtId] = useState(() => new URLSearchParams(window.location.search).get('art') || (sessionRestoreRef.current.active ? sessionRestoreRef.current.artId : null));
+      const [selectedArtId, setSelectedArtId] = useState(() => sanitizeArtId(new URLSearchParams(window.location.search).get('art')) || (sessionRestoreRef.current.active ? sanitizeArtId(sessionRestoreRef.current.artId) : null));
       const [selectedArtMode, setSelectedArtMode] = useState(() => {
           const p = new URLSearchParams(window.location.search);
           if (p.get('mode')) return p.get('mode') === 'print' ? 'print' : 'original';
