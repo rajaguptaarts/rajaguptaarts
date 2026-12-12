@@ -12167,23 +12167,47 @@
                           zoomScale > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
                       }`}
                   >
-                      {/* Zoomable Active Angle Artwork */}
-                      <div
-                          className={`relative flex items-center justify-center max-w-full max-h-full transition-transform ${
-                              zoomGestureRef.current.mode === 'none' ? 'duration-200 ease-out' : 'duration-0'
-                          }`}
-                          style={{
-                              transform: `translate3d(${zoomOffset.x}px, ${zoomOffset.y}px, 0) scale(${zoomScale * (zoomArtVisible ? 1 : 0.94)})`
-                          }}
-                      >
-                          <img
-                              src={(zoomImgList && zoomImgList[zoomImgIdx]) || zoomArt.image}
-                              alt={zoomArt.title}
-                              draggable={false}
-                              onContextMenu={(e) => e.preventDefault()}
-                              className="max-w-[92vw] max-h-[64dvh] md:max-h-[68dvh] object-contain rounded-lg shadow-2xl pointer-events-none select-none"
-                          />
-                      </div>
+
+                      {/* Zoomable Active Angle Artwork (True-Pixel HD Render — Zero Stretch Blur) */}
+                      {(() => {
+                        const vw = typeof window !== 'undefined' ? window.innerWidth : 390;
+                        const vh = typeof window !== 'undefined' ? window.innerHeight : 844;
+                        const maxW = vw * 0.92;
+                        const maxH = vh * (vw >= 768 ? 0.68 : 0.64);
+                        let imgStyle = undefined;
+                        if (zoomNatural.w > 0 && zoomNatural.h > 0) {
+                            const fitRatio = Math.min(maxW / zoomNatural.w, maxH / zoomNatural.h);
+                            const renderW = Math.round(zoomNatural.w * fitRatio * zoomScale);
+                            const renderH = Math.round(zoomNatural.h * fitRatio * zoomScale);
+                            imgStyle = { width: `${renderW}px`, height: `${renderH}px`, maxWidth: 'none', maxHeight: 'none' };
+                        }
+                        return (
+                          <div
+                              className={`relative shrink-0 flex items-center justify-center transition-transform ${
+                                  zoomGestureRef.current.mode === 'none' ? 'duration-200 ease-out' : 'duration-0'
+                              }`}
+                              style={{
+                                  transform: `translate3d(${zoomOffset.x}px, ${zoomOffset.y}px, 0) scale(${zoomArtVisible ? 1 : 0.94})`
+                              }}
+                          >
+                              <img
+                                  key={`${zoomArt.id || 'zoom'}-${zoomImgIdx}`}
+                                  src={(zoomImgList && zoomImgList[zoomImgIdx]) || zoomArt.image}
+                                  alt={zoomArt.title}
+                                  draggable={false}
+                                  onDragStart={(e) => e.preventDefault()}
+                                  onContextMenu={(e) => e.preventDefault()}
+                                  onLoad={(e) => {
+                                      const nw = e.currentTarget.naturalWidth || 0;
+                                      const nh = e.currentTarget.naturalHeight || 0;
+                                      if (nw > 0 && nh > 0) setZoomNatural({ w: nw, h: nh });
+                                  }}
+                                  style={imgStyle}
+                                  className={`${imgStyle ? 'shrink-0' : 'max-w-[92vw] max-h-[64dvh] md:max-h-[68dvh]'} object-contain rounded-lg shadow-2xl hd-art-crisp pointer-events-none select-none`}
+                              />
+                          </div>
+                        );
+                      })()}
 
 
                       {/* Anti-Theft Repeating Diagonal Watermark Layer */}
