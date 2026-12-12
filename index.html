@@ -8722,17 +8722,17 @@
                         ctx.translate(x, y);
                         ctx.rotate(adj.rotate * Math.PI / 180);
 
-                        if (adj.shadow) {
+                         if (adj.shadow) {
                             ctx.shadowColor = 'rgba(0,0,0,0.6)';
-                            ctx.shadowBlur = 18;
-                            ctx.shadowOffsetX = 10;
-                            ctx.shadowOffsetY = 14;
+                            ctx.shadowBlur = 24;
+                            ctx.shadowOffsetX = 13;
+                            ctx.shadowOffsetY = 18;
                         }
 
                         ctx.drawImage(artImg, -w / 2, -h / 2, w, h);
                         ctx.restore();
 
-                        resolve(encodeSmartWebP(canvas, 0.92, 720000));
+                        resolve(encodeSmartWebP(canvas, 0.95, 900000));
                     };
                     artImg.src = artDataUrl;
                 };
