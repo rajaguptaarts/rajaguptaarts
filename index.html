@@ -2706,7 +2706,9 @@
 
       const shareArtwork = (art, mode = 'original', sizeId = null) => {
         if (!art || !art.id) return;
-        const baseUrl = window.location.origin + window.location.pathname;
+        const rawPath = window.location.pathname || '/';
+        const cleanPath = (rawPath.endsWith('/') || rawPath.endsWith('.html')) ? rawPath : (rawPath + '/');
+        const baseUrl = window.location.origin + cleanPath;
         const isPrint = mode === 'print';
         const cleanSize = (sizeId && ['a3', 'a4', 'a5'].includes(sizeId)) ? sizeId : (isPrint ? 'a4' : null);
 
