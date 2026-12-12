@@ -2234,8 +2234,8 @@
       const lastSavesWriteRef = useRef(0);
       const authRunIdRef = useRef(0);
 
-      // 🚀 HIGH-QUALITY WEBP ENCODER (Automatic HD JPEG Fallback + Safe Firestore Size Guard)
-      const encodeSmartWebP = (canvas, quality = 0.92, maxChars = 720000) => {
+      // 🚀 ULTRA-HD WEBP ENCODER (Automatic HD JPEG Fallback + Gentle Step-Down + 1MB Firestore Safe Guard)
+      const encodeSmartWebP = (canvas, quality = 0.96, maxChars = 900000) => {
           let mime = 'image/jpeg';
           try {
               const test = canvas.toDataURL('image/webp', quality);
@@ -2248,11 +2248,12 @@
           let q = quality;
           let out = canvas.toDataURL(mime, q);
           while (maxChars && out.length > maxChars && q > 0.72) {
-              q = Number((q - 0.04).toFixed(2));
+              q = Number((q - 0.02).toFixed(2));
               out = canvas.toDataURL(mime, q);
           }
           return out;
       };
+
 
       // Tiny Thumbnail Generator (~3KB) taaki Wishlist & Cart kabhi 1MB limit cross na karein
       const makeTinyThumb = (src) => new Promise((resolve) => {
