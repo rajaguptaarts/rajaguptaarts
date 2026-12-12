@@ -695,13 +695,14 @@
                       key={`${art.id}-${activeImgIdx}-${slideDir}`}
                       src={currentMainImg}
                       alt={art.title}
+                      draggable={false}
+                      onDragStart={(e) => e.preventDefault()}
                       onContextMenu={(e) => e.preventDefault()}
                       className={`w-full h-full hd-art-crisp ${activeImgIdx === 0 ? 'object-contain' : 'object-cover'} ${slideDir === 'left' ? 'animate-slide-left' : 'animate-slide-right'}`}
                     />
                     <div className="img-protect-overlay"></div>
                   </div>
                 </div>
-
 
 
                 {/* Full View Label + Photo Counter */}
