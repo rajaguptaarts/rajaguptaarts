@@ -12,6 +12,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&display=block" rel="stylesheet">
     <script>
+      // Saved Dark/Light theme instant apply (zero white flash)
+      try {
+        if (localStorage.getItem('raja_login_theme_v1') === 'dark') {
+          document.documentElement.classList.add('dark-theme');
+        }
+      } catch(e) {}
       // Google se wapas aate hi login form ka 1-second flash rokne ke liye
       if (window.location.hash && window.location.hash.indexOf('id_token=') !== -1) {
         document.documentElement.classList.add('oauth-returning');
@@ -45,6 +51,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
       html, body {
         width: 100%;
         max-width: 100%;
@@ -52,10 +61,10 @@
         padding: 0;
         overflow-x: hidden;
       }
-      @media (min-width: 768px) {
-        html {
-          font-size: clamp(18px, 1.9vw, 21px);
-        }
+      body {
+        background: linear-gradient(135deg, #efeaf6 0%, #f4eef8 50%, #f7edf5 100%);
+        color: #111827;
+        transition: background 0.35s ease, color 0.35s ease;
       }
       .oauth-returning #loginCardWrapper {
         opacity: 0;
@@ -91,198 +100,947 @@
       .raja-dual-outer { animation: rajaSpinCW 1.45s linear infinite; transform-origin: center; }
       .raja-dual-inner { animation: rajaSpinCCW 2.1s linear infinite; transform-origin: center; }
       .raja-dual-letter { animation: rajaLetterPulse 2s ease-in-out infinite; }
+
+      /* ☀️🌙 SLEEK SUN / MOON THEME SLIDER TOGGLE */
+      .rga-theme-toggle {
+        position: relative;
+        width: 58px;
+        height: 30px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(147, 51, 234, 0.28);
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 52%, #fbcfe8 100%);
+        padding: 3px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 3px 12px rgba(88, 28, 135, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        transition: background 0.38s ease, border-color 0.38s ease, box-shadow 0.38s ease;
+        flex-shrink: 0;
+      }
+      .rga-theme-toggle:active {
+        transform: scale(0.95);
+      }
+      .rga-toggle-bg-icons {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 5px;
+        pointer-events: none;
+      }
+      .rga-toggle-thumb {
+        position: absolute;
+        z-index: 2;
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(30, 17, 54, 0.22);
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.38s ease;
+      }
+      .rga-thumb-sun {
+        color: #f59e0b;
+        display: block;
+      }
+      .rga-thumb-moon {
+        color: #e9d5ff;
+        display: none;
+      }
+      .dark-theme .rga-theme-toggle {
+        background: linear-gradient(135deg, #1b0f30 0%, #2d1654 60%, #4c1d95 100%);
+        border-color: rgba(192, 132, 252, 0.45);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+      }
+      .dark-theme .rga-toggle-thumb {
+        transform: translateX(27px);
+        background: #3b1d6a;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      }
+      .dark-theme .rga-thumb-sun {
+        display: none;
+      }
+      .dark-theme .rga-thumb-moon {
+        display: block;
+      }
+
+      /* ✨ SPLIT SLIDING ROYAL CARD ARCHITECTURE (MOBILE + DESKTOP) */
+      .rga-auth-shell {
+        width: 100%;
+        max-width: 430px;
+        margin: 0 auto;
+        transition: opacity 0.2s ease;
+      }
+      .rga-split-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(14px);
+        border-radius: 26px;
+        border: 1px solid rgba(192, 132, 252, 0.35);
+        box-shadow: 0 18px 48px rgba(30, 17, 54, 0.13);
+        overflow: hidden;
+        transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      }
+
+      /* Mobile Top Royal Hero Banner */
+      .rga-hero-panel {
+        position: relative;
+        background: linear-gradient(145deg, #1b0f30 0%, #341459 48%, #6d28d9 85%, #be185d 100%);
+        color: #ffffff;
+        overflow: hidden;
+        padding: 20px 20px 18px;
+        text-align: center;
+      }
+      .rga-hero-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 18% 15%, rgba(236, 72, 153, 0.34), transparent 48%),
+          radial-gradient(circle at 86% 85%, rgba(168, 85, 247, 0.38), transparent 52%);
+        pointer-events: none;
+      }
+      .rga-hero-waves {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 46%;
+        opacity: 0.24;
+        pointer-events: none;
+      }
+      .rga-hero-viewport {
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+        width: 100%;
+      }
+      .rga-hero-track {
+        display: flex;
+        width: 200%;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .rga-split-card[data-mode="signup"] .rga-hero-track {
+        transform: translateX(-50%);
+      }
+      .rga-hero-slide {
+        width: 50%;
+        flex-shrink: 0;
+        padding: 0 4px;
+      }
+
+      /* Navigation Rail (Horizontal Tabs on Mobile, Left Sidebar on Desktop) */
+      .rga-nav-rail {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background: #faf7fc;
+        border-bottom: 1px solid rgba(192, 132, 252, 0.25);
+        padding: 6px;
+        gap: 4px;
+        transition: background 0.35s ease, border-color 0.35s ease;
+      }
+      .rga-rail-logo {
+        display: none;
+      }
+      .rga-nav-tabs {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+      .rga-nav-btn {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 8px;
+        border: 0;
+        background: transparent;
+        color: #6b7280;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+        border-radius: 14px;
+        transition: color 0.3s ease;
+      }
+      .rga-nav-btn.active {
+        color: #581c87;
+      }
+      .rga-active-bar {
+        position: absolute;
+        z-index: 1;
+        top: 2px;
+        bottom: 2px;
+        left: 2px;
+        width: calc(50% - 4px);
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(88, 28, 135, 0.12);
+        border: 1px solid rgba(192, 132, 252, 0.35);
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease;
+      }
+      .rga-split-card[data-mode="signup"] .rga-active-bar {
+        transform: translateX(calc(100% + 4px));
+      }
+
+      /* Form Container & Smooth Pane Transition */
+      .rga-form-panel {
+        padding: 20px 18px 22px;
+      }
+      .rga-form-pane {
+        display: none;
+        animation: rgaPaneIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .rga-form-pane.active {
+        display: block;
+      }
+      @keyframes rgaPaneIn {
+        0% { opacity: 0; transform: translateY(8px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Input With Clean Left Icon */
+      .rga-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .rga-input-icon {
+        position: absolute;
+        left: 13px;
+        color: #9ca3af;
+        pointer-events: none;
+        transition: color 0.2s ease;
+      }
+      .rga-input-wrap:focus-within .rga-input-icon {
+        color: #7e22ce;
+      }
+      .rga-input {
+        width: 100%;
+        background: #faf8fc;
+        border: 1.5px solid #e9d5ff;
+        border-radius: 13px;
+        padding: 10.5px 14px 10.5px 40px;
+        font-size: 13.5px;
+        color: #111827;
+        outline: none;
+        transition: all 0.22s ease;
+      }
+      .rga-input:focus {
+        background: #ffffff;
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.12);
+      }
+      .rga-input.has-right-btn {
+        padding-right: 42px;
+      }
+
+      /* Responsive Single-Line 18+ Consent Box */
       .rga-consent-box {
         width: 100%;
         container-type: inline-size;
       }
       .rga-consent-text {
-        font-size: clamp(8.5px, 2.75vw, 14px);
-        font-size: clamp(8px, 3.35cqi, 14px);
+        font-size: clamp(8.5px, 2.75vw, 12.5px);
+        font-size: clamp(8.5px, 3.25cqi, 12.5px);
         letter-spacing: -0.01em;
       }
-      @media (min-width: 768px) {
+
+      /* 🌙 ROYAL DARK MODE THEME OVERRIDES */
+      .dark-theme body {
+        background: linear-gradient(135deg, #0d0718 0%, #160c29 52%, #1d1033 100%);
+        color: #f3f0fa;
+      }
+      .dark-theme .rga-glow-1 {
+        background: rgba(147, 51, 234, 0.24) !important;
+      }
+      .dark-theme .rga-glow-2 {
+        background: rgba(219, 39, 119, 0.20) !important;
+      }
+      .dark-theme .rga-back-link {
+        color: #d8b4fe !important;
+      }
+      .dark-theme .rga-back-link:hover {
+        color: #f472b6 !important;
+      }
+      .dark-theme .rga-split-card {
+        background: rgba(24, 15, 43, 0.96);
+        border-color: rgba(168, 85, 247, 0.30);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+      }
+      .dark-theme .rga-hero-panel {
+        box-shadow: 0 22px 52px rgba(0, 0, 0, 0.62);
+        border: 1px solid rgba(216, 180, 254, 0.22);
+      }
+      .dark-theme .rga-nav-rail {
+        background: #130b24;
+        border-color: rgba(168, 85, 247, 0.22);
+      }
+      .dark-theme .rga-nav-btn {
+        color: #9b8cb8;
+      }
+      .dark-theme .rga-nav-btn.active {
+        color: #f5d0fe;
+      }
+      .dark-theme .rga-active-bar {
+        background: #281647;
+        border-color: rgba(192, 132, 252, 0.42);
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+      }
+      .dark-theme .rga-form-title {
+        color: #ffffff !important;
+      }
+      .dark-theme .rga-form-sub {
+        color: #a99bc4 !important;
+      }
+      .dark-theme .rga-label {
+        color: #c4b5fd !important;
+      }
+      .dark-theme .rga-input {
+        background: #120a21;
+        border-color: rgba(168, 85, 247, 0.30);
+        color: #f9fafb;
+      }
+      .dark-theme .rga-input::placeholder {
+        color: #786994;
+      }
+      .dark-theme .rga-input:focus {
+        background: #190e2e;
+        border-color: #c084fc;
+        box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.20);
+      }
+      .dark-theme .rga-input:-webkit-autofill,
+      .dark-theme .rga-input:-webkit-autofill:focus {
+        -webkit-text-fill-color: #f9fafb;
+        -webkit-box-shadow: 0 0 0 1000px #120a21 inset;
+        transition: background-color 5000s ease-in-out 0s;
+      }
+      .dark-theme .rga-input-icon {
+        color: #8474a1;
+      }
+      .dark-theme .rga-input-wrap:focus-within .rga-input-icon {
+        color: #e879f9;
+      }
+      .dark-theme .rga-eye-btn {
+        color: #8f80ab !important;
+      }
+      .dark-theme .rga-eye-btn:hover {
+        color: #e879f9 !important;
+      }
+      .dark-theme .rga-accent-link {
+        color: #d8b4fe !important;
+      }
+      .dark-theme .rga-accent-link:hover {
+        color: #f472b6 !important;
+      }
+      .dark-theme .rga-divider-line {
+        background: rgba(168, 85, 247, 0.26) !important;
+      }
+      .dark-theme .rga-divider-text {
+        color: #8d7ea8 !important;
+      }
+      .dark-theme .rga-google-btn {
+        background: #1f1338 !important;
+        border-color: rgba(168, 85, 247, 0.35) !important;
+        color: #f3f0fa !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+      }
+      .dark-theme .rga-google-btn:hover {
+        background: #2b1a4d !important;
+        border-color: rgba(216, 180, 254, 0.55) !important;
+      }
+      .dark-theme .rga-consent-box {
+        background: rgba(126, 34, 206, 0.14) !important;
+        border-color: rgba(168, 85, 247, 0.28) !important;
+      }
+      .dark-theme .rga-consent-text {
+        color: #d4cae6 !important;
+      }
+      .dark-theme .rga-consent-link {
+        color: #e879f9 !important;
+      }
+      .dark-theme .rga-consent-link:hover {
+        color: #f9a8d4 !important;
+      }
+      .dark-theme .rga-muted-text {
+        color: #a99bc4 !important;
+      }
+      .dark-theme .rga-footer-note {
+        color: #a799c2 !important;
+      }
+      .dark-theme .error-glow {
+        border-color: #f87171 !important;
+        background-color: rgba(127, 29, 29, 0.35) !important;
+        box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.20) !important;
+      }
+      .dark-theme #lockoutBanner {
+        background: rgba(136, 19, 55, 0.35) !important;
+        border-color: rgba(244, 63, 94, 0.45) !important;
+      }
+      .dark-theme #lockoutBanner p {
+        color: #fecdd3 !important;
+      }
+      .dark-theme #lockoutTimerText {
+        color: #ffffff !important;
+      }
+      .dark-theme .rga-modal-card {
+        background: #1b1031 !important;
+        color: #f3f0fa !important;
+        border-left: 1px solid rgba(168, 85, 247, 0.25);
+        border-right: 1px solid rgba(168, 85, 247, 0.25);
+        border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+      }
+      .dark-theme .rga-modal-title {
+        color: #ffffff !important;
+      }
+      .dark-theme .rga-modal-msg {
+        color: #c7bddb !important;
+      }
+      .dark-theme .rga-modal-cancel {
+        background: #2b1a4a !important;
+        color: #e9d5ff !important;
+      }
+      .dark-theme .rga-modal-cancel:hover {
+        background: #3a2463 !important;
+      }
+      .dark-theme .rga-captcha-shell {
+        background: #ffffff;
+        padding: 6px;
+        border-radius: 12px;
+      }
+
+      /* 🖥️ DESKTOP & LANDSCAPE TABLET: TRUE 3-COLUMN FLOATING SPLIT CARD (BALANCED SPACING) */
+      @media (min-width: 820px) {
+        .rga-auth-shell {
+          max-width: 900px;
+        }
+        .rga-split-card {
+          flex-direction: row;
+          align-items: stretch;
+          overflow: visible;
+          min-height: 548px;
+          border-radius: 28px;
+          box-shadow: 0 24px 64px rgba(30, 17, 54, 0.14);
+        }
+
+        /* Column 1: Sleek Left Sidebar Rail */
+        .rga-nav-rail {
+          order: 1;
+          width: 98px;
+          flex-shrink: 0;
+          flex-direction: column;
+          justify-content: flex-start;
+          padding: 26px 0 24px;
+          border-bottom: 0;
+          border-right: 1px solid rgba(192, 132, 252, 0.2);
+          border-radius: 28px 0 0 28px;
+          background: #ffffff;
+          gap: 32px;
+        }
+        .dark-theme .rga-nav-rail {
+          background: #150c27;
+          border-right-color: rgba(168, 85, 247, 0.22);
+        }
+        .rga-rail-logo {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+        .rga-nav-tabs {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          margin-top: 22px;
+          gap: 10px;
+        }
+        .rga-nav-btn {
+          flex-direction: column;
+          gap: 5px;
+          padding: 14px 6px;
+          font-size: 12px;
+          border-radius: 0;
+          height: 68px;
+        }
+        .rga-active-bar {
+          top: 10px;
+          bottom: auto;
+          left: 0;
+          width: 4.5px;
+          height: 48px;
+          border: 0;
+          border-radius: 0 8px 8px 0;
+          background: linear-gradient(180deg, #7e22ce, #ec4899) !important;
+          box-shadow: 2px 0 10px rgba(126, 34, 206, 0.35) !important;
+          transform: translateY(0);
+        }
+        .rga-split-card[data-mode="signup"] .rga-active-bar {
+          transform: translateY(78px);
+        }
+
+        /* Column 2: Floating Elevated Royal Hero Card (Refined Overhang — Zero Crowding) */
+        .rga-hero-panel {
+          order: 2;
+          width: 318px;
+          flex-shrink: 0;
+          margin: -14px 0;
+          border-radius: 24px;
+          padding: 34px 28px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          text-align: left;
+          box-shadow: 0 22px 48px rgba(40, 19, 71, 0.32);
+          z-index: 3;
+        }
+        .rga-hero-slide {
+          padding: 0;
+        }
+
+        /* Column 3: Clean White/Dark Form Area */
+        .rga-form-panel {
+          order: 3;
+          flex: 1;
+          min-width: 0;
+          padding: 32px 36px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        .rga-input {
+          padding: 11px 14px 11px 42px;
+          font-size: 14px;
+        }
         .rga-consent-text {
+          font-size: clamp(9.5px, 3.05cqi, 12.5px);
           letter-spacing: 0;
         }
       }
     </style>
 </head>
-<body style="font-family: 'Lora', serif;" class="bg-gradient-to-br from-[#efeaf6] via-[#f4eef8] to-[#f7edf5] text-gray-900 antialiased selection:bg-purple-300 min-h-screen w-full flex flex-col items-center justify-center relative">
+<body style="font-family: 'Lora', serif;" class="antialiased selection:bg-purple-300 min-h-screen w-full flex flex-col items-center justify-center relative">
 
   <!-- Soft Ambient Glows -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-purple-300/25 blur-3xl"></div>
-    <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-pink-300/25 blur-3xl"></div>
+    <div class="rga-glow-1 absolute -top-24 -left-24 w-80 h-80 rounded-full bg-purple-300/25 blur-3xl transition-colors duration-300"></div>
+    <div class="rga-glow-2 absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-pink-300/25 blur-3xl transition-colors duration-300"></div>
   </div>
 
   <!-- Centered Container -->
-  <main class="w-full min-h-screen flex flex-col items-center justify-center px-4 py-6 md:px-8 md:py-10 relative z-10">
-    <div id="loginCardWrapper" class="w-full max-w-[400px] md:max-w-[540px] mx-auto transition-opacity duration-200">
+  <main class="w-full min-h-screen flex flex-col items-center justify-center px-3.5 py-6 md:px-8 min-[820px]:py-12 relative z-10">
+    <div id="loginCardWrapper" class="rga-auth-shell">
 
-      <!-- Back to Studio Link -->
-      <div class="mb-3 md:mb-4 flex items-center justify-between px-1">
-        <a href="index.html" class="inline-flex items-center gap-1.5 text-purple-800 hover:text-pink-600 font-bold text-xs md:text-sm transition active:scale-95">
+      <!-- Top Studio Navigation Bar (Generous Clearance Above Floating Hero Card) -->
+      <div class="mb-4 min-[820px]:mb-10 flex items-center justify-between gap-2 px-1">
+        <a href="index.html" class="rga-back-link inline-flex items-center gap-1.5 text-purple-800 hover:text-pink-600 font-bold text-xs md:text-sm transition active:scale-95">
           <span>&larr;</span>
           <span>Back to Studio</span>
         </a>
-        <span class="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.22em] text-purple-600/80">
-          Secure Access
-        </span>
+
+        <!-- ☀️🌙 Animated Light / Dark Mode Sliding Toggle -->
+        <button
+          type="button"
+          id="themeToggleBtn"
+          aria-label="Switch between Light and Dark mode"
+          title="Switch Light / Dark Mode"
+          class="rga-theme-toggle"
+        >
+          <span class="rga-toggle-bg-icons" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 text-amber-500/75" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg class="w-3.5 h-3.5 text-purple-300/80" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </span>
+          <span class="rga-toggle-thumb" aria-hidden="true">
+            <svg class="rga-thumb-sun w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 1.8v2.2m0 16v2.2M4.8 4.8l1.6 1.6m11.2 11.2l1.6 1.6M1.8 12H4m16 0h2.2M4.8 19.2l1.6-1.6m11.2-11.2l1.6-1.6"></path>
+            </svg>
+            <svg class="rga-thumb-moon w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </span>
+        </button>
       </div>
 
-      <!-- Main Luxury Studio Card -->
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_14px_42px_rgba(30,17,54,0.11)] border border-purple-200/75 overflow-hidden">
+      <!-- ✨ SPLIT SLIDING ROYAL CARD (data-mode: "signin" | "signup") -->
+      <div id="splitCard" data-mode="signin" class="rga-split-card">
 
-        <!-- Top Royal Accent Strip -->
-        <div class="h-1.5 w-full bg-gradient-to-r from-[#1b0f30] via-[#7e22ce] to-[#ec4899]"></div>
+        <!-- HERO PANEL (Top Compact Banner on Phone | Middle Floating Card on Desktop) -->
+        <aside class="rga-hero-panel">
+          <div class="rga-hero-bg"></div>
+          <svg class="rga-hero-waves" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,130 C75,85 135,165 215,120 C290,78 345,115 400,90 L400,220 L0,220 Z" fill="rgba(255,255,255,0.22)"/>
+            <path d="M0,165 C90,120 175,190 265,148 C330,118 370,145 400,132 L400,220 L0,220 Z" fill="rgba(27,15,48,0.45)"/>
+          </svg>
 
-        <div class="p-6 sm:p-7 md:p-10">
-
-          <!-- Brand Logo + Name -->
-          <div class="flex flex-col items-center text-center mb-5 md:mb-7">
-            <a href="index.html" class="inline-flex items-center gap-2 md:gap-2.5 mb-3 select-none">
-              <img
-                src="logo.png"
-                alt="Raja Gupta Arts Logo"
-                width="44"
-                height="44"
-                decoding="sync"
-                class="w-8 h-8 md:w-11 md:h-11 rounded-full object-contain flex-shrink-0 border border-purple-100 shadow-xs"
-              />
-              <span
-                style="font-family: 'El Messiri', sans-serif; font-weight: 700;"
-                class="text-xl md:text-3xl tracking-normal leading-none whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-purple-800 via-fuchsia-600 to-pink-600 pt-0.5"
-              >
-                Raja Gupta Arts
-              </span>
-            </a>
-
-            <p class="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.26em] text-pink-600 mb-1">
-              Studio Account
-            </p>
-            <h1 style="font-family: 'Playfair Display', serif;" class="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
-              Welcome
-            </h1>
-            <p class="text-xs md:text-sm text-gray-500 mt-1 font-medium leading-snug">
-              Sign in to sync your Cart, Wishlist &amp; Order History
-            </p>
+          <!-- Brand Header inside Hero -->
+          <div class="relative z-10 flex items-center justify-center min-[820px]:justify-start gap-2.5 mb-3 min-[820px]:mb-0">
+            <img
+              src="logo.png"
+              alt="Raja Gupta Arts Logo"
+              width="38"
+              height="38"
+              decoding="sync"
+              class="w-8 h-8 min-[820px]:w-9 min-[820px]:h-9 rounded-full object-contain bg-white/95 p-0.5 border border-white/30 shadow-sm shrink-0"
+            />
+            <span
+              style="font-family: 'El Messiri', sans-serif; font-weight: 700;"
+              class="text-lg min-[820px]:text-xl tracking-normal text-white leading-none pt-0.5 whitespace-nowrap"
+            >
+              Raja Gupta Arts
+            </span>
           </div>
 
+          <!-- Sliding Welcome / Join Message -->
+          <div class="rga-hero-viewport min-[820px]:my-auto">
+            <div class="rga-hero-track">
+              <!-- Slide 1: Sign In -->
+              <div class="rga-hero-slide">
+                <p class="hidden min-[820px]:block text-[10px] font-bold uppercase tracking-[0.26em] text-pink-300 mb-2">
+                  Member Access
+                </p>
+                <h1 style="font-family: 'Playfair Display', serif;" class="text-xl min-[820px]:text-[30px] font-bold text-white leading-tight">
+                  Welcome Back
+                </h1>
+                <p class="text-[11.5px] min-[820px]:text-sm text-purple-100/85 mt-1.5 min-[820px]:mt-3 leading-relaxed">
+                  Sign in to sync your Cart, Wishlist &amp; Order History across all your devices.
+                </p>
+              </div>
+              <!-- Slide 2: Sign Up -->
+              <div class="rga-hero-slide">
+                <p class="hidden min-[820px]:block text-[10px] font-bold uppercase tracking-[0.26em] text-pink-300 mb-2">
+                  New Collector
+                </p>
+                <h2 style="font-family: 'Playfair Display', serif;" class="text-xl min-[820px]:text-[30px] font-bold text-white leading-tight">
+                  Join Our Studio
+                </h2>
+                <p class="text-[11.5px] min-[820px]:text-sm text-purple-100/85 mt-1.5 min-[820px]:mt-3 leading-relaxed">
+                  Create your account to collect handmade originals, fine art prints &amp; custom portraits.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Bottom Studio Highlights -->
+          <div class="hidden min-[820px]:block relative z-10 pt-5 border-t border-white/15 space-y-2">
+            <p class="text-[11px] font-semibold text-purple-100/85 flex items-center gap-2">
+              <span class="text-pink-300">✦</span> 100% Handmade Colour Pencil Art
+            </p>
+            <p class="text-[11px] font-semibold text-purple-100/85 flex items-center gap-2">
+              <span class="text-pink-300">✦</span> Free India &amp; Worldwide Original Shipping
+            </p>
+            <div class="pt-2 flex items-center gap-3 text-[11px] text-purple-200/75 font-semibold">
+              <a href="index.html?open=terms&from=login" class="hover:text-white underline transition">Terms</a>
+              <span class="opacity-40">&bull;</span>
+              <a href="index.html?open=privacy&from=login" class="hover:text-white underline transition">Privacy Policy</a>
+            </div>
+          </div>
+        </aside>
+
+        <!-- NAVIGATION RAIL (Horizontal Tabs on Mobile | Left Sidebar on Desktop) -->
+        <nav class="rga-nav-rail" aria-label="Account Mode">
+          <a href="index.html" class="rga-rail-logo group" title="Raja Gupta Arts Home">
+            <img
+              src="logo.png"
+              alt="Raja Gupta Arts"
+              width="42"
+              height="42"
+              decoding="sync"
+              class="w-10 h-10 rounded-full object-contain border border-purple-200 bg-white/95 p-0.5 shadow-xs group-hover:scale-105 transition"
+            />
+          </a>
+
+          <div class="rga-nav-tabs">
+            <span class="rga-active-bar" aria-hidden="true"></span>
+            <button type="button" id="tabSigninBtn" class="rga-nav-btn active">
+              <svg class="w-4 h-4 min-[820px]:w-5 min-[820px]:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span>Sign In</span>
+            </button>
+            <button type="button" id="tabSignupBtn" class="rga-nav-btn">
+              <svg class="w-4 h-4 min-[820px]:w-5 min-[820px]:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+              <span>Sign Up</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- RIGHT / BOTTOM FORM PANEL -->
+        <section class="rga-form-panel">
+
           <!-- Temporary Lockout Banner (Hidden unless 5 failed attempts) -->
-          <div id="lockoutBanner" class="hidden mb-4 bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-center">
-            <p class="text-xs md:text-sm font-bold text-rose-700">🔒 Too many failed attempts</p>
-            <p class="text-[11px] md:text-xs font-medium text-rose-600 mt-0.5">
+          <div id="lockoutBanner" class="hidden mb-4 bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
+            <p class="text-xs font-bold text-rose-700">🔒 Too many failed attempts</p>
+            <p class="text-[11px] font-medium text-rose-600 mt-0.5 leading-snug">
               Please wait <span id="lockoutTimerText" class="font-mono font-bold text-rose-800">05:00</span> before trying Email Login again, or use Google Sign-In below.
             </p>
           </div>
 
-          <!-- Email & Password Form (novalidate = Zero Ugly Browser Popups) -->
-          <form id="authForm" novalidate class="space-y-3.5 md:space-y-4 mb-5 md:mb-6">
+          <!-- ==================== PANE 1: SIGN IN ==================== -->
+          <form id="signinForm" novalidate class="rga-form-pane active space-y-3.5">
+            <div class="hidden min-[820px]:block mb-1">
+              <h2 style="font-family: 'Playfair Display', serif;" class="rga-form-title text-2xl font-bold text-gray-900 leading-tight">Sign In</h2>
+              <p class="rga-form-sub text-xs text-gray-500 mt-0.5">Enter your email &amp; password to continue</p>
+            </div>
+
             <div>
-              <label for="emailInput" class="block text-[9px] md:text-[11px] font-bold text-gray-500 uppercase tracking-[0.18em] mb-1.5">
+              <label for="signinEmailInput" class="rga-label block text-[10px] font-bold text-gray-500 uppercase tracking-[0.16em] mb-1.5">
                 Email Address
               </label>
-              <input
-                type="email"
-                id="emailInput"
-                name="email"
-                maxlength="120"
-                autocomplete="username"
-                class="w-full bg-white border border-purple-200/90 focus:border-purple-600 focus:ring-2 focus:ring-purple-200/60 px-3.5 py-2.5 md:px-4 md:py-3 rounded-xl outline-none transition text-xs md:text-base text-gray-900 placeholder:text-gray-400 shadow-[0_2px_8px_rgba(30,17,54,0.03)]"
-                placeholder="name@example.com"
-                required
-              >
+              <div class="rga-input-wrap">
+                <svg class="rga-input-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <input
+                  type="email"
+                  id="signinEmailInput"
+                  name="email"
+                  maxlength="120"
+                  autocomplete="username"
+                  class="rga-input"
+                  placeholder="name@example.com"
+                  required
+                >
+              </div>
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label for="passInput" class="block text-[9px] md:text-[11px] font-bold text-gray-500 uppercase tracking-[0.18em]">
+                <label for="signinPassInput" class="rga-label block text-[10px] font-bold text-gray-500 uppercase tracking-[0.16em]">
                   Password
                 </label>
                 <button
                   type="button"
                   id="forgotPassBtn"
-                  class="text-[10px] md:text-xs font-bold text-purple-700 hover:text-pink-600 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="rga-accent-link text-[11px] font-bold text-purple-700 hover:text-pink-600 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Forgot Password?
                 </button>
               </div>
-              <div class="relative">
+              <div class="rga-input-wrap">
+                <svg class="rga-input-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
                 <input
                   type="password"
-                  id="passInput"
+                  id="signinPassInput"
                   name="password"
                   maxlength="128"
                   autocomplete="current-password"
-                  class="w-full bg-white border border-purple-200/90 focus:border-purple-600 focus:ring-2 focus:ring-purple-200/60 px-3.5 py-2.5 md:px-4 md:py-3 pr-11 md:pr-12 rounded-xl outline-none transition text-xs md:text-base text-gray-900 placeholder:text-gray-400 shadow-[0_2px_8px_rgba(30,17,54,0.03)]"
-                  placeholder="Enter password"
+                  class="rga-input has-right-btn"
+                  placeholder="Enter your password"
                   required
                 >
                 <button
                   type="button"
-                  id="togglePassBtn"
+                  data-toggle-pass="signinPassInput"
                   aria-label="Show or hide password"
-                  class="absolute inset-y-0 right-0 px-3.5 md:px-4 flex items-center text-gray-400 hover:text-purple-700 cursor-pointer focus:outline-none transition"
+                  class="rga-eye-btn absolute inset-y-0 right-0 px-3.5 flex items-center text-gray-400 hover:text-purple-700 cursor-pointer focus:outline-none transition"
                 >
-                  <svg id="eyeOpenIcon" class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                   </svg>
-                  <svg id="eyeCloseIcon" class="w-4 h-4 md:w-5 md:h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <svg class="eye-close w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
                   </svg>
                 </button>
               </div>
             </div>
 
-            <div class="flex gap-2.5 md:gap-3 pt-1.5">
-              <button
-                type="submit"
-                id="emailLoginBtn"
-                class="flex-1 bg-gradient-to-r from-purple-700 to-pink-600 text-white py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] shadow-md hover:opacity-95 hover:shadow-lg transition active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                id="emailSignupBtn"
-                class="flex-1 bg-purple-50/70 hover:bg-purple-100/80 border border-purple-300 text-purple-900 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] transition active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              >
-                Sign Up
-              </button>
+            <button
+              type="submit"
+              id="emailLoginBtn"
+              class="w-full bg-gradient-to-r from-purple-700 via-fuchsia-600 to-pink-600 text-white py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.16em] shadow-md hover:opacity-95 hover:shadow-lg transition active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed mt-1"
+            >
+              Sign In
+            </button>
+          </form>
+
+          <!-- ==================== PANE 2: SIGN UP ==================== -->
+          <form id="signupForm" novalidate class="rga-form-pane space-y-3">
+            <div class="hidden min-[820px]:block mb-0.5">
+              <h2 style="font-family: 'Playfair Display', serif;" class="rga-form-title text-2xl font-bold text-gray-900 leading-tight">Create Account</h2>
+              <p class="rga-form-sub text-xs text-gray-500 mt-0.5">Fill in your details to join Raja Gupta Arts</p>
             </div>
+
+            <div>
+              <label for="signupNameInput" class="rga-label block text-[10px] font-bold text-gray-500 uppercase tracking-[0.16em] mb-1">
+                Full Name
+              </label>
+              <div class="rga-input-wrap">
+                <svg class="rga-input-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <input
+                  type="text"
+                  id="signupNameInput"
+                  name="name"
+                  maxlength="60"
+                  autocomplete="name"
+                  class="rga-input"
+                  placeholder="Enter your full name"
+                  required
+                >
+              </div>
+            </div>
+
+            <div>
+              <label for="signupEmailInput" class="rga-label block text-[10px] font-bold text-gray-500 uppercase tracking-[0.16em] mb-1">
+                Email Address
+              </label>
+              <div class="rga-input-wrap">
+                <svg class="rga-input-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <input
+                  type="email"
+                  id="signupEmailInput"
+                  name="email"
+                  maxlength="120"
+                  autocomplete="email"
+                  class="rga-input"
+                  placeholder="name@example.com"
+                  required
+                >
+              </div>
+            </div>
+
+            <div>
+              <label for="signupPassInput" class="rga-label block text-[10px] font-bold text-gray-500 uppercase tracking-[0.16em] mb-1">
+                Password
+              </label>
+              <div class="rga-input-wrap">
+                <svg class="rga-input-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <input
+                  type="password"
+                  id="signupPassInput"
+                  name="new-password"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  class="rga-input has-right-btn"
+                  placeholder="Min 8 chars (letters & numbers)"
+                  required
+                >
+                <button
+                  type="button"
+                  data-toggle-pass="signupPassInput"
+                  aria-label="Show or hide password"
+                  class="rga-eye-btn absolute inset-y-0 right-0 px-3.5 flex items-center text-gray-400 hover:text-purple-700 cursor-pointer focus:outline-none transition"
+                >
+                  <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                  <svg class="eye-close w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="signupConfirmPassInput" class="rga-label block text-[10px] font-bold text-gray-500 uppercase tracking-[0.16em] mb-1">
+                Confirm Password
+              </label>
+              <div class="rga-input-wrap">
+                <svg class="rga-input-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <input
+                  type="password"
+                  id="signupConfirmPassInput"
+                  name="confirm-password"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  class="rga-input has-right-btn"
+                  placeholder="Re-enter your password"
+                  required
+                >
+                <button
+                  type="button"
+                  data-toggle-pass="signupConfirmPassInput"
+                  aria-label="Show or hide confirm password"
+                  class="rga-eye-btn absolute inset-y-0 right-0 px-3.5 flex items-center text-gray-400 hover:text-purple-700 cursor-pointer focus:outline-none transition"
+                >
+                  <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                  <svg class="eye-close w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="emailSignupBtn"
+              class="w-full bg-gradient-to-r from-purple-700 via-fuchsia-600 to-pink-600 text-white py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.16em] shadow-md hover:opacity-95 hover:shadow-lg transition active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed mt-1"
+            >
+              Create Account
+            </button>
           </form>
 
           <!-- Elegant Divider -->
-          <div class="flex items-center gap-3 mb-5">
-            <div class="flex-1 h-px bg-purple-200/70"></div>
-            <span class="text-[9px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.22em]">OR</span>
-            <div class="flex-1 h-px bg-purple-200/70"></div>
+          <div class="flex items-center gap-3 my-4">
+            <div class="rga-divider-line flex-1 h-px bg-purple-200/75"></div>
+            <span class="rga-divider-text text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">OR</span>
+            <div class="rga-divider-line flex-1 h-px bg-purple-200/75"></div>
           </div>
 
           <!-- Continue with Google Button -->
           <button
             type="button"
             id="googleLoginBtn"
-            class="w-full py-3 md:py-3.5 px-4 bg-white border border-purple-200 hover:border-purple-400 hover:bg-purple-50/40 rounded-xl shadow-[0_3px_12px_rgba(30,17,54,0.06)] flex items-center justify-center gap-2.5 md:gap-3 transition-all font-bold text-gray-800 text-xs md:text-sm mb-5 active:scale-[0.98] cursor-pointer"
+            class="rga-google-btn w-full py-2.5 px-4 bg-white border border-purple-200 hover:border-purple-400 hover:bg-purple-50/50 rounded-xl shadow-[0_3px_12px_rgba(30,17,54,0.06)] flex items-center justify-center gap-2.5 transition-all font-bold text-gray-800 text-xs md:text-sm mb-3.5 active:scale-[0.98] cursor-pointer"
           >
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4 md:w-5 md:h-5">
             <span id="googleBtnText">Continue with Google</span>
           </button>
 
           <!-- 18+ & Terms/Privacy Consent Box -->
-          <div id="termsBox" class="rga-consent-box flex items-center justify-center gap-1.5 md:gap-2 bg-purple-50/50 px-1.5 sm:px-2.5 py-2.5 md:px-3 md:py-3 rounded-xl border border-purple-200/70 transition-all">
-            <input type="checkbox" id="termsCheck" class="w-3.5 h-3.5 md:w-4 md:h-4 accent-purple-700 cursor-pointer shrink-0">
+          <div id="termsBox" class="rga-consent-box flex items-center justify-center gap-1.5 bg-purple-50/60 px-2 py-2.5 rounded-xl border border-purple-200/75 transition-all">
+            <input type="checkbox" id="termsCheck" class="w-3.5 h-3.5 accent-purple-700 cursor-pointer shrink-0">
             <span class="rga-consent-text text-gray-600 font-medium leading-none whitespace-nowrap">
-              <label for="termsCheck" class="cursor-pointer">I am <strong>18+</strong> &amp; agree to </label><a href="index.html?open=terms&from=login" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Terms of Service</a><label for="termsCheck" class="cursor-pointer"> &amp; </label><a href="index.html?open=privacy&from=login" class="text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Privacy Policy</a>.
+              <label for="termsCheck" class="cursor-pointer">I am <strong>18+</strong> &amp; agree to </label><a href="index.html?open=terms&from=login" class="rga-consent-link text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Terms of Service</a><label for="termsCheck" class="cursor-pointer"> &amp; </label><a href="index.html?open=privacy&from=login" class="rga-consent-link text-purple-800 font-bold underline hover:text-pink-600 cursor-pointer">Privacy Policy</a>.
             </span>
           </div>
 
-        </div>
+          <!-- Bottom Quick Switch Prompt -->
+          <p class="rga-muted-text text-center text-xs text-gray-500 font-medium mt-3.5">
+            <span id="switchPromptText">Don't have an account?</span>
+            <button type="button" id="switchModeLink" class="rga-accent-link text-purple-700 hover:text-pink-600 font-bold ml-1 underline cursor-pointer transition">
+              Sign Up
+            </button>
+          </p>
+
+        </section>
       </div>
 
-      <!-- Clean Studio Security Footer -->
-      <p class="text-center text-[10px] md:text-xs text-gray-500 font-medium mt-4 px-2">
+      <!-- Clean Studio Security Footer (Generous Clearance Below Floating Hero Card) -->
+      <p class="rga-footer-note text-center text-[10.5px] md:text-xs text-gray-500 font-medium mt-5 min-[820px]:mt-11 px-2">
         🔒 Secure &amp; Encrypted Sign-In &bull; Raja Gupta Arts
       </p>
     </div>
@@ -290,46 +1048,48 @@
 
   <!-- PREMIUM FLOATING TOAST NOTIFICATION -->
   <div id="customToast" class="fixed bottom-6 md:bottom-10 left-1/2 z-[100000] hidden w-[90%] sm:w-auto justify-center pointer-events-none">
-    <div class="bg-gray-900 text-white px-5 py-3 md:px-7 md:py-4 rounded-2xl shadow-2xl font-bold text-xs md:text-base flex items-center gap-2.5 border border-gray-700 max-w-[90vw] sm:max-w-md text-left leading-relaxed">
+    <div class="bg-gray-900 text-white px-5 py-3 md:px-7 md:py-4 rounded-2xl shadow-2xl font-bold text-xs md:text-sm flex items-center gap-2.5 border border-purple-400/30 max-w-[90vw] sm:max-w-md text-left leading-relaxed">
       <span id="customToastText" class="whitespace-normal break-words"></span>
     </div>
   </div>
 
   <!-- 🛡️ SIGN UP HUMAN VERIFICATION (reCAPTCHA v2) POPUP MODAL -->
-  <div id="recaptchaModal" class="fixed inset-0 z-50 bg-[#140a24]/65 backdrop-blur-sm hidden items-center justify-center p-4">
-     <div class="bg-white rounded-3xl p-5 sm:p-6 md:p-8 w-full max-w-[360px] md:max-w-[420px] shadow-2xl text-center border-t-4 border-purple-600 relative">
-        <button id="recaptchaCloseBtn" type="button" aria-label="Close Verification" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs flex items-center justify-center cursor-pointer transition active:scale-90">
+  <div id="recaptchaModal" class="fixed inset-0 z-50 bg-[#140a24]/70 backdrop-blur-sm hidden items-center justify-center p-4">
+     <div class="rga-modal-card bg-white rounded-3xl p-5 sm:p-6 md:p-8 w-full max-w-[360px] md:max-w-[420px] shadow-2xl text-center border-t-4 border-purple-600 relative">
+        <button id="recaptchaCloseBtn" type="button" aria-label="Close Verification" class="rga-modal-cancel absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs flex items-center justify-center cursor-pointer transition active:scale-90">
           ✕
         </button>
         <div class="w-12 h-12 rounded-full bg-purple-50 border border-purple-200 flex items-center justify-center mx-auto mb-3 text-xl shadow-inner">
           🛡️
         </div>
-        <h3 style="font-family: 'Playfair Display', serif;" class="font-bold text-lg md:text-2xl text-gray-900 mb-1">
+        <h3 style="font-family: 'Playfair Display', serif;" class="rga-modal-title font-bold text-lg md:text-2xl text-gray-900 mb-1">
           Security Verification
         </h3>
-        <p class="text-[11px] md:text-xs font-medium text-gray-500 leading-relaxed mb-4">
+        <p class="rga-modal-msg text-[11px] md:text-xs font-medium text-gray-500 leading-relaxed mb-4">
           Please confirm you are human to create your studio account.
         </p>
 
         <div class="min-h-[84px] flex flex-col items-center justify-center my-2">
-          <p id="recaptchaLoadingText" class="text-xs font-bold text-purple-700 animate-pulse">
+          <p id="recaptchaLoadingText" class="text-xs font-bold text-purple-500 animate-pulse">
             Loading verification...
           </p>
-          <div id="recaptchaContainer" class="flex justify-center max-[360px]:scale-[0.88] origin-center"></div>
+          <div class="rga-captcha-shell">
+            <div id="recaptchaContainer" class="flex justify-center max-[360px]:scale-[0.88] origin-center"></div>
+          </div>
         </div>
 
-        <button id="recaptchaCancelBtn" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs md:text-sm transition active:scale-95 cursor-pointer">
+        <button id="recaptchaCancelBtn" type="button" class="rga-modal-cancel mt-4 w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs md:text-sm transition active:scale-95 cursor-pointer">
           Cancel
         </button>
      </div>
   </div>
 
   <!-- LIVE STATUS / SUCCESS / ERROR POPUP MODAL -->
-  <div id="statusModal" class="fixed inset-0 z-50 bg-[#140a24]/65 backdrop-blur-sm hidden items-center justify-center p-4">
-     <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600" id="statusCard">
+  <div id="statusModal" class="fixed inset-0 z-50 bg-[#140a24]/70 backdrop-blur-sm hidden items-center justify-center p-4">
+     <div class="rga-modal-card bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600" id="statusCard">
         <div id="statusIcon" class="w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-3.5"></div>
-        <h3 id="statusTitle" style="font-family: 'Playfair Display', serif;" class="font-bold text-lg md:text-2xl text-gray-900 mb-1.5">Please Wait...</h3>
-        <p id="statusMsg" class="text-xs md:text-sm font-medium text-gray-500 leading-relaxed mb-4 md:mb-5">Connecting securely...</p>
+        <h3 id="statusTitle" style="font-family: 'Playfair Display', serif;" class="rga-modal-title font-bold text-lg md:text-2xl text-gray-900 mb-1.5">Please Wait...</h3>
+        <p id="statusMsg" class="rga-modal-msg text-xs md:text-sm font-medium text-gray-500 leading-relaxed mb-4 md:mb-5">Connecting securely...</p>
         <button id="statusCloseBtn" type="button" class="hidden w-full bg-gradient-to-r from-purple-700 to-pink-600 text-white py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm uppercase tracking-[0.14em] shadow-md hover:opacity-95 active:scale-95 transition cursor-pointer">
            OK
         </button>
@@ -361,18 +1121,37 @@
     const auth = firebase.auth();
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
-    const authForm = document.getElementById('authForm');
+    // ☀️🌙 THEME TOGGLE ENGINE
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark-theme');
+            try { window.localStorage.setItem('raja_login_theme_v1', isDark ? 'dark' : 'light'); } catch(e) {}
+        });
+    }
+
+    // UI Elements
+    const splitCard = document.getElementById('splitCard');
+    const tabSigninBtn = document.getElementById('tabSigninBtn');
+    const tabSignupBtn = document.getElementById('tabSignupBtn');
+    const signinForm = document.getElementById('signinForm');
+    const signupForm = document.getElementById('signupForm');
+    const switchPromptText = document.getElementById('switchPromptText');
+    const switchModeLink = document.getElementById('switchModeLink');
+
+    const signinEmailInput = document.getElementById('signinEmailInput');
+    const signinPassInput = document.getElementById('signinPassInput');
+    const signupNameInput = document.getElementById('signupNameInput');
+    const signupEmailInput = document.getElementById('signupEmailInput');
+    const signupPassInput = document.getElementById('signupPassInput');
+    const signupConfirmPassInput = document.getElementById('signupConfirmPassInput');
+
     const termsCheck = document.getElementById('termsCheck');
     const termsBox = document.getElementById('termsBox');
-    const emailInput = document.getElementById('emailInput');
-    const passInput = document.getElementById('passInput');
     const googleBtn = document.getElementById('googleLoginBtn');
     const emailLoginBtn = document.getElementById('emailLoginBtn');
     const emailSignupBtn = document.getElementById('emailSignupBtn');
     const forgotPassBtn = document.getElementById('forgotPassBtn');
-    const togglePassBtn = document.getElementById('togglePassBtn');
-    const eyeOpenIcon = document.getElementById('eyeOpenIcon');
-    const eyeCloseIcon = document.getElementById('eyeCloseIcon');
     const lockoutBanner = document.getElementById('lockoutBanner');
     const lockoutTimerText = document.getElementById('lockoutTimerText');
 
@@ -387,9 +1166,58 @@
     const statusMsg = document.getElementById('statusMsg');
     const statusCloseBtn = document.getElementById('statusCloseBtn');
 
+    let currentMode = 'signin';
     let hasRedirected = false;
     let isActiveLoginAttempt = false;
+    let isUpdatingProfile = false;
     let isBusy = false;
+
+    const allInputs = [
+      signinEmailInput, signinPassInput,
+      signupNameInput, signupEmailInput, signupPassInput, signupConfirmPassInput
+    ];
+
+    // ✨ SMOOTH SIGN IN / SIGN UP MODE SWITCHER
+    function selectView(mode) {
+        if (mode !== 'signin' && mode !== 'signup') return;
+        if (mode === 'signup' && signinEmailInput.value.trim() && !signupEmailInput.value.trim()) {
+            signupEmailInput.value = signinEmailInput.value.trim();
+        } else if (mode === 'signin' && signupEmailInput.value.trim() && !signinEmailInput.value.trim()) {
+            signinEmailInput.value = signupEmailInput.value.trim();
+        }
+
+        currentMode = mode;
+        splitCard.setAttribute('data-mode', mode);
+        clearFieldHighlights();
+
+        const isSignIn = mode === 'signin';
+        tabSigninBtn.classList.toggle('active', isSignIn);
+        tabSignupBtn.classList.toggle('active', !isSignIn);
+        signinForm.classList.toggle('active', isSignIn);
+        signupForm.classList.toggle('active', !isSignIn);
+
+        switchPromptText.innerText = isSignIn ? "Don't have an account?" : "Already have an account?";
+        switchModeLink.innerText = isSignIn ? "Sign Up" : "Sign In";
+    }
+
+    tabSigninBtn.addEventListener('click', () => selectView('signin'));
+    tabSignupBtn.addEventListener('click', () => selectView('signup'));
+    switchModeLink.addEventListener('click', () => selectView(currentMode === 'signin' ? 'signup' : 'signin'));
+
+    // 👁️ UNIVERSAL SHOW / HIDE PASSWORD TOGGLES (All 3 Password Fields)
+    document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-toggle-pass');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            const openSvg = btn.querySelector('.eye-open');
+            const closeSvg = btn.querySelector('.eye-close');
+            if (openSvg) openSvg.classList.toggle('hidden', isHidden);
+            if (closeSvg) closeSvg.classList.toggle('hidden', !isHidden);
+        });
+    });
 
     // 🔒 PERSISTENT BRUTE-FORCE & FORGOT-PASSWORD RATE-LIMITER CONFIG
     const LOGIN_FAIL_KEY = 'raja_login_fails_v1';
@@ -451,7 +1279,7 @@
         if (forceLock || fails >= MAX_LOGIN_ATTEMPTS) {
             safeSet(LOGIN_LOCK_KEY, now + LOGIN_LOCK_MS);
             safeDel(LOGIN_FAIL_KEY);
-            passInput.value = '';
+            signinPassInput.value = '';
             syncSecurityTimers();
             return { locked: true, remaining: 0 };
         }
@@ -517,7 +1345,6 @@
 
     syncSecurityTimers();
     setInterval(syncSecurityTimers, 1000);
-
     window.scrollTo(0, 0);
 
     const ROYAL_LOADER_HTML = `
@@ -541,29 +1368,19 @@
         <span style="font-family: 'Playfair Display', serif; font-weight: 700;" class="relative text-xl md:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-b from-purple-800 via-fuchsia-600 to-pink-600 raja-dual-letter select-none">R</span>
       </div>`;
 
-    if (togglePassBtn) {
-        togglePassBtn.addEventListener('click', () => {
-            const isHidden = passInput.type === 'password';
-            passInput.type = isHidden ? 'text' : 'password';
-            eyeOpenIcon.classList.toggle('hidden', isHidden);
-            eyeCloseIcon.classList.toggle('hidden', !isHidden);
-        });
-    }
-
     function clearFieldHighlights() {
-        emailInput.classList.remove('error-glow');
-        passInput.classList.remove('error-glow');
+        allInputs.forEach(el => el && el.classList.remove('error-glow'));
         termsBox.classList.remove('error-glow');
     }
 
-    emailInput.addEventListener('input', () => emailInput.classList.remove('error-glow'));
-    passInput.addEventListener('input', () => passInput.classList.remove('error-glow'));
+    allInputs.forEach(el => {
+        if (el) el.addEventListener('input', () => el.classList.remove('error-glow'));
+    });
     termsCheck.addEventListener('change', () => termsBox.classList.remove('error-glow'));
 
     function closeMobileKeyboard() {
         try {
-            emailInput.blur();
-            passInput.blur();
+            allInputs.forEach(el => el && el.blur());
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
@@ -590,6 +1407,11 @@
         }, 4500);
     }
 
+    function isValidFullName(val) {
+        if (!val || val.length < 3 || val.length > 60) return false;
+        return /[a-zA-Z].*[a-zA-Z]/.test(val);
+    }
+
     function isValidEmailFormat(val) {
         if (!val || val.includes('..') || val.length > 120) return false;
         return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,15}$/.test(val);
@@ -608,23 +1430,23 @@
         statusModal.classList.add('flex');
 
         if (type === 'loading') {
-            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600";
+            statusCard.className = "rga-modal-card bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600";
             statusIcon.className = "w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-3.5";
             statusIcon.innerHTML = ROYAL_LOADER_HTML;
             statusCloseBtn.classList.add('hidden');
         } else if (type === 'success') {
-            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-emerald-500";
+            statusCard.className = "rga-modal-card bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-emerald-500";
             statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center mx-auto mb-3.5 text-2xl md:text-3xl";
             statusIcon.innerText = "✅";
             statusCloseBtn.classList.add('hidden');
         } else if (type === 'info') {
-            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600";
+            statusCard.className = "rga-modal-card bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-purple-600";
             statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-purple-100 border border-purple-200 flex items-center justify-center mx-auto mb-3.5 text-2xl md:text-3xl";
             statusIcon.innerText = "📧";
             statusCloseBtn.classList.remove('hidden');
         } else {
             document.documentElement.classList.remove('oauth-returning');
-            statusCard.className = "bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-rose-500";
+            statusCard.className = "rga-modal-card bg-white rounded-3xl p-6 md:p-8 w-full max-w-xs md:max-w-sm shadow-2xl text-center border-t-4 border-rose-500";
             statusIcon.className = "w-14 h-14 md:w-16 md:h-16 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center mx-auto mb-3.5 text-2xl md:text-3xl";
             statusIcon.innerText = "❌";
             statusCloseBtn.classList.remove('hidden');
@@ -649,13 +1471,13 @@
     });
 
     function checkTerms() {
-       if (!termsCheck.checked) {
-           showToast("⚠️ Please confirm you are 18+ and agree to the Terms of Service & Privacy Policy.", termsBox);
-           return false;
-       }
-       termsBox.classList.remove('error-glow');
-       return true;
-   }
+        if (!termsCheck.checked) {
+            showToast("⚠️ Please confirm you are 18+ and agree to the Terms of Service & Privacy Policy.", termsBox);
+            return false;
+        }
+        termsBox.classList.remove('error-glow');
+        return true;
+    }
 
     function withTimeout(promise, ms = 15000) {
         return Promise.race([
@@ -671,7 +1493,7 @@
         if (code === 'custom/timeout') return "Network is too slow or connection timed out. Please try again.";
         if (code === 'auth/network-request-failed') return "Network error. Please check your internet connection and try again.";
         if (code === 'auth/too-many-requests') return "Too many attempts right now. Please wait a few minutes and try again.";
-        if (code === 'auth/email-already-in-use') return "This email is already registered. Please tap 'Login' instead.";
+        if (code === 'auth/email-already-in-use') return "This email is already registered. Please switch to 'Sign In' instead.";
         if (code === 'auth/invalid-email') return "Please enter a valid email address.";
         if (code === 'auth/weak-password') return "Please choose a stronger password (at least 8 characters with letters and numbers).";
         if (code === 'auth/user-disabled') return "This account has been temporarily disabled. Please contact studio support.";
@@ -685,7 +1507,7 @@
         if (hasRedirected) return;
         hasRedirected = true;
         if (showSuccessPopup) {
-            showStatus('success', 'Login Successful!', 'Opening Raja Gupta Arts Studio...');
+            showStatus('success', 'Welcome!', 'Opening Raja Gupta Arts Studio...');
             try {
                 if (user) await withTimeout(user.getIdToken(), 2500);
             } catch(e) {}
@@ -759,7 +1581,7 @@
     handleGoogleReturn();
 
     auth.onAuthStateChanged((user) => {
-        if (user && !hasRedirected) {
+        if (user && !hasRedirected && !isUpdatingProfile) {
             goHome(user, isActiveLoginAttempt);
         }
     });
@@ -818,13 +1640,13 @@
             return;
         }
 
-        const email = emailInput.value.trim();
+        const email = signinEmailInput.value.trim();
         if (!email) {
-            showToast("⚠️ Please enter your registered Email Address first to reset password.", emailInput);
+            showToast("⚠️ Please enter your registered Email Address first to reset password.", signinEmailInput);
             return;
         }
         if (!isValidEmailFormat(email)) {
-            showToast("⚠️ Please enter a valid Email Address (e.g. name@gmail.com).", emailInput);
+            showToast("⚠️ Please enter a valid Email Address (e.g. name@gmail.com).", signinEmailInput);
             return;
         }
         if (!navigator.onLine) {
@@ -841,7 +1663,7 @@
             showStatus(
                 'info',
                 'Check Your Email',
-                'If an account exists with this email, a secure password reset link has been sent. Please check your Inbox.',
+                'If an account exists with this email, a secure password reset link has been sent. Please check your Inbox & Spam folder.',
                 'OK, Got It'
             );
         } catch (error) {
@@ -850,7 +1672,7 @@
                 showStatus(
                     'info',
                     'Check Your Email',
-                    'If an account exists with this email, a secure password reset link has been sent. Please check your Inbox.',
+                    'If an account exists with this email, a secure password reset link has been sent. Please check your Inbox & Spam folder.',
                     'OK, Got It'
                 );
             } else {
@@ -873,12 +1695,12 @@
             return;
         }
 
-        const email = emailInput.value.trim();
-        const pass = passInput.value.trim();
+        const email = signinEmailInput.value.trim();
+        const pass = signinPassInput.value.trim();
 
-        if (!email) { showToast("⚠️ Please enter your Email Address.", emailInput); return; }
-        if (!isValidEmailFormat(email)) { showToast("⚠️ Please enter a valid Email Address.", emailInput); return; }
-        if (!pass) { showToast("⚠️ Please enter your Password.", passInput); return; }
+        if (!email) { showToast("⚠️ Please enter your Email Address.", signinEmailInput); return; }
+        if (!isValidEmailFormat(email)) { showToast("⚠️ Please enter a valid Email Address.", signinEmailInput); return; }
+        if (!pass) { showToast("⚠️ Please enter your Password.", signinPassInput); return; }
         if (!checkTerms()) return;
         if (!navigator.onLine) {
             showStatus('error', 'No Internet Connection', 'Please turn on mobile data or Wi-Fi and try again.');
@@ -913,7 +1735,7 @@
         }
     }
 
-    authForm.addEventListener('submit', performEmailLogin);
+    signinForm.addEventListener('submit', performEmailLogin);
 
     // 🛡️ ON-DEMAND GOOGLE reCAPTCHA v2 ENGINE (Loads ONLY on Sign Up — Zero Speed Impact)
     const recaptchaModal = document.getElementById('recaptchaModal');
@@ -992,6 +1814,7 @@
         }
 
         isActiveLoginAttempt = true;
+        isUpdatingProfile = true;
         isBusy = true;
         showStatus('loading', 'Verifying Security...', 'Confirming human verification...');
 
@@ -1007,23 +1830,35 @@
 
             if (!verifyData || verifyData.status !== 'valid') {
                 isActiveLoginAttempt = false;
+                isUpdatingProfile = false;
                 isBusy = false;
                 if (verifyData && verifyData.status === 'rate_limited') {
                     showStatus('error', 'Too Many Requests', 'Too many sign-up attempts right now. Please wait a minute and try again.');
                 } else if (verifyData && verifyData.status === 'not_configured') {
                     showStatus('error', 'Verification Unavailable', 'Security verification is temporarily unavailable. Please use Continue with Google.');
                 } else {
-                    showStatus('error', 'Verification Failed', 'Human verification failed or expired. Please tap Sign Up and try again.');
+                    showStatus('error', 'Verification Failed', 'Human verification failed or expired. Please tap Create Account and try again.');
                 }
                 return;
             }
 
-            showStatus('loading', 'Creating Account...', 'Setting up your new studio account...');
+            showStatus('loading', 'Creating Account...', 'Setting up your studio profile...');
             const res = await withTimeout(auth.createUserWithEmailAndPassword(creds.email, creds.pass), 15000);
+
+            // Save Full Name to Firebase Profile BEFORE redirecting so index.html displays Name + Initials Avatar
+            if (res && res.user && creds.name) {
+                try {
+                    await withTimeout(res.user.updateProfile({ displayName: creds.name }), 6000);
+                    await withTimeout(res.user.reload(), 4000);
+                } catch (profileErr) {}
+            }
+
+            isUpdatingProfile = false;
             clearLoginFailures();
-            goHome(res.user, true);
+            goHome(auth.currentUser || (res && res.user), true);
         } catch (error) {
             isActiveLoginAttempt = false;
+            isUpdatingProfile = false;
             isBusy = false;
             const code = (error && error.code) ? String(error.code) : '';
             if (code === 'auth/too-many-requests') {
@@ -1035,9 +1870,9 @@
         }
     }
 
-    async function openRecaptchaForSignup(email, pass) {
+    async function openRecaptchaForSignup(name, email, pass) {
         closeMobileKeyboard();
-        pendingSignupCreds = { email, pass };
+        pendingSignupCreds = { name, email, pass };
         recaptchaLoadingText.classList.remove('hidden');
         recaptchaModal.classList.remove('hidden');
         recaptchaModal.classList.add('flex');
@@ -1074,9 +1909,9 @@
         }
     }
 
-    // EMAIL SIGNUP LOGIC (Strong Password + Lockout + Server-Verified reCAPTCHA v2)
-    emailSignupBtn.addEventListener('click', (e) => {
-        e.preventDefault();
+    // EMAIL SIGNUP LOGIC (Full Name + Strong Password + Confirm Password + reCAPTCHA v2)
+    function performEmailSignup(e) {
+        if (e) e.preventDefault();
         if (isBusy) return;
 
         const lockRem = getLoginLockRemaining();
@@ -1085,21 +1920,29 @@
             return;
         }
 
-        const email = emailInput.value.trim();
-        const pass = passInput.value.trim();
+        const name = signupNameInput.value.trim().replace(/\s+/g, ' ');
+        const email = signupEmailInput.value.trim();
+        const pass = signupPassInput.value.trim();
+        const confirmPass = signupConfirmPassInput.value.trim();
 
-        if (!email) { showToast("⚠️ Please enter your Email Address to Sign Up.", emailInput); return; }
-        if (!isValidEmailFormat(email)) { showToast("⚠️ Please enter a valid Email Address.", emailInput); return; }
-        if (!pass) { showToast("⚠️ Please enter a Password (minimum 8 characters with letters & numbers).", passInput); return; }
-        if (!isStrongSignupPassword(pass)) { showToast("⚠️ Password must be at least 8 characters and include both letters and numbers.", passInput); return; }
+        if (!name) { showToast("⚠️ Please enter your Full Name.", signupNameInput); return; }
+        if (!isValidFullName(name)) { showToast("⚠️ Please enter a valid Full Name (at least 3 letters).", signupNameInput); return; }
+        if (!email) { showToast("⚠️ Please enter your Email Address.", signupEmailInput); return; }
+        if (!isValidEmailFormat(email)) { showToast("⚠️ Please enter a valid Email Address.", signupEmailInput); return; }
+        if (!pass) { showToast("⚠️ Please create a Password (minimum 8 characters with letters & numbers).", signupPassInput); return; }
+        if (!isStrongSignupPassword(pass)) { showToast("⚠️ Password must be at least 8 characters and include both letters and numbers.", signupPassInput); return; }
+        if (!confirmPass) { showToast("⚠️ Please confirm your Password.", signupConfirmPassInput); return; }
+        if (pass !== confirmPass) { showToast("❌ Passwords do not match. Please re-enter carefully.", signupConfirmPassInput); return; }
         if (!checkTerms()) return;
         if (!navigator.onLine) {
             showStatus('error', 'No Internet Connection', 'Please turn on mobile data or Wi-Fi and try again.');
             return;
         }
 
-        openRecaptchaForSignup(email, pass);
-    });
+        openRecaptchaForSignup(name, email, pass);
+    }
+
+    signupForm.addEventListener('submit', performEmailSignup);
   </script>
 </body>
 </html>
