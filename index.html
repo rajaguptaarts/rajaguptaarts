@@ -3386,6 +3386,7 @@
 
       const [zoomImgList, setZoomImgList] = useState([]);
       const [zoomImgIdx, setZoomImgIdx] = useState(0);
+      const [zoomNatural, setZoomNatural] = useState({ w: 0, h: 0 });
 
       const openArtZoom = (artObj) => {
           if (!artObj || !artObj.image) return;
@@ -3395,6 +3396,7 @@
           setZoomArt(artObj);
           setZoomImgList(list);
           setZoomImgIdx(startIdx);
+          setZoomNatural({ w: 0, h: 0 });
           setZoomScale(1);
           setZoomOffset({ x: 0, y: 0 });
           setZoomArtMounted(true);
@@ -3407,6 +3409,7 @@
           if (!Array.isArray(zoomImgList) || zoomImgList.length <= 1) return;
           const wrapped = (nextIdx + zoomImgList.length) % zoomImgList.length;
           setZoomImgIdx(wrapped);
+          setZoomNatural({ w: 0, h: 0 });
           setZoomScale(1);
           setZoomOffset({ x: 0, y: 0 });
       };
@@ -3418,10 +3421,12 @@
           zoomTimerRef.current = setTimeout(() => {
               setZoomArtMounted(false);
               setZoomArt(null);
+              setZoomNatural({ w: 0, h: 0 });
               setZoomScale(1);
               setZoomOffset({ x: 0, y: 0 });
           }, 260);
       };
+
 
       const setZoomLevelSafe = (nextScale) => {
           const clamped = Math.max(1, Math.min(3, Number(nextScale.toFixed(2))));
