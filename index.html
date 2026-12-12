@@ -2287,8 +2287,9 @@
           if (urlParams.get('from') === 'login') setPolicyReturnView('login');
           if (urlParams.get('open') === 'terms') setView('terms');
           if (urlParams.get('open') === 'privacy') setView('privacy');
-          if (urlParams.get('art')) {
-              setSelectedArtId(urlParams.get('art'));
+          const cleanUrlArt = sanitizeArtId(urlParams.get('art'));
+          if (cleanUrlArt) {
+              setSelectedArtId(cleanUrlArt);
               setView('artwork_detail');
           }
 
