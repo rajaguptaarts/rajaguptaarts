@@ -11454,7 +11454,11 @@
                       <div className="flex items-center gap-3 mt-1">
                         <button
                           type="button"
-                          onClick={() => setDirectArtRetry(r => r + 1)}
+                          onClick={() => {
+                            setDirectArtStatus('loading');
+                            if (!lastArtDocRef.current) loadInitialArtworks();
+                            setDirectArtRetry(r => r + 1);
+                          }}
                           className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-700 to-pink-600 text-white font-bold text-xs md:text-sm shadow-sm active:scale-95 transition cursor-pointer"
                         >
                           Try Again
