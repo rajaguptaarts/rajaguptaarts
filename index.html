@@ -8523,7 +8523,7 @@
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, sX, sY, sW, sH, 0, 0, TARGET_W, TARGET_H);
-                    const webpData = encodeSmartWebP(canvas, 0.92, 650000);
+                    const webpData = encodeSmartWebP(canvas, 0.95, 850000);
                     db.collection('RajaBackgrounds').doc('artist_photo').set({
                         isArtistPhoto: true,
                         image: webpData,
