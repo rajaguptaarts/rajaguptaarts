@@ -4075,12 +4075,13 @@
 
           // 5. Disclaimer Topics (Screen Colours, Mockups, Wrong Address, Re-shipping, Courier Delays)
           if (hasIntentMatch(words, clean,
-              ['disclaimer', 'mockup', 'mockups', 'reship', 'reshipping', 'variation', 'brightness', 'texture', 'grain', 'delay', 'delayed', 'customs', 'duty', 'duties'],
-              ['wrong address', 'address galat', 'galat address', 'change address', 'screen colour', 'screen color', 'real colour', 'real color', 'colour different', 'color different', 'room photo', 'wall photo', 'courier delay', 'import duty'])) {
+              ['disclaimer', 'mockup', 'mockups', 'scale', 'reship', 'reshipping', 'variation', 'brightness', 'texture', 'grain', 'delay', 'delayed', 'customs', 'duty', 'duties'],
+              ['wrong address', 'address galat', 'galat address', 'change address', 'screen colour', 'screen color', 'real colour', 'real color', 'colour different', 'color different', 'room photo', 'wall photo', 'looks big', 'looks small', 'bada dikh', 'chota dikh', 'courier delay', 'import duty'])) {
               return {
-                  text: "Here are the key points from our **Studio Disclaimer**:\n• **Screen vs. Real Colours:** A slight colour difference between phone/monitor screens and the physical artwork is normal due to display settings.\n• **Handmade Texture:** Subtle pencil grain and paper texture on Originals are natural hallmarks of authentic handmade art, not defects.\n• **Mockups & Unframed Delivery:** Room/framed photos are for display preview only — all artworks and prints ship **unframed**.\n• **Address Accuracy & Delays:** Please verify your address, PIN/ZIP, and phone number carefully. If a parcel returns due to a wrong address or missed delivery, re-shipping charges are borne by the buyer. Courier, weather, holiday, or international customs delays are outside studio control, and destination import duties are paid by the buyer.",
+                  text: "Here are the key points from our **Studio Disclaimer**:\n• **Screen vs. Real Colours:** A slight colour difference between phone/monitor screens and the physical artwork is normal due to display settings.\n• **Handmade Texture:** Subtle pencil grain and paper texture on Originals are natural hallmarks of authentic handmade art, not defects.\n• **Mockups, Scale & Unframed Delivery:** Room/framed photos are for visual preview only and are **not to exact scale** — always check the exact **Dimensions & Size Guide** (cm/in) before ordering. Size expectations based on mockups are not eligible for returns/refunds, and all artworks and prints ship **unframed**.\n• **Address Accuracy & Delays:** Please verify your address, PIN/ZIP, and phone number carefully. If a parcel returns due to a wrong address or missed delivery, re-shipping charges are borne by the buyer. Courier, weather, holiday, or international customs delays are outside studio control, and destination import duties are paid by the buyer.",
                   actions: [
-                      { label: 'Read Full Disclaimer', view: 'disclaimer' }
+                      { label: 'Read Full Disclaimer', view: 'disclaimer' },
+                      { label: 'Open Size Guide', view: 'size_guide' }
                   ],
                   followUps: ['delivery', 'packaging', 'payment']
               };
