@@ -1998,39 +1998,111 @@
               document.title = 'Raja Gupta Arts | Professional Colour Pencil Studio';
               return;
           }
-          const existing = artworks.find(a => a.id === selectedArtId);
+          const cleanId = sanitizeArtId(selectedArtId);
+          if (!cleanId) {
+              setDirectArtStatus('not_found');
+              return;
+          }
+          const existing = artworks.find(a => a.id === cleanId);
           if (existing) {
               document.title = `${existing.title} | Raja Gupta Arts`;
               setDirectArtStatus('found');
               return;
           }
-          if (directArt && directArt.id === selectedArtId) {
+          if (directArt && directArt.id === cleanId) {
               document.title = `${directArt.title} | Raja Gupta Arts`;
               setDirectArtStatus('found');
               return;
           }
 
           let isMounted = true;
-          const loadSingleArtworkFast = async () => {
+          let unsubDoc = null;
+          let timeoutId = null;
+
+          const cleanup = () => {
+              if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+              if (unsubDoc) { try { unsubDoc(); } catch(e) {} unsubDoc = null; }
+          };
+
+          const handleFound = (fetched) => {
+              if (!isMounted) return;
+              cleanup();
+              setDirectArt(fetched);
+              setDirectArtStatus('found');
+              document.title = `${fetched.title} | Raja Gupta Arts`;
+          };
+
+          const withShortTimeout = (promise, ms = 10000) => Promise.race([
+              promise,
+              new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+          ]);
+
+          const runFallbackFetch = async () => {
+              if (!isMounted) return;
+              if (!navigator.onLine) {
+                  setDirectArtStatus('offline');
+                  return;
+              }
+              try {
+                  const snap = await withShortTimeout(
+                      db.collection('RajaStudio').where(firebase.firestore.FieldPath.documentId(), '==', cleanId).limit(1).get({ source: 'server' }),
+                      10000
+                  );
+                  if (!isMounted) return;
+                  if (snap && snap.docs && snap.docs.length > 0) {
+                      const d = snap.docs[0];
+                      handleFound({ id: d.id, ...d.data() });
+                      return;
+                  }
+                  const directCheck = await withShortTimeout(
+                      db.collection('RajaStudio').doc(cleanId).get({ source: 'server' }),
+                      10000
+                  );
+                  if (!isMounted) return;
+                  if (directCheck && directCheck.exists) {
+                      handleFound({ id: directCheck.id, ...directCheck.data() });
+                  } else {
+                      setDirectArtStatus('not_found');
+                  }
+              } catch (err) {
+                  if (!isMounted) return;
+                  setDirectArtStatus(navigator.onLine ? 'error' : 'offline');
+              }
+          };
+
+          const loadSingleArtworkFast = () => {
+              cleanup();
               if (!navigator.onLine) {
                   if (isMounted) setDirectArtStatus('offline');
                   return;
               }
               if (isMounted) setDirectArtStatus('loading');
+
+              timeoutId = setTimeout(() => {
+                  if (!isMounted) return;
+                  cleanup();
+                  runFallbackFetch();
+              }, 8000);
+
               try {
-                  const artDoc = await db.collection('RajaStudio').doc(selectedArtId).get();
-                  if (!isMounted) return;
-                  if (artDoc && artDoc.exists) {
-                      const fetched = { id: artDoc.id, ...artDoc.data() };
-                      setDirectArt(fetched);
-                      setDirectArtStatus('found');
-                      document.title = `${fetched.title} | Raja Gupta Arts`;
-                  } else {
-                      setDirectArtStatus('not_found');
-                  }
+                  unsubDoc = db.collection('RajaStudio').doc(cleanId).onSnapshot({ includeMetadataChanges: true }, (artDoc) => {
+                      if (!isMounted || !artDoc) return;
+                      if (artDoc.exists) {
+                          handleFound({ id: artDoc.id, ...artDoc.data() });
+                          return;
+                      }
+                      if (!artDoc.metadata || !artDoc.metadata.fromCache) {
+                          cleanup();
+                          setDirectArtStatus('not_found');
+                      }
+                  }, () => {
+                      if (!isMounted) return;
+                      cleanup();
+                      runFallbackFetch();
+                  });
               } catch (e) {
-                  if (!isMounted) return;
-                  setDirectArtStatus(navigator.onLine ? 'error' : 'offline');
+                  cleanup();
+                  runFallbackFetch();
               }
           };
 
@@ -2039,6 +2111,7 @@
           window.addEventListener('online', onOnlineReload);
           return () => {
               isMounted = false;
+              cleanup();
               window.removeEventListener('online', onOnlineReload);
           };
       }, [view, selectedArtId, artworks, directArtRetry]);
