@@ -635,6 +635,14 @@
     </style>
 </head>
 <body style="font-family: 'Lora', serif;" class="antialiased selection:bg-purple-300 min-h-screen w-full flex flex-col items-center justify-center relative">
+  <!-- Subtle HD Micro-Sharpen Engine for Crisp Studio Logo -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="rajaHdSharpen" color-interpolation-filters="sRGB">
+        <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.14 0 -0.14 1.56 -0.14 0 -0.14 0" />
+      </filter>
+    </defs>
+  </svg>
 
   <!-- Soft Ambient Glows -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
