@@ -318,7 +318,7 @@
     .animate-chat-menu {
       animation: chatMenuPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-     /* 📌 PERMANENT STICKY HEADER LOCK (ONLINE + OFFLINE + PREVIEW SAFE) */
+    /* 📌 PERMANENT STICKY HEADER LOCK (ONLINE + OFFLINE + PREVIEW SAFE) */
     .rga-sticky-header {
       position: -webkit-sticky !important;
       position: sticky !important;
@@ -328,6 +328,114 @@
       width: 100% !important;
       z-index: 40 !important;
       background-color: #ffffff !important;
+    }
+
+    /* 🔐 ANIMATED 6-DIGIT ADMIN OTP BOXES */
+    .rga-otp-wrapper {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .rga-otp-native-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      z-index: 10;
+      cursor: text;
+      font-size: 16px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      caret-color: transparent;
+    }
+    .rga-otp-slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 11px;
+      background: #e5e7eb;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .rga-otp-wrapper.is-focused .rga-otp-slider { opacity: 1; }
+    .rga-otp-wrapper.is-verifying .rga-otp-slider,
+    .rga-otp-wrapper.is-error .rga-otp-slider,
+    .rga-otp-wrapper.is-success .rga-otp-slider { opacity: 0; }
+    .rga-otp-box {
+      position: relative;
+      z-index: 2;
+      height: 44px;
+      border-radius: 11px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.28s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rga-otp-wrapper.is-focused .rga-otp-box.is-active { background: transparent; }
+    .rga-otp-svg { width: 19px; height: 19px; overflow: visible; }
+    .rga-otp-path {
+      fill: none;
+      stroke: #9ca3af;
+      stroke-width: 1.95;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.25s ease;
+    }
+    .rga-otp-box.is-active .rga-otp-path,
+    .rga-otp-box.has-digit .rga-otp-path { stroke: #111827; }
+    @keyframes rgaOtpDraw {
+      0% { stroke-dashoffset: 100; opacity: 0.3; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes rgaOtpPop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .rga-otp-path.animate-draw {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: rgaOtpDraw 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .rga-otp-box.pop { animation: rgaOtpPop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes rgaOtpWave {
+      0%, 100% { stroke: #9ca3af; }
+      45% { stroke: #111827; }
+    }
+    .rga-otp-wrapper.is-verifying .rga-otp-path { animation: rgaOtpWave 0.65s ease-in-out infinite; }
+    .rga-otp-wrapper.is-verifying .rga-otp-box:nth-of-type(2) .rga-otp-path { animation-delay: 80ms; }
+    .rga-otp-wrapper.is-verifying .rga-otp-box:nth-of-type(3) .rga-otp-path { animation-delay: 160ms; }
+    .rga-otp-wrapper.is-verifying .rga-otp-box:nth-of-type(4) .rga-otp-path { animation-delay: 240ms; }
+    .rga-otp-wrapper.is-verifying .rga-otp-box:nth-of-type(5) .rga-otp-path { animation-delay: 320ms; }
+    .rga-otp-wrapper.is-verifying .rga-otp-box:nth-of-type(6) .rga-otp-path { animation-delay: 400ms; }
+    @keyframes rgaOtpShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-7px); }
+      36% { transform: translateX(6px); }
+      54% { transform: translateX(-5px); }
+      72% { transform: translateX(3px); }
+      88% { transform: translateX(-2px); }
+    }
+    .rga-otp-wrapper.is-error { animation: rgaOtpShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .rga-otp-wrapper.is-error .rga-otp-box { background: #fbe4e6; }
+    .rga-otp-wrapper.is-error .rga-otp-path { stroke: #dc3545; }
+    .rga-otp-box.is-checked { background: #d8f1e5; }
+    .rga-otp-box.is-checked .rga-otp-path { stroke: #0f8a5f; stroke-width: 2.2; }
+    @media (min-width: 768px) {
+      .rga-otp-wrapper { gap: 9px; }
+      .rga-otp-box, .rga-otp-slider { height: 54px; border-radius: 14px; }
+      .rga-otp-svg { width: 22px; height: 22px; }
     }
   </style>
 </head>
