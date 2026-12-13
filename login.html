@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" id="rgaViewportMeta" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" id="metaThemeColor" content="#efeaf6">
     <title>Login | Raja Gupta Arts</title>
@@ -13,6 +13,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&display=block" rel="stylesheet">
     <script>
+      // Reload/Refresh par purana zoom ya scroll position atke nahi
+      if ('scrollRestoration' in history) {
+        try { history.scrollRestoration = 'manual'; } catch(e) {}
+      }
       // Saved Dark/Light theme instant apply (zero white/black flash)
       try {
         if (localStorage.getItem('raja_login_theme_v1') === 'dark') {
@@ -73,6 +77,7 @@
         overflow-x: clip;
         background-color: #efeaf6;
         -webkit-text-size-adjust: 100%;
+        touch-action: manipulation;
       }
       html.dark-theme {
         background-color: #0d0718;
@@ -166,18 +171,18 @@
         image-rendering: -webkit-optimize-contrast;
       }
 
-      /* ✨ CRISP PARTICLE MORPH + GLOWING AURA BORDER THEME TOGGLE */
+      /* ✨ CRISP PARTICLE MORPH + GLOWING AURA BORDER THEME TOGGLE (COMPACT ON PHONE) */
       @keyframes rgaAuraRotate {
         0% { transform: translate(-50%, -50%) rotate(0deg); }
         100% { transform: translate(-50%, -50%) rotate(360deg); }
       }
       .rga-particle-toggle {
         position: relative;
-        width: 52px;
-        height: 34px;
-        border-radius: 15px;
+        width: 38px;
+        height: 25px;
+        border-radius: 11px;
         border: 0;
-        padding: 1.8px;
+        padding: 1.5px;
         background: transparent;
         cursor: pointer;
         display: inline-flex;
@@ -186,7 +191,7 @@
         overflow: hidden;
         flex-shrink: 0;
         box-shadow:
-          0 4px 14px rgba(245, 158, 11, 0.24),
+          0 3px 10px rgba(245, 158, 11, 0.22),
           0 0 0 1px rgba(245, 158, 11, 0.22);
         transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
         -webkit-tap-highlight-color: transparent;
@@ -201,8 +206,8 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 90px;
-        height: 90px;
+        width: 68px;
+        height: 68px;
         background: conic-gradient(
           from 0deg,
           transparent 0deg,
@@ -221,7 +226,7 @@
         z-index: 1;
         width: 100%;
         height: 100%;
-        border-radius: 13.2px;
+        border-radius: 9.5px;
         background: radial-gradient(circle at 50% 48%, #fffdf5 0%, #fef6dd 60%, #f8eaf6 100%);
         display: flex;
         align-items: center;
@@ -231,15 +236,15 @@
         transition: background 0.35s ease, box-shadow 0.35s ease;
       }
       .rga-particle-canvas {
-        width: 48px;
-        height: 30px;
+        width: 35px;
+        height: 22px;
         display: block;
         pointer-events: none;
       }
       .dark-theme .rga-particle-toggle {
         box-shadow:
-          0 4px 18px rgba(139, 92, 246, 0.40),
-          0 0 12px rgba(56, 189, 248, 0.20),
+          0 4px 16px rgba(139, 92, 246, 0.38),
+          0 0 10px rgba(56, 189, 248, 0.18),
           0 0 0 1px rgba(192, 132, 252, 0.34);
       }
       .dark-theme .rga-particle-aura {
@@ -647,6 +652,11 @@
           width: 56px;
           height: 36px;
           border-radius: 16px;
+          padding: 1.8px;
+        }
+        .rga-particle-aura {
+          width: 90px;
+          height: 90px;
         }
         .rga-particle-inner {
           border-radius: 14.2px;
@@ -1482,15 +1492,15 @@
         };
     })();
 
-    // ✨ HIGH-PRECISION 104-PARTICLE MORPHING SUN ↔ CRESCENT MOON ENGINE (Zero Heavy ShadowBlur GPU Load)
+    // ✨ HIGH-PRECISION 104-PARTICLE MORPHING SUN ↔ CRESCENT MOON ENGINE (Compact Mobile + Desktop Crisp)
     const ParticleThemeEngine = (() => {
         const canvas = document.getElementById('themeParticleCanvas');
         if (!canvas) return { morphTo: () => {}, syncSize: () => {} };
         const ctx = canvas.getContext('2d');
         const COUNT = 104;
 
-        let width = 48;
-        let height = 30;
+        let width = 35;
+        let height = 22;
         let isDarkState = document.documentElement.classList.contains('dark-theme');
         let morphProgress = 1;
         let morphStartTime = 0;
@@ -1517,7 +1527,7 @@
             moonPts.length = 0;
             const cx = width / 2;
             const cy = height / 2;
-            const s = Math.min(width, height) / 30;
+            const s = Math.min(width, height) / 27;
 
             // ☀️ 1. RAZOR-SHARP PARTICLE SUN (104 Dots)
             sunPts.push({ x: cx, y: cy, r: 0.95 * s, c: [245, 158, 11], twinkle: false });
@@ -1612,8 +1622,8 @@
 
         const syncSize = () => {
             const rect = canvas.getBoundingClientRect();
-            const w = Math.max(44, Math.round(rect.width || 48));
-            const h = Math.max(28, Math.round(rect.height || 30));
+            const w = Math.max(28, Math.round(rect.width || 35));
+            const h = Math.max(18, Math.round(rect.height || 22));
             const dpr = Math.min(window.devicePixelRatio || 1, 3);
             width = w;
             height = h;
@@ -1660,7 +1670,6 @@
                 rafId = null;
                 return;
             }
-            // Full 60fps during morph, lightweight ~28fps during idle twinkle (zero GPU flicker)
             if (morphProgress >= 1 && lastDrawTs && (ts - lastDrawTs) < 35) {
                 rafId = requestAnimationFrame(renderFrame);
                 return;
@@ -1685,7 +1694,6 @@
                 }
             }
 
-            // Single ultra-fast soft ambient halo instead of 104 heavy shadowBlur draws
             const cx = width / 2;
             const cy = height / 2;
             const halo = ctx.createRadialGradient(cx, cy, 1, cx, cy, Math.min(width, height) * 0.46);
@@ -1707,7 +1715,7 @@
                     : (0.92 + 0.08 * Math.sin(pulseTime + pt.phase));
 
                 ctx.beginPath();
-                ctx.arc(pt.x, pt.y, Math.max(0.5, pt.r), 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, Math.max(0.45, pt.r), 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(${Math.round(pt.c[0])}, ${Math.round(pt.c[1])}, ${Math.round(pt.c[2])}, ${alpha.toFixed(2)})`;
                 ctx.fill();
             }
@@ -1806,8 +1814,9 @@
       signupNameInput, signupEmailInput, signupPassInput, signupConfirmPassInput
     ];
 
-    // 🧭 AUTO-CENTER VIEWPORT GUARD (Prevents Horizontal Drift When Toggling Mobile ↔ Desktop Site)
+    // 🧭 AUTO-CENTER & ZOOM RESET GUARD (Resets Pinch-Zoom to 100% Centered on Every Reload/Refresh)
     let centerTimer = null;
+    let zoomResetTimer = null;
     function recenterViewport(resetTop = false) {
         try {
             const activeTag = document.activeElement ? document.activeElement.tagName : '';
@@ -1816,6 +1825,23 @@
             document.body.scrollLeft = 0;
             window.scrollTo(0, resetTop ? 0 : window.scrollY);
             ParticleThemeEngine.syncSize();
+        } catch (e) {}
+    }
+
+    function resetZoomAndCenter() {
+        try {
+            const vp = document.getElementById('rgaViewportMeta');
+            if (vp) {
+                vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0');
+                if (zoomResetTimer) clearTimeout(zoomResetTimer);
+                zoomResetTimer = setTimeout(() => {
+                    vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0');
+                    recenterViewport(true);
+                }, 180);
+            }
+            document.documentElement.scrollLeft = 0;
+            document.body.scrollLeft = 0;
+            window.scrollTo(0, 0);
         } catch (e) {}
     }
 
@@ -2011,7 +2037,7 @@
 
     syncSecurityTimers();
     setInterval(syncSecurityTimers, 1000);
-    recenterViewport(true);
+    resetZoomAndCenter();
 
     const ROYAL_LOADER_HTML = `
       <div class="relative w-14 h-14 md:w-16 md:h-16 flex items-center justify-center">
@@ -2470,9 +2496,9 @@
         if (e.target === recaptchaModal) closeRecaptchaModal(true);
     });
 
-    // Unified PageShow Reset Handler
+    // Unified PageShow Reset Handler (Auto-Resets Zoom + Center on Refresh / Back-Return)
     window.addEventListener('pageshow', (event) => {
-        recenterViewport(true);
+        resetZoomAndCenter();
         syncSecurityTimers();
         closeRecaptchaModal(false);
         if (event.persisted || (!window.location.hash.includes('id_token=') && !hasRedirected && !isActiveLoginAttempt)) {
