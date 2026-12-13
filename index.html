@@ -11837,7 +11837,21 @@
                     {view === 'originals' ? 'Original Artworks' : 'Fine Art Prints'}
                   </h1>
                 </div>
-                {artworks.length > 0 ? (
+                {(isLoadingGallery || !isDataLoaded) ? (
+                  networkStatus === 'offline' ? (
+                    <div className="min-h-[55vh] flex flex-col items-center justify-center text-center px-4 py-10 gap-3">
+                      <div className="w-12 h-12 rounded-full bg-rose-100/90 border border-rose-200 flex items-center justify-center text-2xl shadow-sm">📡</div>
+                      <span className="text-base md:text-xl font-black text-rose-600">No Internet Connection</span>
+                      <span className="text-xs md:text-sm text-gray-500 font-bold max-w-sm">Please turn on mobile data or Wi-Fi to view artworks.</span>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
+                      {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                        <SkeletonArtworkCard key={idx} />
+                      ))}
+                    </div>
+                  )
+                ) : artworks.length > 0 ? (
                   <>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
                       {artworks.map(art => (
