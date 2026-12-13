@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" id="rgaViewportMeta" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" id="metaThemeColor" content="#efeaf6">
     <title>Login | Raja Gupta Arts</title>
@@ -263,7 +263,7 @@
         box-shadow: inset 0 1px 3px rgba(216, 180, 254, 0.16);
       }
 
-      /* ✨ CENTER-LOCKED RESPONSIVE SHELL (COMPACT MOBILE + LUXURY DESKTOP) */
+      /* ✨ PURE CSS CENTER-LOCKED RESPONSIVE SHELL (COMPACT MOBILE + LUXURY DESKTOP) */
       .rga-main-wrap {
         width: 100%;
         min-height: 100vh;
@@ -280,7 +280,6 @@
         width: 100%;
         max-width: min(392px, 100%);
         margin-inline: auto;
-        transform-origin: center center;
         transition: opacity 0.2s ease;
       }
       .rga-split-card {
@@ -641,7 +640,7 @@
         border-radius: 12px;
       }
 
-      /* 🖥️ DESKTOP & LANDSCAPE TABLET: TRUE 3-COLUMN FLOATING SPLIT CARD (AUTO-CENTERED) */
+      /* 🖥️ DESKTOP & LANDSCAPE TABLET: TRUE 3-COLUMN FLOATING SPLIT CARD (PURE CSS CENTERED) */
       @media (min-width: 820px) {
         .rga-main-wrap {
           padding: 36px 24px;
@@ -1493,7 +1492,7 @@
         };
     })();
 
-    // ✨ HIGH-PRECISION 104-PARTICLE MORPHING SUN ↔ CRESCENT MOON ENGINE (Scale-Immune Crisp Rendering)
+    // ✨ HIGH-PRECISION 104-PARTICLE MORPHING SUN ↔ CRESCENT MOON ENGINE
     const ParticleThemeEngine = (() => {
         const canvas = document.getElementById('themeParticleCanvas');
         if (!canvas) return { morphTo: () => {}, syncSize: () => {} };
@@ -1622,7 +1621,6 @@
         };
 
         const syncSize = () => {
-            // Use offsetWidth/offsetHeight so CSS scale transforms never shrink canvas sharpness
             const w = Math.max(28, Math.round(canvas.offsetWidth || 35));
             const h = Math.max(18, Math.round(canvas.offsetHeight || 22));
             const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -1826,225 +1824,52 @@
       signupNameInput, signupEmailInput, signupPassInput, signupConfirmPassInput
     ];
 
-    // 🧭 UNIVERSAL X/Y AUTO-CENTER & STUCK-ZOOM FIT ENGINE
-    // Fixes Chrome's Desktop-Site stuck zoom on Refresh & Mobile->Desktop switch WITHOUT reloading
-    const ViewportCenterGuard = (() => {
-        let fitActive = false;
-        let userPinching = false;
-        let settleUntil = 0;
-        let metaResetTimer = null;
-        let settleTimers = [];
-        let lastLayoutW = window.innerWidth || document.documentElement.clientWidth || 0;
+    // 🧭 SAFE ONE-TIME CENTER SCROLL (Zero Scaling, Zero Viewport Hack, Never Fights Pinch-Zoom)
+    let userTouchedPage = false;
+    let centerDelayTimer = null;
 
-        const isTyping = () => {
-            const tag = document.activeElement ? document.activeElement.tagName : '';
-            return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-        };
+    function markUserTouched() {
+        userTouchedPage = true;
+        if (centerDelayTimer) {
+            clearTimeout(centerDelayTimer);
+            centerDelayTimer = null;
+        }
+    }
+    window.addEventListener('touchstart', markUserTouched, { passive: true, once: true });
+    window.addEventListener('pointerdown', markUserTouched, { passive: true, once: true });
+    window.addEventListener('wheel', markUserTouched, { passive: true, once: true });
 
-        const isTrueMobile = () => {
-            const vw = window.innerWidth || document.documentElement.clientWidth || 0;
-            const sw = (window.screen && window.screen.width)
-                ? Math.min(window.screen.width, window.screen.height)
-                : vw;
-            return vw > 0 && vw < 700 && vw <= (sw + 90);
-        };
-
-        const clearOverlayBox = (el) => {
-            if (!el) return;
-            el.style.left = '';
-            el.style.top = '';
-            el.style.right = '';
-            el.style.bottom = '';
-            el.style.width = '';
-            el.style.height = '';
-            const card = el.querySelector('.rga-modal-card');
-            if (card) card.style.transform = '';
-        };
-
-        const syncOverlays = () => {
-            const vv = window.visualViewport;
-            if (!fitActive || !vv) {
-                clearOverlayBox(statusModal);
-                clearOverlayBox(recaptchaModal);
-                if (customToast) {
-                    customToast.style.left = '';
-                    customToast.style.top = '';
-                    customToast.style.bottom = '';
-                    customToast.style.maxWidth = '';
-                }
-                return;
-            }
-            [statusModal, recaptchaModal].forEach((modal) => {
-                if (!modal) return;
-                modal.style.left = vv.offsetLeft + 'px';
-                modal.style.top = vv.offsetTop + 'px';
-                modal.style.width = vv.width + 'px';
-                modal.style.height = vv.height + 'px';
-                modal.style.right = 'auto';
-                modal.style.bottom = 'auto';
-                const card = modal.querySelector('.rga-modal-card');
-                if (card) {
-                    const mScale = Math.min(1, (vv.width - 24) / 360);
-                    card.style.transform = mScale < 0.99 ? `scale(${mScale.toFixed(4)})` : '';
-                }
-            });
-            if (customToast) {
-                customToast.style.left = (vv.offsetLeft + vv.width / 2) + 'px';
-                customToast.style.top = (vv.offsetTop + vv.height - 76) + 'px';
-                customToast.style.bottom = 'auto';
-                customToast.style.maxWidth = Math.max(220, vv.width - 24) + 'px';
-            }
-        };
-
-        const clearFit = () => {
-            if (!fitActive && !loginCardWrapper.style.transform) return;
-            fitActive = false;
-            loginCardWrapper.style.transform = '';
-            syncOverlays();
-        };
-
-        const applyFitAndCenter = () => {
-            if (!loginCardWrapper || isTyping()) return;
-            const vv = window.visualViewport;
-            const layoutW = window.innerWidth || document.documentElement.clientWidth || 1;
-            const layoutH = window.innerHeight || document.documentElement.clientHeight || 1;
+    function centerCardOnce(force = false) {
+        try {
+            if (!force && userTouchedPage) return;
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
 
             document.documentElement.scrollLeft = 0;
             document.body.scrollLeft = 0;
 
-            if (!vv) {
-                clearFit();
+            const vv = window.visualViewport;
+            const layoutW = window.innerWidth || document.documentElement.clientWidth || 1;
+            const isZoomed = vv && (vv.width < layoutW * 0.96);
+
+            if (isZoomed && loginCardWrapper && typeof loginCardWrapper.scrollIntoView === 'function') {
+                loginCardWrapper.scrollIntoView({ block: 'center', inline: 'center', behavior: 'auto' });
+            } else {
                 window.scrollTo(0, 0);
-                ParticleThemeEngine.syncSize();
-                return;
             }
-
-            const widthRatio = vv.width / layoutW;
-            const isStuckZoomed = widthRatio < 0.94;
-
-            // Normal unzoomed screen (Phone, Desktop, or properly unzoomed Desktop Site)
-            if (!isStuckZoomed) {
-                clearFit();
-                if (document.documentElement.scrollHeight <= layoutH + 6) {
-                    window.scrollTo(0, 0);
-                }
-                ParticleThemeEngine.syncSize();
-                return;
-            }
-
-            // If user deliberately pinched in after page settled, don't fight their zoom
-            if (userPinching && Date.now() > settleUntil) {
-                return;
-            }
-
-            // Mobile mode stuck zoom: first try native viewport scale reset to 1.0x
-            const vp = document.getElementById('rgaViewportMeta');
-            if (vp && isTrueMobile() && Date.now() <= settleUntil && !metaResetTimer) {
-                vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0');
-                metaResetTimer = setTimeout(() => {
-                    vp.setAttribute('content', 'width=device-width, initial-scale=1.0');
-                    metaResetTimer = null;
-                    applyFitAndCenter();
-                }, 150);
-                return;
-            }
-
-            // Desktop Site (or Force-Zoom Mobile) stuck zoom:
-            // Measure natural card box & place it dead-center inside the ACTUAL visible screen (vv)
-            loginCardWrapper.style.transform = '';
-            const rect = loginCardWrapper.getBoundingClientRect();
-            const naturalW = rect.width || loginCardWrapper.offsetWidth || 390;
-            const naturalH = rect.height || loginCardWrapper.offsetHeight || 560;
-            const naturalCenterX = rect.left + naturalW / 2;
-            const naturalCenterY = rect.top + naturalH / 2;
-
-            const visCenterX = vv.offsetLeft + vv.width / 2;
-            const visCenterY = vv.offsetTop + vv.height / 2;
-
-            const padX = Math.max(12, Math.min(20, vv.width * 0.04));
-            const padY = Math.max(14, Math.min(24, vv.height * 0.03));
-            const fitScale = Math.min(
-                (vv.width - padX * 2) / naturalW,
-                (vv.height - padY * 2) / naturalH,
-                1
-            );
-
-            const dx = visCenterX - naturalCenterX;
-            const dy = visCenterY - naturalCenterY;
-
-            fitActive = true;
-            loginCardWrapper.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${fitScale.toFixed(4)})`;
-            syncOverlays();
             ParticleThemeEngine.syncSize();
-        };
+        } catch (e) {}
+    }
 
-        const triggerSettleCycle = () => {
-            userPinching = false;
-            settleUntil = Date.now() + 1500;
-            settleTimers.forEach(clearTimeout);
-            settleTimers = [];
+    function scheduleInitialCenter() {
+        requestAnimationFrame(() => centerCardOnce(false));
+        if (centerDelayTimer) clearTimeout(centerDelayTimer);
+        centerDelayTimer = setTimeout(() => centerCardOnce(false), 260);
+    }
 
-            // Catch Chrome's delayed PageState zoom restoration (fires 0ms to 700ms after reload/switch)
-            [0, 80, 220, 450, 800].forEach((ms) => {
-                settleTimers.push(setTimeout(() => {
-                    requestAnimationFrame(applyFitAndCenter);
-                }, ms));
-            });
-        };
-
-        window.addEventListener('touchstart', (e) => {
-            if (e.touches && e.touches.length >= 2) {
-                userPinching = true;
-                settleUntil = 0;
-            }
-        }, { passive: true });
-
-        if (window.visualViewport) {
-            const onVVChange = () => {
-                if (isTyping()) return;
-                const vv = window.visualViewport;
-                const layoutW = window.innerWidth || document.documentElement.clientWidth || 1;
-                if (vv.width / layoutW >= 0.94) {
-                    clearFit();
-                    return;
-                }
-                if (fitActive || Date.now() <= settleUntil) {
-                    requestAnimationFrame(applyFitAndCenter);
-                }
-            };
-            window.visualViewport.addEventListener('resize', onVVChange);
-            window.visualViewport.addEventListener('scroll', onVVChange);
-        }
-
-        window.addEventListener('resize', () => {
-            const curW = window.innerWidth || document.documentElement.clientWidth || 0;
-            if (Math.abs(curW - lastLayoutW) > 50) {
-                lastLayoutW = curW;
-                triggerSettleCycle();
-            }
-        });
-
-        window.addEventListener('orientationchange', () => {
-            lastLayoutW = window.innerWidth || document.documentElement.clientWidth || 0;
-            triggerSettleCycle();
-        });
-
-        window.addEventListener('load', () => {
-            triggerSettleCycle();
-        });
-
-        window.addEventListener('online', () => {
-            triggerSettleCycle();
-        });
-
-        return {
-            reset: triggerSettleCycle,
-            recenterNow: () => {
-                if (fitActive) requestAnimationFrame(applyFitAndCenter);
-            },
-            syncOverlays
-        };
-    })();
+    window.addEventListener('orientationchange', () => {
+        setTimeout(() => centerCardOnce(true), 180);
+    });
 
     // ✨ PARTICLE THEME TOGGLE HANDLER (Synced Theme-Color + Zero Bottom Blink)
     const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -2082,7 +1907,6 @@
 
         switchPromptText.innerText = isSignIn ? "Don't have an account?" : "Already have an account?";
         switchModeLink.innerText = isSignIn ? "Sign Up" : "Sign In";
-        ViewportCenterGuard.recenterNow();
     }
 
     tabSigninBtn.addEventListener('click', () => selectView('signin', true));
@@ -2231,7 +2055,7 @@
 
     syncSecurityTimers();
     setInterval(syncSecurityTimers, 1000);
-    ViewportCenterGuard.reset();
+    scheduleInitialCenter();
 
     const ROYAL_LOADER_HTML = `
       <div class="relative w-14 h-14 md:w-16 md:h-16 flex items-center justify-center">
@@ -2282,8 +2106,8 @@
         StudioSound.error();
         if (focusEl) {
             focusEl.classList.add('error-glow');
+            try { focusEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) {}
         }
-        ViewportCenterGuard.syncOverlays();
         customToastText.innerText = msg;
         customToast.classList.remove('hidden', 'animate-toast');
         customToast.classList.add('flex');
@@ -2313,7 +2137,6 @@
 
     function showStatus(type, title, msg, btnLabel = 'Try Again') {
         closeMobileKeyboard();
-        ViewportCenterGuard.syncOverlays();
         statusTitle.innerText = title;
         statusMsg.innerText = msg;
         statusCloseBtn.innerText = btnLabel;
@@ -2690,9 +2513,10 @@
         if (e.target === recaptchaModal) closeRecaptchaModal(true);
     });
 
-    // Unified PageShow Reset Handler (Auto-Centers & Auto-Fits in Both Mobile & Desktop Site)
+    // Unified PageShow Reset Handler
     window.addEventListener('pageshow', (event) => {
-        ViewportCenterGuard.reset();
+        userTouchedPage = false;
+        scheduleInitialCenter();
         syncSecurityTimers();
         closeRecaptchaModal(false);
         if (event.persisted || (!window.location.hash.includes('id_token=') && !hasRedirected && !isActiveLoginAttempt)) {
@@ -2771,7 +2595,6 @@
     async function openRecaptchaForSignup(name, email, pass) {
         closeMobileKeyboard();
         StudioSound.tap();
-        ViewportCenterGuard.syncOverlays();
         pendingSignupCreds = { name, email, pass };
         recaptchaLoadingText.classList.remove('hidden');
         recaptchaModal.classList.remove('hidden');
