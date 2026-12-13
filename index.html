@@ -11078,20 +11078,23 @@
         setIsProcessingLogin(false); 
       };
 
-      const handlePinSubmit = async () => {
+      const handlePinSubmit = async (otpOverride = null) => {
         if (blockUntil > Date.now() || isProcessingLogin) return;
+        const activeOtp = (typeof otpOverride === 'string') ? otpOverride : otpInput;
         setIsProcessingLogin(true); 
 
-        if (!otpInput || otpInput.trim() === '') {
+        if (!activeOtp || activeOtp.trim() === '') {
             showToast("⚠️ Please enter the 6-digit OTP first.");
             setIsProcessingLogin(false);
             return;
         }
-        if (otpInput.length !== 6 || !/^\d{6}$/.test(otpInput)) {
+        if (activeOtp.length !== 6 || !/^\d{6}$/.test(activeOtp)) {
             showToast("⚠️ OTP must be exactly 6 digits.");
             setIsProcessingLogin(false);
             return;
         }
+
+        setOtpVisualState('verifying');
 
         let otpIdToken = '';
         try {
@@ -11100,6 +11103,7 @@
         } catch (e) {}
         if (!otpIdToken) {
             showToast("🚫 Admin session expired. Please sign in again.");
+            setOtpVisualState('idle');
             setIsProcessingLogin(false);
             return;
         }
@@ -11107,25 +11111,20 @@
         try {
             const verifyRes = await fetch(GAS_WEB_APP_URL, {
                 method: 'POST',
-                body: JSON.stringify({ action: 'verify_otp', otp: otpInput, password: password, idToken: otpIdToken })
+                body: JSON.stringify({ action: 'verify_otp', otp: activeOtp, password: password, idToken: otpIdToken })
             });
             const verifyData = await verifyRes.json();
             if (verifyData && (verifyData.status === 'rate_limited' || verifyData.status === 'busy' || verifyData.status === 'unauthorized')) {
                 showToast(verifyData.status === 'unauthorized' ? "🚫 Unauthorized session. Please login again." : "⏳ Too many requests. Please wait a moment.");
+                setOtpVisualState('idle');
                 setIsProcessingLogin(false);
                 return;
-  }
+            }
 
             if (verifyData && verifyData.status === 'valid') {
-                setIsAdmin(true); 
-                setOtpInput('');
-                setPassword('');
-                setLiveOTP('');
-                setOtpTimeLeft(0);
-                setAdminStep(1);
+                setOtpVisualState('success');
                 window.localStorage.setItem('raja_otp_fails', '0');
-
-                cachedDevInfo = null; 
+                cachedDevInfo = null;
 
                 fetchDeviceDetails().then(devDetails => {
                     let permDevId = 'TRUSTED-' + Date.now() + '-' + Math.floor(Math.random()*10000);
@@ -11146,10 +11145,28 @@
                     
                     sendLoginAlert('NEW_DEVICE_VERIFIED', '', devDetails);
                 });
+
+                setTimeout(() => {
+                    setIsAdmin(true); 
+                    setOtpInput('');
+                    setOtpVisualState('idle');
+                    setPassword('');
+                    setLiveOTP('');
+                    setOtpTimeLeft(0);
+                    setAdminStep(1);
+                    setIsProcessingLogin(false);
+                }, 850);
+                return;
             } else if (verifyData && verifyData.status === 'expired') {
                 setOtpTimeLeft(0);
-                setOtpInput('');
+                setOtpVisualState('error');
                 showToast("⏰ OTP Expired! Please click 'Resend OTP' for a new code.");
+                setTimeout(() => {
+                    setOtpInput('');
+                    setOtpVisualState('idle');
+                    setIsProcessingLogin(false);
+                }, 900);
+                return;
             } else if (verifyData && verifyData.status === 'blocked') {
                 const bTime = verifyData.blockedUntil || (Date.now() + 15 * 60 * 1000);
                 setBlockUntil(bTime);
@@ -11157,6 +11174,7 @@
                 window.localStorage.setItem('raja_otp_fails', '0');
                 window.localStorage.setItem('raja_otp_resends', '0');
                 setOtpInput('');
+                setOtpVisualState('idle');
                 setPassword('');
                 setLiveOTP('');
                 setOtpTimeLeft(0);
@@ -11174,11 +11192,18 @@
             } else {
                 const otpFails = (verifyData && verifyData.attempts) ? verifyData.attempts : (Number(window.localStorage.getItem('raja_otp_fails') || 0) + 1);
                 window.localStorage.setItem('raja_otp_fails', otpFails);
-                fetchDeviceDetails().then(dev => sendLoginAlert('OTP_FAILED', `${otpInput}|${otpFails}`, dev));
+                fetchDeviceDetails().then(dev => sendLoginAlert('OTP_FAILED', `${activeOtp}|${otpFails}`, dev));
+                setOtpVisualState('error');
                 showToast(`❌ Incorrect OTP! Attempt ${otpFails}/3`);
-                setOtpInput('');
+                setTimeout(() => {
+                    setOtpInput('');
+                    setOtpVisualState('idle');
+                    setIsProcessingLogin(false);
+                }, 900);
+                return;
             }
         } catch (err) {
+            setOtpVisualState('idle');
             showToast("⚠️ Network error while verifying OTP. Please try again.");
         }
         setIsProcessingLogin(false);
