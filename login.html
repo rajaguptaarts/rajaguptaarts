@@ -51,6 +51,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+      :root {
+        color-scheme: light;
+      }
+      html.dark-theme {
+        color-scheme: dark;
+      }
       *, *::before, *::after {
         box-sizing: border-box;
       }
@@ -68,7 +74,7 @@
         min-height: 100dvh;
         background: linear-gradient(135deg, #efeaf6 0%, #f4eef8 50%, #f7edf5 100%);
         color: #111827;
-        transition: background 0.4s ease, color 0.35s ease;
+        transition: background 0.35s ease, color 0.3s ease;
       }
       .oauth-returning #loginCardWrapper {
         opacity: 0;
@@ -78,7 +84,6 @@
         border-color: #ef4444 !important;
         background-color: #fef2f2 !important;
         box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14) !important;
-        transition: all 0.25s ease;
       }
       @keyframes popupToast {
         0% { transform: translate(-50%, 140%); opacity: 0; }
@@ -109,18 +114,18 @@
         image-rendering: -webkit-optimize-contrast;
       }
 
-      /* ✨ PARTICLE MORPH + GLOWING AURA BORDER THEME TOGGLE */
+      /* ✨ CRISP PARTICLE MORPH + GLOWING AURA BORDER THEME TOGGLE */
       @keyframes rgaAuraRotate {
         0% { transform: translate(-50%, -50%) rotate(0deg); }
         100% { transform: translate(-50%, -50%) rotate(360deg); }
       }
       .rga-particle-toggle {
         position: relative;
-        width: 48px;
-        height: 32px;
-        border-radius: 14px;
+        width: 52px;
+        height: 34px;
+        border-radius: 15px;
         border: 0;
-        padding: 1.7px;
+        padding: 1.8px;
         background: transparent;
         cursor: pointer;
         display: inline-flex;
@@ -131,7 +136,7 @@
         box-shadow:
           0 4px 14px rgba(245, 158, 11, 0.24),
           0 0 0 1px rgba(245, 158, 11, 0.22);
-        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
         -webkit-tap-highlight-color: transparent;
       }
       .rga-particle-toggle:hover {
@@ -144,61 +149,60 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 82px;
-        height: 82px;
+        width: 90px;
+        height: 90px;
         background: conic-gradient(
           from 0deg,
           transparent 0deg,
-          rgba(251, 191, 36, 0.95) 65deg,
+          rgba(251, 191, 36, 0.96) 65deg,
           rgba(236, 72, 153, 0.85) 135deg,
           transparent 200deg,
-          rgba(245, 158, 11, 0.78) 295deg,
+          rgba(245, 158, 11, 0.80) 295deg,
           transparent 360deg
         );
         animation: rgaAuraRotate 3.6s linear infinite;
         pointer-events: none;
         z-index: 0;
-        transition: opacity 0.35s ease;
       }
       .rga-particle-inner {
         position: relative;
         z-index: 1;
         width: 100%;
         height: 100%;
-        border-radius: 12.4px;
-        background: radial-gradient(circle at 50% 45%, #fffbeb 0%, #fef3c7 55%, #f5e6f8 100%);
+        border-radius: 13.2px;
+        background: radial-gradient(circle at 50% 48%, #fffdf5 0%, #fef6dd 60%, #f8eaf6 100%);
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
-        transition: background 0.45s ease, box-shadow 0.45s ease;
+        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.95);
+        transition: background 0.4s ease, box-shadow 0.4s ease;
       }
       .rga-particle-canvas {
-        width: 44px;
-        height: 28px;
+        width: 48px;
+        height: 30px;
         display: block;
         pointer-events: none;
       }
       .dark-theme .rga-particle-toggle {
         box-shadow:
-          0 4px 18px rgba(139, 92, 246, 0.38),
-          0 0 12px rgba(56, 189, 248, 0.18),
-          0 0 0 1px rgba(192, 132, 252, 0.32);
+          0 4px 18px rgba(139, 92, 246, 0.40),
+          0 0 12px rgba(56, 189, 248, 0.20),
+          0 0 0 1px rgba(192, 132, 252, 0.34);
       }
       .dark-theme .rga-particle-aura {
         background: conic-gradient(
           from 0deg,
           transparent 0deg,
           rgba(168, 85, 247, 0.98) 70deg,
-          rgba(56, 189, 248, 0.95) 140deg,
+          rgba(56, 189, 248, 0.96) 140deg,
           transparent 210deg,
-          rgba(232, 121, 249, 0.85) 300deg,
+          rgba(232, 121, 249, 0.86) 300deg,
           transparent 360deg
         );
       }
       .dark-theme .rga-particle-inner {
-        background: radial-gradient(circle at 50% 45%, #231144 0%, #140a29 65%, #0c061a 100%);
+        background: radial-gradient(circle at 50% 48%, #1e103d 0%, #110824 66%, #0a0516 100%);
         box-shadow: inset 0 1px 3px rgba(216, 180, 254, 0.16);
       }
 
@@ -232,7 +236,7 @@
         border: 1px solid rgba(192, 132, 252, 0.35);
         box-shadow: 0 16px 42px rgba(30, 17, 54, 0.13);
         overflow: hidden;
-        transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
       }
 
       /* Compact Mobile Royal Hero Banner */
@@ -291,7 +295,7 @@
         border-bottom: 1px solid rgba(192, 132, 252, 0.25);
         padding: 4px;
         gap: 4px;
-        transition: background 0.35s ease, border-color 0.35s ease;
+        transition: background 0.3s ease, border-color 0.3s ease;
       }
       .rga-rail-logo {
         display: none;
@@ -317,7 +321,7 @@
         font-size: 12px;
         cursor: pointer;
         border-radius: 11px;
-        transition: color 0.3s ease;
+        transition: color 0.28s ease;
       }
       .rga-nav-btn.active {
         color: #581c87;
@@ -333,7 +337,7 @@
         border-radius: 10px;
         box-shadow: 0 2px 8px rgba(88, 28, 135, 0.11);
         border: 1px solid rgba(192, 132, 252, 0.35);
-        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease;
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, border-color 0.3s ease;
       }
       .rga-split-card[data-mode="signup"] .rga-active-bar {
         transform: translateX(calc(100% + 4px));
@@ -355,7 +359,7 @@
         100% { opacity: 1; transform: translateY(0); }
       }
 
-      /* Input With Clean Left Icon */
+      /* Input With Clean Left Icon (GLITCH-FREE LIGHT & DARK AUTOFILL LOCK) */
       .rga-input-wrap {
         position: relative;
         display: flex;
@@ -373,22 +377,38 @@
       }
       .rga-input {
         width: 100%;
-        background: #faf8fc;
+        background-color: #faf8fc;
         border: 1.5px solid #e9d5ff;
         border-radius: 11px;
         padding: 8.5px 12px 8.5px 35px;
         font-size: 13px;
         color: #111827;
+        caret-color: #111827;
         outline: none;
-        transition: all 0.22s ease;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
       }
       .rga-input:focus {
-        background: #ffffff;
+        background-color: #ffffff;
         border-color: #7e22ce;
         box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.12);
       }
       .rga-input.has-right-btn {
         padding-right: 38px;
+      }
+      /* Light Mode Autofill Lock (Prevents Black Stuck Box on Fast Theme Toggle) */
+      .rga-input:-webkit-autofill,
+      .rga-input:-webkit-autofill:hover,
+      .rga-input:-webkit-autofill:focus,
+      .rga-input:-webkit-autofill:active {
+        -webkit-text-fill-color: #111827 !important;
+        caret-color: #111827 !important;
+        -webkit-box-shadow: 0 0 0 1000px #faf8fc inset !important;
+        box-shadow: 0 0 0 1000px #faf8fc inset !important;
+        transition: none !important;
+      }
+      .rga-input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(126, 34, 206, 0.12) !important;
+        box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(126, 34, 206, 0.12) !important;
       }
 
       /* Responsive Single-Line 18+ Consent Box */
@@ -453,23 +473,32 @@
         color: #c4b5fd !important;
       }
       .dark-theme .rga-input {
-        background: #120a21;
+        background-color: #120a21;
         border-color: rgba(168, 85, 247, 0.30);
         color: #f9fafb;
+        caret-color: #f9fafb;
       }
       .dark-theme .rga-input::placeholder {
         color: #786994;
       }
       .dark-theme .rga-input:focus {
-        background: #190e2e;
+        background-color: #190e2e;
         border-color: #c084fc;
         box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.20);
       }
       .dark-theme .rga-input:-webkit-autofill,
+      .dark-theme .rga-input:-webkit-autofill:hover,
+      .dark-theme .rga-input:-webkit-autofill:focus,
+      .dark-theme .rga-input:-webkit-autofill:active {
+        -webkit-text-fill-color: #f9fafb !important;
+        caret-color: #f9fafb !important;
+        -webkit-box-shadow: 0 0 0 1000px #120a21 inset !important;
+        box-shadow: 0 0 0 1000px #120a21 inset !important;
+        transition: none !important;
+      }
       .dark-theme .rga-input:-webkit-autofill:focus {
-        -webkit-text-fill-color: #f9fafb;
-        -webkit-box-shadow: 0 0 0 1000px #120a21 inset;
-        transition: background-color 5000s ease-in-out 0s;
+        -webkit-box-shadow: 0 0 0 1000px #190e2e inset, 0 0 0 3px rgba(192, 132, 252, 0.20) !important;
+        box-shadow: 0 0 0 1000px #190e2e inset, 0 0 0 3px rgba(192, 132, 252, 0.20) !important;
       }
       .dark-theme .rga-input-icon {
         color: #8474a1;
@@ -574,15 +603,15 @@
           max-width: min(900px, calc(100vw - 48px));
         }
         .rga-particle-toggle {
-          width: 54px;
+          width: 56px;
           height: 36px;
           border-radius: 16px;
         }
         .rga-particle-inner {
-          border-radius: 14.3px;
+          border-radius: 14.2px;
         }
         .rga-particle-canvas {
-          width: 50px;
+          width: 52px;
           height: 32px;
         }
         .rga-split-card {
@@ -723,7 +752,7 @@
           <span>Back to Studio</span>
         </a>
 
-        <!-- ✨ Particle Morphing + Glowing Aura Border Light / Dark Toggle -->
+        <!-- ✨ Crisp Particle Morphing + Glowing Aura Border Light / Dark Toggle -->
         <button
           type="button"
           id="themeToggleBtn"
@@ -1185,172 +1214,275 @@
     const auth = firebase.auth();
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
-    // 🔊 SUBTLE STUDIO MICRO-SOUND ENGINE (Pure Web Audio API — Zero External Files / Zero Lag)
+    // 🔊 INSTANT FIRST-TAP PREMIUM STUDIO SOUND ENGINE (Zero Lag, Clearly Audible, Never Misses 1st Click)
     const StudioSound = (() => {
         let ctx = null;
-        const getCtx = () => {
+        let master = null;
+
+        const initAudio = () => {
             try {
                 if (!ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (!AudioCtx) return null;
                     ctx = new AudioCtx();
+                    master = ctx.createGain();
+                    master.gain.value = 0.85;
+                    master.connect(ctx.destination);
                 }
-                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
                 return ctx;
             } catch (e) { return null; }
         };
 
-        const playTone = (startFreq, endFreq, duration, type = 'sine', peakGain = 0.045, delay = 0) => {
-            const audio = getCtx();
+        // Pre-unlock audio engine on the VERY FIRST pointerdown/touchstart (fires BEFORE click!)
+        const unlockAudio = () => {
+            const audio = initAudio();
             if (!audio) return;
             try {
-                const now = audio.currentTime + delay;
-                const osc = audio.createOscillator();
-                const gain = audio.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(startFreq, now);
-                if (endFreq !== startFreq) {
-                    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+                if (audio.state === 'suspended') {
+                    audio.resume().catch(() => {});
                 }
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-                osc.connect(gain);
-                gain.connect(audio.destination);
-                osc.start(now);
-                osc.stop(now + duration + 0.015);
+                const buf = audio.createBuffer(1, 1, 22050);
+                const src = audio.createBufferSource();
+                src.buffer = buf;
+                src.connect(audio.destination);
+                src.start(0);
             } catch (e) {}
         };
 
+        window.addEventListener('pointerdown', unlockAudio, { passive: true, capture: true });
+        window.addEventListener('touchstart', unlockAudio, { passive: true, capture: true });
+        window.addEventListener('keydown', unlockAudio, { passive: true, capture: true });
+
+        const runWithAudio = (fn) => {
+            const audio = initAudio();
+            if (!audio || !master) return;
+            if (audio.state === 'suspended') {
+                audio.resume().then(() => {
+                    try { fn(audio, master); } catch (e) {}
+                }).catch(() => {});
+            } else {
+                try { fn(audio, master); } catch (e) {}
+            }
+        };
+
+        const tone = (audio, dest, { freq, endFreq, start = 0, dur = 0.1, type = 'sine', gain = 0.22, attack = 0.005 }) => {
+            const t0 = audio.currentTime + start;
+            const osc = audio.createOscillator();
+            const g = audio.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t0);
+            if (endFreq && endFreq !== freq) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
+            }
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(gain, t0 + attack);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g);
+            g.connect(dest);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+        };
+
         return {
+            // Crisp tactile Apple-style pop for buttons, eye icon, checkbox
             tap() {
-                playTone(420, 580, 0.042, 'sine', 0.032, 0);
+                runWithAudio((audio, dest) => {
+                    tone(audio, dest, { freq: 620, endFreq: 310, dur: 0.048, type: 'sine', gain: 0.20, attack: 0.003 });
+                    tone(audio, dest, { freq: 1240, endFreq: 860, dur: 0.032, type: 'triangle', gain: 0.08, attack: 0.002 });
+                });
             },
+            // Smooth glass tick for Sign In ↔ Sign Up slide
             tab() {
-                playTone(520, 760, 0.065, 'sine', 0.042, 0);
+                runWithAudio((audio, dest) => {
+                    tone(audio, dest, { freq: 520, endFreq: 740, dur: 0.075, type: 'sine', gain: 0.20, attack: 0.004 });
+                    tone(audio, dest, { freq: 1040, endFreq: 1320, start: 0.025, dur: 0.07, type: 'triangle', gain: 0.09, attack: 0.004 });
+                });
             },
+            // Crystalline shimmer chord for Light ↔ Dark particle morph
             theme(toDark) {
-                if (toDark) {
-                    playTone(680, 420, 0.11, 'sine', 0.048, 0);
-                    playTone(510, 340, 0.13, 'triangle', 0.022, 0.045);
-                } else {
-                    playTone(440, 690, 0.10, 'sine', 0.046, 0);
-                    playTone(620, 880, 0.12, 'triangle', 0.022, 0.045);
-                }
+                runWithAudio((audio, dest) => {
+                    if (toDark) {
+                        // Smooth descending nightfall shimmer
+                        tone(audio, dest, { freq: 784, endFreq: 660, start: 0, dur: 0.14, type: 'sine', gain: 0.22, attack: 0.005 });
+                        tone(audio, dest, { freq: 587.3, endFreq: 493.9, start: 0.055, dur: 0.17, type: 'sine', gain: 0.20, attack: 0.005 });
+                        tone(audio, dest, { freq: 1174.6, endFreq: 987.7, start: 0.055, dur: 0.13, type: 'triangle', gain: 0.07, attack: 0.005 });
+                    } else {
+                        // Bright ascending sunrise shimmer
+                        tone(audio, dest, { freq: 523.25, endFreq: 659.25, start: 0, dur: 0.12, type: 'sine', gain: 0.21, attack: 0.005 });
+                        tone(audio, dest, { freq: 783.99, endFreq: 1046.5, start: 0.055, dur: 0.17, type: 'sine', gain: 0.22, attack: 0.005 });
+                        tone(audio, dest, { freq: 1568, endFreq: 1760, start: 0.065, dur: 0.12, type: 'triangle', gain: 0.07, attack: 0.004 });
+                    }
+                });
             },
+            // Rich luxury 4-note chime on Login / Sign Up Success
             success() {
-                playTone(523.25, 523.25, 0.12, 'sine', 0.046, 0);
-                playTone(659.25, 659.25, 0.14, 'sine', 0.046, 0.075);
-                playTone(783.99, 783.99, 0.22, 'sine', 0.052, 0.15);
+                runWithAudio((audio, dest) => {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((f, idx) => {
+                        const st = idx * 0.072;
+                        tone(audio, dest, { freq: f, endFreq: f, start: st, dur: idx === 3 ? 0.34 : 0.16, type: 'sine', gain: idx === 3 ? 0.26 : 0.20, attack: 0.006 });
+                        tone(audio, dest, { freq: f * 2, endFreq: f * 2, start: st, dur: 0.12, type: 'triangle', gain: 0.06, attack: 0.005 });
+                    });
+                });
             },
+            // Pleasant 2-note bell for Forgot Password sent
             info() {
-                playTone(587.33, 660, 0.10, 'sine', 0.042, 0);
-                playTone(783.99, 880, 0.14, 'sine', 0.040, 0.075);
+                runWithAudio((audio, dest) => {
+                    tone(audio, dest, { freq: 587.33, endFreq: 587.33, start: 0, dur: 0.14, type: 'sine', gain: 0.22, attack: 0.005 });
+                    tone(audio, dest, { freq: 880, endFreq: 880, start: 0.085, dur: 0.22, type: 'sine', gain: 0.23, attack: 0.005 });
+                });
             },
+            // Clear soft wooden double-thud warning for Validation / Error
             error() {
-                playTone(255, 195, 0.11, 'triangle', 0.048, 0);
-                playTone(195, 155, 0.13, 'triangle', 0.042, 0.085);
+                runWithAudio((audio, dest) => {
+                    tone(audio, dest, { freq: 290, endFreq: 210, start: 0, dur: 0.11, type: 'triangle', gain: 0.26, attack: 0.004 });
+                    tone(audio, dest, { freq: 220, endFreq: 150, start: 0.095, dur: 0.14, type: 'triangle', gain: 0.25, attack: 0.004 });
+                });
             }
         };
     })();
 
-    // ✨ PARTICLE MORPHING SUN ↔ MOON CANVAS ENGINE
+    // ✨ HIGH-PRECISION 104-PARTICLE MORPHING SUN ↔ CRESCENT MOON ENGINE
     const ParticleThemeEngine = (() => {
         const canvas = document.getElementById('themeParticleCanvas');
-        if (!canvas) return { morphTo: () => {} };
+        if (!canvas) return { morphTo: () => {}, syncSize: () => {} };
         const ctx = canvas.getContext('2d');
-        const COUNT = 44;
+        const COUNT = 104;
 
-        let width = 44;
-        let height = 28;
+        let width = 48;
+        let height = 30;
         let isDarkState = document.documentElement.classList.contains('dark-theme');
         let morphProgress = 1;
         let morphStartTime = 0;
-        const MORPH_DURATION = 560;
+        const MORPH_DURATION = 580;
         let rafId = null;
 
         const sunPts = [];
         const moonPts = [];
         const particles = [];
 
+        const resampleList = (list, targetCount) => {
+            if (!list.length) return [];
+            const out = [];
+            for (let i = 0; i < targetCount; i++) {
+                const idx = Math.floor((i * list.length) / targetCount);
+                out.push(list[Math.min(list.length - 1, idx)]);
+            }
+            return out;
+        };
+
         const buildShapes = () => {
             sunPts.length = 0;
             moonPts.length = 0;
             const cx = width / 2;
             const cy = height / 2;
-            const s = Math.min(width, height) / 28;
+            const s = Math.min(width, height) / 30;
 
-            // ☀️ SUN SHAPE (Core cluster + Ring + 8 Radiating Rays)
-            sunPts.push({ x: cx, y: cy, r: 1.55 * s, c: [245, 158, 11] });
+            // ☀️ 1. RAZOR-SHARP PARTICLE SUN (Exact 104 Dots: Core + Crisp Disk + 8 Distinct Rays)
+            // Center & inner glow (8 pts)
+            sunPts.push({ x: cx, y: cy, r: 0.95 * s, c: [245, 158, 11], twinkle: false });
             for (let i = 0; i < 7; i++) {
                 const a = (i / 7) * Math.PI * 2;
-                sunPts.push({ x: cx + Math.cos(a) * 2.5 * s, y: cy + Math.sin(a) * 2.5 * s, r: 1.35 * s, c: [245, 158, 11] });
+                sunPts.push({ x: cx + Math.cos(a) * 1.75 * s, y: cy + Math.sin(a) * 1.75 * s, r: 0.88 * s, c: [251, 191, 36], twinkle: false });
             }
-            for (let i = 0; i < 12; i++) {
-                const a = (i / 12) * Math.PI * 2;
-                sunPts.push({ x: cx + Math.cos(a) * 5.0 * s, y: cy + Math.sin(a) * 5.0 * s, r: 1.25 * s, c: [217, 119, 6] });
+            // Mid sun body ring (16 pts)
+            for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * Math.PI * 2;
+                sunPts.push({ x: cx + Math.cos(a) * 3.4 * s, y: cy + Math.sin(a) * 3.4 * s, r: 0.86 * s, c: [245, 158, 11], twinkle: false });
             }
-            for (let i = 0; i < 8; i++) {
-                const a = (i / 8) * Math.PI * 2;
-                sunPts.push({ x: cx + Math.cos(a) * 8.1 * s, y: cy + Math.sin(a) * 8.1 * s, r: 1.15 * s, c: [251, 146, 60] });
-                sunPts.push({ x: cx + Math.cos(a) * 10.2 * s, y: cy + Math.sin(a) * 10.2 * s, r: 0.95 * s, c: [236, 72, 153] });
+            // Crisp outer sun disk edge (32 pts)
+            for (let i = 0; i < 32; i++) {
+                const a = (i / 32) * Math.PI * 2;
+                sunPts.push({ x: cx + Math.cos(a) * 5.05 * s, y: cy + Math.sin(a) * 5.05 * s, r: 0.90 * s, c: [217, 119, 6], twinkle: false });
             }
-            for (let i = 0; i < 8; i++) {
-                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-                sunPts.push({ x: cx + Math.cos(a) * 6.5 * s, y: cy + Math.sin(a) * 6.5 * s, r: 0.9 * s, c: [251, 191, 36] });
+            // 8 clean, separated tapered rays (8 x 6 = 48 pts) -> Total = 104
+            for (let ray = 0; ray < 8; ray++) {
+                const a = (ray / 8) * Math.PI * 2;
+                const ca = Math.cos(a);
+                const sa = Math.sin(a);
+                for (let step = 0; step < 6; step++) {
+                    const t = step / 5;
+                    const dist = (7.25 + t * 3.85) * s;
+                    sunPts.push({
+                        x: cx + ca * dist,
+                        y: cy + sa * dist,
+                        r: (0.94 - t * 0.34) * s,
+                        c: step < 3 ? [245, 158, 11] : [234, 88, 12],
+                        twinkle: step >= 4
+                    });
+                }
             }
 
-            // 🌙 CRESCENT MOON + TWINKLING STARS SHAPE
-            const mcx = cx - 2.2 * s;
-            const mcy = cy + 0.3 * s;
-            for (let i = 0; i < 18; i++) {
-                const t = i / 17;
-                const a = 0.58 + t * (Math.PI * 1.48);
-                moonPts.push({
-                    x: mcx + Math.cos(a) * 8.1 * s,
-                    y: mcy + Math.sin(a) * 8.1 * s,
-                    r: (1.15 + Math.sin(t * Math.PI) * 0.4) * s,
-                    c: [233, 213, 255]
-                });
+            // 🌙 2. RAZOR-SHARP TILTED CRESCENT MOON + 4-POINT SPARKLE STARS (Exact 104 Dots)
+            const c1x = cx - 2.0 * s;
+            const c1y = cy + 0.4 * s;
+            const R1 = 8.9 * s;
+            const c2x = cx + 2.4 * s;
+            const c2y = cy - 2.4 * s;
+            const R2 = 7.7 * s;
+
+            // Outer crisp crescent edge
+            const outerArc = [];
+            for (let i = 0; i < 160; i++) {
+                const a = (i / 160) * Math.PI * 2;
+                const px = c1x + Math.cos(a) * R1;
+                const py = c1y + Math.sin(a) * R1;
+                if (Math.hypot(px - c2x, py - c2y) > R2 + 0.25 * s) {
+                    outerArc.push({ x: px, y: py, r: 0.88 * s, c: [248, 250, 252], twinkle: false });
+                }
             }
-            for (let i = 0; i < 14; i++) {
-                const t = i / 13;
-                const a = 0.72 + t * (Math.PI * 1.22);
-                moonPts.push({
-                    x: mcx + Math.cos(a) * 5.6 * s - 1.1 * s,
-                    y: mcy + Math.sin(a) * 5.6 * s + 0.2 * s,
-                    r: (1.0 + Math.sin(t * Math.PI) * 0.35) * s,
-                    c: [192, 132, 252]
-                });
+            // Inner crisp concave crescent edge
+            const innerArc = [];
+            for (let i = 0; i < 160; i++) {
+                const a = (i / 160) * Math.PI * 2;
+                const px = c2x + Math.cos(a) * R2;
+                const py = c2y + Math.sin(a) * R2;
+                if (Math.hypot(px - c1x, py - c1y) < R1 - 0.25 * s) {
+                    innerArc.push({ x: px, y: py, r: 0.82 * s, c: [216, 180, 254], twinkle: false });
+                }
             }
-            // Inner soft crescent fill
-            for (let i = 0; i < 6; i++) {
-                const t = i / 5;
-                const a = 1.15 + t * (Math.PI * 0.85);
-                moonPts.push({
-                    x: mcx + Math.cos(a) * 6.8 * s - 0.5 * s,
-                    y: mcy + Math.sin(a) * 6.8 * s,
-                    r: 1.05 * s,
-                    c: [125, 211, 252]
-                });
+            // Even pixel-matrix interior fill inside crescent
+            const bodyFill = [];
+            const gridStep = 1.45 * s;
+            for (let gx = c1x - R1; gx <= c1x + R1; gx += gridStep) {
+                for (let gy = c1y - R1; gy <= c1y + R1; gy += gridStep) {
+                    const d1 = Math.hypot(gx - c1x, gy - c1y);
+                    const d2 = Math.hypot(gx - c2x, gy - c2y);
+                    if (d1 < R1 - 0.85 * s && d2 > R2 + 0.85 * s) {
+                        bodyFill.push({ x: gx, y: gy, r: 0.82 * s, c: [233, 213, 255], twinkle: false });
+                    }
+                }
             }
-            // 6 Sparkle Star Dots on the right
-            const stars = [
-                { x: cx + 7.2 * s, y: cy - 5.8 * s, r: 1.45 * s, c: [253, 224, 71] },
-                { x: cx + 11.4 * s, y: cy - 1.2 * s, r: 1.1 * s, c: [244, 114, 182] },
-                { x: cx + 6.4 * s, y: cy + 5.6 * s, r: 1.2 * s, c: [125, 211, 252] },
-                { x: cx + 10.6 * s, y: cy + 4.4 * s, r: 0.85 * s, c: [233, 213, 255] },
-                { x: cx + 3.8 * s, y: cy - 8.0 * s, r: 0.9 * s, c: [249, 168, 212] },
-                { x: cx + 13.0 * s, y: cy - 5.2 * s, r: 0.8 * s, c: [192, 132, 252] }
-            ];
-            stars.forEach(st => moonPts.push(st));
+
+            resampleList(outerArc, 32).forEach(p => moonPts.push(p));
+            resampleList(innerArc, 22).forEach(p => moonPts.push(p));
+            resampleList(bodyFill, 32).forEach(p => moonPts.push(p));
+
+            // 18 Crisp Sparkle Star Points (Main 4-Point Star + Small 4-Point Star + 4 Micro Stars) -> Total = 104
+            const addSparkleStar = (sx, sy, arm, col, includeOuter) => {
+                moonPts.push({ x: sx, y: sy, r: 0.96 * s, c: [255, 255, 255], twinkle: true });
+                const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                dirs.forEach(([dx, dy]) => {
+                    moonPts.push({ x: sx + dx * arm * 0.55, y: sy + dy * arm * 0.55, r: 0.72 * s, c: col, twinkle: true });
+                    if (includeOuter) {
+                        moonPts.push({ x: sx + dx * arm, y: sy + dy * arm, r: 0.54 * s, c: col, twinkle: true });
+                    }
+                });
+            };
+            addSparkleStar(cx + 6.4 * s, cy - 4.8 * s, 2.5 * s, [254, 240, 138], true);  // 9 pts
+            addSparkleStar(cx + 10.2 * s, cy + 0.6 * s, 1.85 * s, [186, 230, 253], false); // 5 pts
+            // 4 tiny distant twinkling stars
+            moonPts.push({ x: cx + 5.6 * s, y: cy + 5.0 * s, r: 0.72 * s, c: [244, 114, 182], twinkle: true });
+            moonPts.push({ x: cx + 12.2 * s, y: cy - 5.8 * s, r: 0.62 * s, c: [233, 213, 255], twinkle: true });
+            moonPts.push({ x: cx + 2.2 * s, y: cy - 8.2 * s, r: 0.64 * s, c: [186, 230, 253], twinkle: true });
+            moonPts.push({ x: cx + 10.6 * s, y: cy + 6.2 * s, r: 0.58 * s, c: [254, 240, 138], twinkle: true });
         };
 
         const syncSize = () => {
             const rect = canvas.getBoundingClientRect();
-            const w = Math.max(40, Math.round(rect.width || 44));
-            const h = Math.max(26, Math.round(rect.height || 28));
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(44, Math.round(rect.width || 48));
+            const h = Math.max(28, Math.round(rect.height || 30));
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
             width = w;
             height = h;
             canvas.width = Math.round(w * dpr);
@@ -1363,11 +1495,11 @@
                 for (let i = 0; i < COUNT; i++) {
                     const p = targetSet[i % targetSet.length];
                     particles.push({
-                        x: p.x, y: p.y, r: p.r, c: [...p.c],
+                        x: p.x, y: p.y, r: p.r, c: [...p.c], twinkle: p.twinkle,
                         sx: p.x, sy: p.y, sr: p.r, sc: [...p.c],
                         tx: p.x, ty: p.y, tr: p.r, tc: [...p.c],
                         bx: 0, by: 0,
-                        phase: Math.random() * Math.PI * 2
+                        phase: (i * 0.618) * Math.PI * 2
                     });
                 }
             } else {
@@ -1377,6 +1509,7 @@
                     particles[i].ty = p.y;
                     particles[i].tr = p.r;
                     particles[i].tc = [...p.c];
+                    particles[i].twinkle = p.twinkle;
                     if (morphProgress >= 1) {
                         particles[i].x = p.x;
                         particles[i].y = p.y;
@@ -1387,7 +1520,7 @@
             }
         };
 
-        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+        const easeInOutQuint = (t) => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2);
 
         const renderFrame = (ts) => {
             if (document.hidden) {
@@ -1399,7 +1532,7 @@
             if (morphProgress < 1) {
                 const elapsed = ts - morphStartTime;
                 morphProgress = Math.min(1, elapsed / MORPH_DURATION);
-                const e = easeOutCubic(morphProgress);
+                const e = easeInOutQuint(morphProgress);
                 const burst = Math.sin(morphProgress * Math.PI);
 
                 for (let i = 0; i < COUNT; i++) {
@@ -1413,19 +1546,23 @@
                 }
             }
 
-            const pulseTime = ts * 0.0024;
+            const pulseTime = ts * 0.0032;
+            ctx.save();
+            ctx.shadowBlur = isDarkState ? 3.5 : 2.2;
+            ctx.shadowColor = isDarkState ? 'rgba(196, 181, 253, 0.55)' : 'rgba(245, 158, 11, 0.35)';
+
             for (let i = 0; i < COUNT; i++) {
                 const pt = particles[i];
-                const twinkle = 0.78 + 0.22 * Math.sin(pulseTime + pt.phase);
-                const driftX = Math.cos(pulseTime * 0.7 + pt.phase) * 0.22;
-                const driftY = Math.sin(pulseTime * 0.8 + pt.phase) * 0.22;
-                const r = Math.max(0.6, pt.r * (0.94 + 0.08 * twinkle));
+                const alpha = pt.twinkle
+                    ? (0.52 + 0.48 * (0.5 + 0.5 * Math.sin(pulseTime * 1.4 + pt.phase)))
+                    : (0.90 + 0.10 * Math.sin(pulseTime + pt.phase));
 
                 ctx.beginPath();
-                ctx.arc(pt.x + driftX, pt.y + driftY, r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${Math.round(pt.c[0])}, ${Math.round(pt.c[1])}, ${Math.round(pt.c[2])}, ${twinkle.toFixed(2)})`;
+                ctx.arc(pt.x, pt.y, Math.max(0.5, pt.r), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${Math.round(pt.c[0])}, ${Math.round(pt.c[1])}, ${Math.round(pt.c[2])}, ${alpha.toFixed(2)})`;
                 ctx.fill();
             }
+            ctx.restore();
 
             rafId = requestAnimationFrame(renderFrame);
         };
@@ -1437,6 +1574,8 @@
         const morphTo = (darkMode) => {
             isDarkState = Boolean(darkMode);
             const targetSet = isDarkState ? moonPts : sunPts;
+            const cx = width / 2;
+            const cy = height / 2;
             for (let i = 0; i < COUNT; i++) {
                 const pt = particles[i];
                 const t = targetSet[i % targetSet.length];
@@ -1448,8 +1587,10 @@
                 pt.ty = t.y;
                 pt.tr = t.r;
                 pt.tc = [...t.c];
-                const angle = Math.random() * Math.PI * 2;
-                const dist = 4 + Math.random() * 9.5;
+                pt.twinkle = t.twinkle;
+                // Smooth radial + swirl dispersion during morph
+                const angle = Math.atan2(pt.y - cy, pt.x - cx) + (isDarkState ? 0.65 : -0.65) + (Math.random() - 0.5) * 0.9;
+                const dist = 4.5 + Math.random() * 8.5;
                 pt.bx = Math.cos(angle) * dist;
                 pt.by = Math.sin(angle) * dist;
             }
@@ -1468,43 +1609,6 @@
 
         return { morphTo, syncSize };
     })();
-
-    // 🧭 AUTO-CENTER VIEWPORT GUARD (Prevents Horizontal Drift When Toggling Mobile ↔ Desktop Site)
-    let centerTimer = null;
-    function recenterViewport(resetTop = false) {
-        try {
-            const activeTag = document.activeElement ? document.activeElement.tagName : '';
-            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-            document.documentElement.scrollLeft = 0;
-            document.body.scrollLeft = 0;
-            window.scrollTo(0, resetTop ? 0 : window.scrollY);
-            ParticleThemeEngine.syncSize();
-        } catch (e) {}
-    }
-
-    window.addEventListener('resize', () => {
-        if (centerTimer) clearTimeout(centerTimer);
-        centerTimer = setTimeout(() => recenterViewport(false), 90);
-    });
-    window.addEventListener('orientationchange', () => {
-        setTimeout(() => recenterViewport(true), 160);
-    });
-
-    // ✨ PARTICLE THEME TOGGLE HANDLER
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', () => {
-            const isDark = document.documentElement.classList.toggle('dark-theme');
-            try { window.localStorage.setItem('raja_login_theme_v1', isDark ? 'dark' : 'light'); } catch(e) {}
-            ParticleThemeEngine.morphTo(isDark);
-            StudioSound.theme(isDark);
-        });
-    }
-
-    const backStudioLink = document.getElementById('backStudioLink');
-    if (backStudioLink) {
-        backStudioLink.addEventListener('click', () => StudioSound.tap());
-    }
 
     // UI Elements
     const splitCard = document.getElementById('splitCard');
@@ -1553,6 +1657,54 @@
       signupNameInput, signupEmailInput, signupPassInput, signupConfirmPassInput
     ];
 
+    // 🛡️ FORCE INSTANT INPUT REPAINT ON RAPID THEME TOGGLE (100% Fixes Black Autofill Bar Glitch)
+    function syncInputsThemePaint() {
+        allInputs.forEach((el) => {
+            if (!el) return;
+            el.style.transform = 'translateZ(0)';
+            void el.offsetHeight;
+            el.style.transform = '';
+        });
+    }
+
+    // 🧭 AUTO-CENTER VIEWPORT GUARD (Prevents Horizontal Drift When Toggling Mobile ↔ Desktop Site)
+    let centerTimer = null;
+    function recenterViewport(resetTop = false) {
+        try {
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+            document.documentElement.scrollLeft = 0;
+            document.body.scrollLeft = 0;
+            window.scrollTo(0, resetTop ? 0 : window.scrollY);
+            ParticleThemeEngine.syncSize();
+        } catch (e) {}
+    }
+
+    window.addEventListener('resize', () => {
+        if (centerTimer) clearTimeout(centerTimer);
+        centerTimer = setTimeout(() => recenterViewport(false), 90);
+    });
+    window.addEventListener('orientationchange', () => {
+        setTimeout(() => recenterViewport(true), 160);
+    });
+
+    // ✨ PARTICLE THEME TOGGLE HANDLER
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark-theme');
+            try { window.localStorage.setItem('raja_login_theme_v1', isDark ? 'dark' : 'light'); } catch(e) {}
+            syncInputsThemePaint();
+            ParticleThemeEngine.morphTo(isDark);
+            StudioSound.theme(isDark);
+        });
+    }
+
+    const backStudioLink = document.getElementById('backStudioLink');
+    if (backStudioLink) {
+        backStudioLink.addEventListener('click', () => StudioSound.tap());
+    }
+
     // ✨ SMOOTH SIGN IN / SIGN UP MODE SWITCHER
     function selectView(mode, withSound = true) {
         if (mode !== 'signin' && mode !== 'signup') return;
@@ -1576,6 +1728,7 @@
 
         switchPromptText.innerText = isSignIn ? "Don't have an account?" : "Already have an account?";
         switchModeLink.innerText = isSignIn ? "Sign Up" : "Sign In";
+        syncInputsThemePaint();
     }
 
     tabSigninBtn.addEventListener('click', () => selectView('signin', true));
@@ -1902,7 +2055,7 @@
             } catch(e) {}
             setTimeout(() => {
                 window.location.replace("index.html");
-            }, 520);
+            }, 680);
         } else {
             window.location.replace("index.html");
         }
