@@ -11232,10 +11232,12 @@
                  body: JSON.stringify({ action: 'generate_otp', password: password, idToken: resendIdToken })
              });
              const otpData = await otpRes.json();
-             if (otpData && otpData.status === 'sent') {
+              if (otpData && otpData.status === 'sent') {
                  const attemptNum = otpData.attempt || 1;
                  const secs = otpData.expiresAt ? Math.max(0, Math.ceil((otpData.expiresAt - Date.now()) / 1000)) : 60;
                  window.localStorage.setItem('raja_otp_resends', String(attemptNum));
+                 setOtpInput('');
+                 setOtpVisualState('idle');
                  setOtpTimeLeft(secs);
                  setResendTimer(30);
                  showToast(`✅ New 6-Digit OTP Sent! (Attempt ${attemptNum}/3)`);
