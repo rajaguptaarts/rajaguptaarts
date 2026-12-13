@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" id="metaThemeColor" content="#efeaf6">
     <title>Login | Raja Gupta Arts</title>
     <link rel="icon" type="image/png" href="logo.png" />
     <link rel="apple-touch-icon" href="logo.png" />
@@ -12,10 +13,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&display=block" rel="stylesheet">
     <script>
-      // Saved Dark/Light theme instant apply (zero white flash)
+      // Saved Dark/Light theme instant apply (zero white/black flash)
       try {
         if (localStorage.getItem('raja_login_theme_v1') === 'dark') {
           document.documentElement.classList.add('dark-theme');
+          var mt = document.getElementById('metaThemeColor');
+          if (mt) mt.setAttribute('content', '#0d0718');
         }
       } catch(e) {}
       // Google se wapas aate hi login form ka 1-second flash rokne ke liye
@@ -60,22 +63,71 @@
       *, *::before, *::after {
         box-sizing: border-box;
       }
-      html, body {
+      html {
         width: 100%;
+        min-height: 100%;
         max-width: 100vw;
         margin: 0;
         padding: 0;
         overflow-x: hidden;
         overflow-x: clip;
+        background-color: #efeaf6;
         -webkit-text-size-adjust: 100%;
       }
+      html.dark-theme {
+        background-color: #0d0718;
+      }
       body {
+        width: 100%;
+        max-width: 100vw;
         min-height: 100vh;
         min-height: 100dvh;
-        background: linear-gradient(135deg, #efeaf6 0%, #f4eef8 50%, #f7edf5 100%);
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-x: clip;
+        background-color: transparent;
         color: #111827;
-        transition: background 0.35s ease, color 0.3s ease;
+        transition: color 0.25s ease;
       }
+      html.dark-theme body {
+        color: #f3f0fa;
+      }
+
+      /* 🛡️ GLITCH-FREE FULL-BLEED DUAL-LAYER BACKGROUND (ZERO BOTTOM BLACK BLINK ON RAPID SWITCH) */
+      .rga-bg-stage {
+        position: fixed;
+        inset: -16px;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        transform: translateZ(0);
+      }
+      .rga-bg-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .rga-bg-light {
+        background:
+          radial-gradient(circle at 12% 10%, rgba(192, 132, 252, 0.24), transparent 42%),
+          radial-gradient(circle at 88% 90%, rgba(244, 114, 182, 0.22), transparent 44%),
+          linear-gradient(135deg, #efeaf6 0%, #f4eef8 50%, #f7edf5 100%);
+        opacity: 1;
+      }
+      .rga-bg-dark {
+        background:
+          radial-gradient(circle at 12% 10%, rgba(147, 51, 234, 0.26), transparent 42%),
+          radial-gradient(circle at 88% 90%, rgba(219, 39, 119, 0.22), transparent 44%),
+          linear-gradient(135deg, #0d0718 0%, #160c29 52%, #1d1033 100%);
+        opacity: 0;
+        will-change: opacity;
+        transition: opacity 0.28s ease;
+      }
+      html.dark-theme .rga-bg-dark {
+        opacity: 1;
+      }
+
       .oauth-returning #loginCardWrapper {
         opacity: 0;
         pointer-events: none;
@@ -136,7 +188,7 @@
         box-shadow:
           0 4px 14px rgba(245, 158, 11, 0.24),
           0 0 0 1px rgba(245, 158, 11, 0.22);
-        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
         -webkit-tap-highlight-color: transparent;
       }
       .rga-particle-toggle:hover {
@@ -176,7 +228,7 @@
         justify-content: center;
         overflow: hidden;
         box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.95);
-        transition: background 0.4s ease, box-shadow 0.4s ease;
+        transition: background 0.35s ease, box-shadow 0.35s ease;
       }
       .rga-particle-canvas {
         width: 48px;
@@ -230,13 +282,12 @@
         display: flex;
         flex-direction: column;
         width: 100%;
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(14px);
+        background-color: #ffffff;
         border-radius: 22px;
         border: 1px solid rgba(192, 132, 252, 0.35);
         box-shadow: 0 16px 42px rgba(30, 17, 54, 0.13);
         overflow: hidden;
-        transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
       }
 
       /* Compact Mobile Royal Hero Banner */
@@ -291,11 +342,11 @@
         position: relative;
         display: flex;
         align-items: center;
-        background: #faf7fc;
+        background-color: #faf7fc;
         border-bottom: 1px solid rgba(192, 132, 252, 0.25);
         padding: 4px;
         gap: 4px;
-        transition: background 0.3s ease, border-color 0.3s ease;
+        transition: background-color 0.25s ease, border-color 0.25s ease;
       }
       .rga-rail-logo {
         display: none;
@@ -321,7 +372,7 @@
         font-size: 12px;
         cursor: pointer;
         border-radius: 11px;
-        transition: color 0.28s ease;
+        transition: color 0.25s ease;
       }
       .rga-nav-btn.active {
         color: #581c87;
@@ -333,11 +384,11 @@
         bottom: 2px;
         left: 2px;
         width: calc(50% - 4px);
-        background: #ffffff;
+        background-color: #ffffff;
         border-radius: 10px;
         box-shadow: 0 2px 8px rgba(88, 28, 135, 0.11);
         border: 1px solid rgba(192, 132, 252, 0.35);
-        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, border-color 0.3s ease;
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease;
       }
       .rga-split-card[data-mode="signup"] .rga-active-bar {
         transform: translateX(calc(100% + 4px));
@@ -349,7 +400,7 @@
       }
       .rga-form-pane {
         display: none;
-        animation: rgaPaneIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: rgaPaneIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       .rga-form-pane.active {
         display: block;
@@ -423,16 +474,6 @@
       }
 
       /* 🌙 ROYAL DARK MODE THEME OVERRIDES */
-      .dark-theme body {
-        background: linear-gradient(135deg, #0d0718 0%, #160c29 52%, #1d1033 100%);
-        color: #f3f0fa;
-      }
-      .dark-theme .rga-glow-1 {
-        background: rgba(147, 51, 234, 0.24) !important;
-      }
-      .dark-theme .rga-glow-2 {
-        background: rgba(219, 39, 119, 0.20) !important;
-      }
       .dark-theme .rga-back-link {
         color: #d8b4fe !important;
       }
@@ -440,7 +481,7 @@
         color: #f472b6 !important;
       }
       .dark-theme .rga-split-card {
-        background: rgba(24, 15, 43, 0.96);
+        background-color: #180f2b;
         border-color: rgba(168, 85, 247, 0.30);
         box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
       }
@@ -449,7 +490,7 @@
         border: 1px solid rgba(216, 180, 254, 0.22);
       }
       .dark-theme .rga-nav-rail {
-        background: #130b24;
+        background-color: #130b24;
         border-color: rgba(168, 85, 247, 0.22);
       }
       .dark-theme .rga-nav-btn {
@@ -459,7 +500,7 @@
         color: #f5d0fe;
       }
       .dark-theme .rga-active-bar {
-        background: #281647;
+        background-color: #281647;
         border-color: rgba(192, 132, 252, 0.42);
         box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
       }
@@ -634,11 +675,11 @@
           border-bottom: 0;
           border-right: 1px solid rgba(192, 132, 252, 0.2);
           border-radius: 28px 0 0 28px;
-          background: #ffffff;
+          background-color: #ffffff;
           gap: 32px;
         }
         .dark-theme .rga-nav-rail {
-          background: #150c27;
+          background-color: #150c27;
           border-right-color: rgba(168, 85, 247, 0.22);
         }
         .rga-rail-logo {
@@ -735,10 +776,10 @@
     </defs>
   </svg>
 
-  <!-- Soft Ambient Glows -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-    <div class="rga-glow-1 absolute -top-24 -left-24 w-80 h-80 rounded-full bg-purple-300/25 blur-3xl transition-colors duration-300"></div>
-    <div class="rga-glow-2 absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-pink-300/25 blur-3xl transition-colors duration-300"></div>
+  <!-- Glitch-Free Full-Bleed Dual Background Stage (Light + Dark Opacity Crossfade) -->
+  <div class="rga-bg-stage" aria-hidden="true">
+    <div class="rga-bg-layer rga-bg-light"></div>
+    <div class="rga-bg-layer rga-bg-dark"></div>
   </div>
 
   <!-- Centered Container -->
@@ -905,7 +946,7 @@
                 <input
                   type="email"
                   id="signinEmailInput"
-                  name="email"
+                  name="signin_email"
                   maxlength="120"
                   autocomplete="username"
                   class="rga-input"
@@ -935,7 +976,7 @@
                 <input
                   type="password"
                   id="signinPassInput"
-                  name="password"
+                  name="signin_password"
                   maxlength="128"
                   autocomplete="current-password"
                   class="rga-input has-right-btn"
@@ -986,7 +1027,7 @@
                 <input
                   type="text"
                   id="signupNameInput"
-                  name="name"
+                  name="signup_name"
                   maxlength="60"
                   autocomplete="name"
                   class="rga-input"
@@ -1007,7 +1048,7 @@
                 <input
                   type="email"
                   id="signupEmailInput"
-                  name="email"
+                  name="signup_email"
                   maxlength="120"
                   autocomplete="email"
                   class="rga-input"
@@ -1028,7 +1069,7 @@
                 <input
                   type="password"
                   id="signupPassInput"
-                  name="new-password"
+                  name="signup_password"
                   maxlength="128"
                   autocomplete="new-password"
                   class="rga-input has-right-btn"
@@ -1063,7 +1104,7 @@
                 <input
                   type="password"
                   id="signupConfirmPassInput"
-                  name="confirm-password"
+                  name="signup_confirm_password"
                   maxlength="128"
                   autocomplete="new-password"
                   class="rga-input has-right-btn"
@@ -1214,13 +1255,13 @@
     const auth = firebase.auth();
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
-    // 🔊 PRE-LOADED INSTANT STUDIO SOUND ENGINE (Zero 1st-Click Lag + Instant Success Chime)
+    // 🔊 PRE-LOADED INSTANT STUDIO SOUND ENGINE (Zero 1st-Click Lag + Clean One-Time Unlock)
     const StudioSound = (() => {
         let ctx = null;
         let master = null;
         let isWarm = false;
+        let listenersRemoved = false;
 
-        // Pre-synthesize tiny in-memory PCM WAV clips at page load (Zero external files, 100% offline)
         const buildWavAudio = (sampleRate, durationSec, sampleFn) => {
             try {
                 const len = Math.floor(sampleRate * durationSec);
@@ -1252,7 +1293,6 @@
             } catch (e) { return null; }
         };
 
-        // Pre-ready Tap Clip (Fixes 1st-click delay on 18+ checkbox & buttons)
         const tapClip = buildWavAudio(22050, 0.075, (t) => {
             const env = Math.exp(-t * 52) * Math.min(1, t / 0.003);
             const f1 = 620 - 300 * Math.min(1, t / 0.055);
@@ -1260,7 +1300,6 @@
             return (Math.sin(2 * Math.PI * f1 * t) * 0.38 + Math.sin(2 * Math.PI * f2 * t) * 0.14) * env;
         });
 
-        // Pre-ready Luxury 4-Note Success Chime Clip (Fires instantly when "Welcome!" popup opens)
         const successClip = buildWavAudio(22050, 0.68, (t) => {
             const notes = [
                 { f: 523.25, st: 0.00, dur: 0.20, amp: 0.24 },
@@ -1306,14 +1345,23 @@
             } catch (e) { return null; }
         };
 
+        const cleanupUnlockListeners = () => {
+            if (listenersRemoved) return;
+            listenersRemoved = true;
+            window.removeEventListener('pointerdown', unlockAudio, { capture: true });
+            window.removeEventListener('touchstart', unlockAudio, { capture: true });
+            window.removeEventListener('keydown', unlockAudio, { capture: true });
+        };
+
         const markWarm = (audio) => {
             if (!audio || isWarm) return;
             if (audio.state === 'running') {
+                cleanupUnlockListeners();
                 setTimeout(() => { isWarm = true; }, 140);
             }
         };
 
-        const unlockAudio = () => {
+        function unlockAudio() {
             const audio = initAudio();
             if (!audio) return;
             try {
@@ -1328,7 +1376,7 @@
                 src.connect(audio.destination);
                 src.start(0);
             } catch (e) {}
-        };
+        }
 
         window.addEventListener('pointerdown', unlockAudio, { passive: true, capture: true });
         window.addEventListener('touchstart', unlockAudio, { passive: true, capture: true });
@@ -1376,7 +1424,6 @@
         };
 
         return {
-            // Instant tactile pop (uses pre-loaded WAV on 1st click so 18+ checkbox NEVER lags or misses)
             tap() {
                 const audio = initAudio();
                 if (audio && audio.state === 'running' && isWarm && master) {
@@ -1391,14 +1438,12 @@
                     });
                 }
             },
-            // Smooth glass tick for Sign In ↔ Sign Up slide
             tab() {
                 runWithAudio((audio, dest) => {
                     tone(audio, dest, { freq: 520, endFreq: 740, dur: 0.08, type: 'sine', gain: 0.21, attack: 0.004 });
                     tone(audio, dest, { freq: 1040, endFreq: 1320, start: 0.025, dur: 0.075, type: 'triangle', gain: 0.09, attack: 0.004 });
                 });
             },
-            // Crystalline shimmer chord for Light ↔ Dark particle morph
             theme(toDark) {
                 runWithAudio((audio, dest) => {
                     if (toDark) {
@@ -1412,7 +1457,6 @@
                     }
                 });
             },
-            // Instant luxury 4-note chime right when Success popup appears
             success() {
                 const audio = initAudio();
                 if (audio && audio.state === 'running' && isWarm && master) {
@@ -1423,14 +1467,12 @@
                     });
                 }
             },
-            // Pleasant 2-note bell for Forgot Password sent
             info() {
                 runWithAudio((audio, dest) => {
                     tone(audio, dest, { freq: 587.33, endFreq: 587.33, start: 0, dur: 0.14, type: 'sine', gain: 0.22, attack: 0.005 });
                     tone(audio, dest, { freq: 880, endFreq: 880, start: 0.085, dur: 0.22, type: 'sine', gain: 0.23, attack: 0.005 });
                 });
             },
-            // Clear soft wooden double-thud warning for Validation / Error
             error() {
                 runWithAudio((audio, dest) => {
                     tone(audio, dest, { freq: 290, endFreq: 210, start: 0, dur: 0.11, type: 'triangle', gain: 0.26, attack: 0.004 });
@@ -1440,7 +1482,7 @@
         };
     })();
 
-    // ✨ HIGH-PRECISION 104-PARTICLE MORPHING SUN ↔ CRESCENT MOON ENGINE
+    // ✨ HIGH-PRECISION 104-PARTICLE MORPHING SUN ↔ CRESCENT MOON ENGINE (Zero Heavy ShadowBlur GPU Load)
     const ParticleThemeEngine = (() => {
         const canvas = document.getElementById('themeParticleCanvas');
         if (!canvas) return { morphTo: () => {}, syncSize: () => {} };
@@ -1452,8 +1494,9 @@
         let isDarkState = document.documentElement.classList.contains('dark-theme');
         let morphProgress = 1;
         let morphStartTime = 0;
-        const MORPH_DURATION = 580;
+        const MORPH_DURATION = 560;
         let rafId = null;
+        let lastDrawTs = 0;
 
         const sunPts = [];
         const moonPts = [];
@@ -1476,24 +1519,20 @@
             const cy = height / 2;
             const s = Math.min(width, height) / 30;
 
-            // ☀️ 1. RAZOR-SHARP PARTICLE SUN (Exact 104 Dots: Core + Crisp Disk + 8 Distinct Rays)
-            // Center & inner glow (8 pts)
+            // ☀️ 1. RAZOR-SHARP PARTICLE SUN (104 Dots)
             sunPts.push({ x: cx, y: cy, r: 0.95 * s, c: [245, 158, 11], twinkle: false });
             for (let i = 0; i < 7; i++) {
                 const a = (i / 7) * Math.PI * 2;
                 sunPts.push({ x: cx + Math.cos(a) * 1.75 * s, y: cy + Math.sin(a) * 1.75 * s, r: 0.88 * s, c: [251, 191, 36], twinkle: false });
             }
-            // Mid sun body ring (16 pts)
             for (let i = 0; i < 16; i++) {
                 const a = (i / 16) * Math.PI * 2;
                 sunPts.push({ x: cx + Math.cos(a) * 3.4 * s, y: cy + Math.sin(a) * 3.4 * s, r: 0.86 * s, c: [245, 158, 11], twinkle: false });
             }
-            // Crisp outer sun disk edge (32 pts)
             for (let i = 0; i < 32; i++) {
                 const a = (i / 32) * Math.PI * 2;
                 sunPts.push({ x: cx + Math.cos(a) * 5.05 * s, y: cy + Math.sin(a) * 5.05 * s, r: 0.90 * s, c: [217, 119, 6], twinkle: false });
             }
-            // 8 clean, separated tapered rays (8 x 6 = 48 pts) -> Total = 104
             for (let ray = 0; ray < 8; ray++) {
                 const a = (ray / 8) * Math.PI * 2;
                 const ca = Math.cos(a);
@@ -1511,7 +1550,7 @@
                 }
             }
 
-            // 🌙 2. RAZOR-SHARP TILTED CRESCENT MOON + 4-POINT SPARKLE STARS (Exact 104 Dots)
+            // 🌙 2. RAZOR-SHARP TILTED CRESCENT MOON + 4-POINT SPARKLE STARS (104 Dots)
             const c1x = cx - 2.0 * s;
             const c1y = cy + 0.4 * s;
             const R1 = 8.9 * s;
@@ -1519,7 +1558,6 @@
             const c2y = cy - 2.4 * s;
             const R2 = 7.7 * s;
 
-            // Outer crisp crescent edge
             const outerArc = [];
             for (let i = 0; i < 160; i++) {
                 const a = (i / 160) * Math.PI * 2;
@@ -1529,7 +1567,6 @@
                     outerArc.push({ x: px, y: py, r: 0.88 * s, c: [248, 250, 252], twinkle: false });
                 }
             }
-            // Inner crisp concave crescent edge
             const innerArc = [];
             for (let i = 0; i < 160; i++) {
                 const a = (i / 160) * Math.PI * 2;
@@ -1539,7 +1576,6 @@
                     innerArc.push({ x: px, y: py, r: 0.82 * s, c: [216, 180, 254], twinkle: false });
                 }
             }
-            // Even pixel-matrix interior fill inside crescent
             const bodyFill = [];
             const gridStep = 1.45 * s;
             for (let gx = c1x - R1; gx <= c1x + R1; gx += gridStep) {
@@ -1556,7 +1592,6 @@
             resampleList(innerArc, 22).forEach(p => moonPts.push(p));
             resampleList(bodyFill, 32).forEach(p => moonPts.push(p));
 
-            // 18 Crisp Sparkle Star Points (Main 4-Point Star + Small 4-Point Star + 4 Micro Stars) -> Total = 104
             const addSparkleStar = (sx, sy, arm, col, includeOuter) => {
                 moonPts.push({ x: sx, y: sy, r: 0.96 * s, c: [255, 255, 255], twinkle: true });
                 const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1567,9 +1602,8 @@
                     }
                 });
             };
-            addSparkleStar(cx + 6.4 * s, cy - 4.8 * s, 2.5 * s, [254, 240, 138], true);  // 9 pts
-            addSparkleStar(cx + 10.2 * s, cy + 0.6 * s, 1.85 * s, [186, 230, 253], false); // 5 pts
-            // 4 tiny distant twinkling stars
+            addSparkleStar(cx + 6.4 * s, cy - 4.8 * s, 2.5 * s, [254, 240, 138], true);
+            addSparkleStar(cx + 10.2 * s, cy + 0.6 * s, 1.85 * s, [186, 230, 253], false);
             moonPts.push({ x: cx + 5.6 * s, y: cy + 5.0 * s, r: 0.72 * s, c: [244, 114, 182], twinkle: true });
             moonPts.push({ x: cx + 12.2 * s, y: cy - 5.8 * s, r: 0.62 * s, c: [233, 213, 255], twinkle: true });
             moonPts.push({ x: cx + 2.2 * s, y: cy - 8.2 * s, r: 0.64 * s, c: [186, 230, 253], twinkle: true });
@@ -1616,6 +1650,7 @@
                     }
                 }
             }
+            lastDrawTs = 0;
         };
 
         const easeInOutQuint = (t) => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2);
@@ -1625,6 +1660,12 @@
                 rafId = null;
                 return;
             }
+            // Full 60fps during morph, lightweight ~28fps during idle twinkle (zero GPU flicker)
+            if (morphProgress >= 1 && lastDrawTs && (ts - lastDrawTs) < 35) {
+                rafId = requestAnimationFrame(renderFrame);
+                return;
+            }
+            lastDrawTs = ts;
             ctx.clearRect(0, 0, width, height);
 
             if (morphProgress < 1) {
@@ -1644,23 +1685,32 @@
                 }
             }
 
-            const pulseTime = ts * 0.0032;
-            ctx.save();
-            ctx.shadowBlur = isDarkState ? 3.5 : 2.2;
-            ctx.shadowColor = isDarkState ? 'rgba(196, 181, 253, 0.55)' : 'rgba(245, 158, 11, 0.35)';
+            // Single ultra-fast soft ambient halo instead of 104 heavy shadowBlur draws
+            const cx = width / 2;
+            const cy = height / 2;
+            const halo = ctx.createRadialGradient(cx, cy, 1, cx, cy, Math.min(width, height) * 0.46);
+            if (isDarkState) {
+                halo.addColorStop(0, 'rgba(196, 181, 253, 0.24)');
+                halo.addColorStop(1, 'rgba(196, 181, 253, 0)');
+            } else {
+                halo.addColorStop(0, 'rgba(251, 191, 36, 0.26)');
+                halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            }
+            ctx.fillStyle = halo;
+            ctx.fillRect(0, 0, width, height);
 
+            const pulseTime = ts * 0.0032;
             for (let i = 0; i < COUNT; i++) {
                 const pt = particles[i];
                 const alpha = pt.twinkle
-                    ? (0.52 + 0.48 * (0.5 + 0.5 * Math.sin(pulseTime * 1.4 + pt.phase)))
-                    : (0.90 + 0.10 * Math.sin(pulseTime + pt.phase));
+                    ? (0.50 + 0.50 * (0.5 + 0.5 * Math.sin(pulseTime * 1.4 + pt.phase)))
+                    : (0.92 + 0.08 * Math.sin(pulseTime + pt.phase));
 
                 ctx.beginPath();
                 ctx.arc(pt.x, pt.y, Math.max(0.5, pt.r), 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(${Math.round(pt.c[0])}, ${Math.round(pt.c[1])}, ${Math.round(pt.c[2])}, ${alpha.toFixed(2)})`;
                 ctx.fill();
             }
-            ctx.restore();
 
             rafId = requestAnimationFrame(renderFrame);
         };
@@ -1686,7 +1736,6 @@
                 pt.tr = t.r;
                 pt.tc = [...t.c];
                 pt.twinkle = t.twinkle;
-                // Smooth radial + swirl dispersion during morph
                 const angle = Math.atan2(pt.y - cy, pt.x - cx) + (isDarkState ? 0.65 : -0.65) + (Math.random() - 0.5) * 0.9;
                 const dist = 4.5 + Math.random() * 8.5;
                 pt.bx = Math.cos(angle) * dist;
@@ -1694,6 +1743,7 @@
             }
             morphProgress = 0;
             morphStartTime = performance.now();
+            lastDrawTs = 0;
             startLoop();
         };
 
@@ -1709,6 +1759,7 @@
     })();
 
     // UI Elements
+    const metaThemeColor = document.getElementById('metaThemeColor');
     const splitCard = document.getElementById('splitCard');
     const tabSigninBtn = document.getElementById('tabSigninBtn');
     const tabSignupBtn = document.getElementById('tabSignupBtn');
@@ -1755,16 +1806,6 @@
       signupNameInput, signupEmailInput, signupPassInput, signupConfirmPassInput
     ];
 
-    // 🛡️ FORCE INSTANT INPUT REPAINT ON RAPID THEME TOGGLE (100% Fixes Black Autofill Bar Glitch)
-    function syncInputsThemePaint() {
-        allInputs.forEach((el) => {
-            if (!el) return;
-            el.style.transform = 'translateZ(0)';
-            void el.offsetHeight;
-            el.style.transform = '';
-        });
-    }
-
     // 🧭 AUTO-CENTER VIEWPORT GUARD (Prevents Horizontal Drift When Toggling Mobile ↔ Desktop Site)
     let centerTimer = null;
     function recenterViewport(resetTop = false) {
@@ -1786,13 +1827,15 @@
         setTimeout(() => recenterViewport(true), 160);
     });
 
-    // ✨ PARTICLE THEME TOGGLE HANDLER
+    // ✨ PARTICLE THEME TOGGLE HANDLER (Synced Theme-Color + Zero Bottom Blink)
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', () => {
             const isDark = document.documentElement.classList.toggle('dark-theme');
+            if (metaThemeColor) {
+                metaThemeColor.setAttribute('content', isDark ? '#0d0718' : '#efeaf6');
+            }
             try { window.localStorage.setItem('raja_login_theme_v1', isDark ? 'dark' : 'light'); } catch(e) {}
-            syncInputsThemePaint();
             ParticleThemeEngine.morphTo(isDark);
             StudioSound.theme(isDark);
         });
@@ -1803,16 +1846,10 @@
         backStudioLink.addEventListener('click', () => StudioSound.tap());
     }
 
-    // ✨ SMOOTH SIGN IN / SIGN UP MODE SWITCHER
+    // ✨ SMOOTH SIGN IN / SIGN UP MODE SWITCHER (100% Independent Forms — Zero Cross-Tab Auto-Fill)
     function selectView(mode, withSound = true) {
         if (mode !== 'signin' && mode !== 'signup') return;
         if (withSound && mode !== currentMode) StudioSound.tab();
-
-        if (mode === 'signup' && signinEmailInput.value.trim() && !signupEmailInput.value.trim()) {
-            signupEmailInput.value = signinEmailInput.value.trim();
-        } else if (mode === 'signin' && signupEmailInput.value.trim() && !signinEmailInput.value.trim()) {
-            signinEmailInput.value = signupEmailInput.value.trim();
-        }
 
         currentMode = mode;
         splitCard.setAttribute('data-mode', mode);
@@ -1826,7 +1863,6 @@
 
         switchPromptText.innerText = isSignIn ? "Don't have an account?" : "Already have an account?";
         switchModeLink.innerText = isSignIn ? "Sign Up" : "Sign In";
-        syncInputsThemePaint();
     }
 
     tabSigninBtn.addEventListener('click', () => selectView('signin', true));
@@ -2101,15 +2137,6 @@
         hideStatus();
     });
 
-    window.addEventListener('pageshow', (event) => {
-        recenterViewport(true);
-        syncSecurityTimers();
-        if (event.persisted || (!window.location.hash.includes('id_token=') && !hasRedirected && !isActiveLoginAttempt)) {
-            document.documentElement.classList.remove('oauth-returning');
-            hideStatus();
-        }
-    });
-
     function checkTerms() {
         if (!termsCheck.checked) {
             showToast("⚠️ Please confirm you are 18+ and agree to the Terms of Service & Privacy Policy.", termsBox);
@@ -2157,7 +2184,7 @@
         } else {
             window.location.replace("index.html");
         }
-   } 
+    }
 
     // 🚀 DIRECT SAME-TAB GOOGLE TOKEN HANDLER
     async function handleGoogleReturn() {
@@ -2443,8 +2470,15 @@
         if (e.target === recaptchaModal) closeRecaptchaModal(true);
     });
 
-    window.addEventListener('pageshow', () => {
+    // Unified PageShow Reset Handler
+    window.addEventListener('pageshow', (event) => {
+        recenterViewport(true);
+        syncSecurityTimers();
         closeRecaptchaModal(false);
+        if (event.persisted || (!window.location.hash.includes('id_token=') && !hasRedirected && !isActiveLoginAttempt)) {
+            document.documentElement.classList.remove('oauth-returning');
+            hideStatus();
+        }
     });
 
     async function completeVerifiedSignup(recaptchaToken) {
