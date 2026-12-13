@@ -437,6 +437,39 @@
       .rga-otp-box, .rga-otp-slider { height: 54px; border-radius: 14px; }
       .rga-otp-svg { width: 22px; height: 22px; }
     }
+
+    /* ✨ ROYAL LAVENDER SKELETON SHIMMER LOADING (CLS = 0) */
+    @keyframes rgaRoyalShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .rga-skel {
+      background: linear-gradient(
+        110deg,
+        #ece3f8 20%,
+        #faf7ff 45%,
+        #f7e8f6 55%,
+        #ece3f8 80%
+      );
+      background-size: 240% 100%;
+      animation: rgaRoyalShimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .rga-skel-soft {
+      background: linear-gradient(
+        110deg,
+        #f3ecfb 20%,
+        #ffffff 48%,
+        #f3ecfb 80%
+      );
+      background-size: 240% 100%;
+      animation: rgaRoyalShimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rga-skel, .rga-skel-soft {
+        animation: none;
+        background: #efe7fa;
+      }
+    }
   </style>
 </head>
 <body style="font-family: 'Lora', serif;" class="bg-gradient-to-br from-[#efeaf6] via-[#f4eef8] to-[#f7edf5] text-gray-900 antialiased selection:bg-purple-300">
