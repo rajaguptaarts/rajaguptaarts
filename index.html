@@ -6404,51 +6404,19 @@
       const GalleryView = () => (
         <div className="p-3 md:p-8 max-w-7xl mx-auto space-y-3 md:space-y-8">
           {isLoadingGallery || !isDataLoaded ? (
-            <div className="min-h-[72vh] md:min-h-[75vh] flex flex-col items-center justify-center text-center px-4 py-12 gap-3.5 md:gap-4 transition-all duration-300">
-              {networkStatus === 'offline' ? (
-                <>
-                  <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-rose-100/90 border border-rose-200 flex items-center justify-center text-2xl shadow-sm">
-                    📡
-                  </div>
-                  <span className="text-base md:text-xl font-black text-rose-600 tracking-tight">No Internet Connection</span>
-                  <span className="text-xs md:text-sm text-gray-500 font-bold max-w-sm leading-relaxed">
-                    Please turn on mobile data or Wi-Fi. The studio will load automatically once you're back online.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <div className="relative w-14 h-14 md:w-24 md:h-24 flex items-center justify-center">
-                    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 80 80">
-                      <defs>
-                        <linearGradient id="rajaLoaderGrad" x1="15%" y1="0%" x2="85%" y2="100%">
-                          <stop offset="0%" stopColor="#f97316" />
-                          <stop offset="50%" stopColor="#ec4899" />
-                          <stop offset="100%" stopColor="#7e22ce" />
-                        </linearGradient>
-                        <linearGradient id="rajaLoaderInnerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#9333ea" />
-                          <stop offset="100%" stopColor="#ec4899" />
-                        </linearGradient>
-                      </defs>
-                      <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(147,51,234,0.12)" strokeWidth="2.5" />
-                      <circle cx="40" cy="40" r="35" fill="none" stroke="url(#rajaLoaderGrad)" strokeWidth="3.2" strokeLinecap="round" strokeDasharray="135 220" className="raja-dual-outer" />
-                      <circle cx="40" cy="40" r="27" fill="none" stroke="url(#rajaLoaderInnerGrad)" strokeWidth="2" strokeLinecap="round" strokeDasharray="78 170" className="raja-dual-inner" />
-                    </svg>
-                    <span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700 }} className="relative text-[22px] md:text-4xl leading-none text-transparent bg-clip-text bg-gradient-to-b from-purple-800 via-fuchsia-600 to-pink-600 raja-dual-letter select-none">
-                      R
-                    </span>
-                  </div>
-                  <span className="text-sm md:text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-pink-600 tracking-wide animate-pulse">
-                    Loading Raja Gupta Arts Studio...
-                  </span>
-                  {networkStatus === 'slow' && (
-                    <span className="text-[11px] md:text-sm text-amber-700 bg-amber-50/90 border border-amber-200 px-4 py-2 rounded-full font-black max-w-md leading-relaxed shadow-xs transition-all duration-300 mt-1">
-                      ⚠️ Slow connection detected. Please wait...
-                    </span>
-                  )}
-                </>
-              )}
-            </div>
+            networkStatus === 'offline' ? (
+              <div className="min-h-[72vh] md:min-h-[75vh] flex flex-col items-center justify-center text-center px-4 py-12 gap-3.5 md:gap-4 transition-all duration-300">
+                <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-rose-100/90 border border-rose-200 flex items-center justify-center text-2xl shadow-sm">
+                  📡
+                </div>
+                <span className="text-base md:text-xl font-black text-rose-600 tracking-tight">No Internet Connection</span>
+                <span className="text-xs md:text-sm text-gray-500 font-bold max-w-sm leading-relaxed">
+                  Please turn on mobile data or Wi-Fi. The studio will load automatically once you're back online.
+                </span>
+              </div>
+            ) : (
+              <SkeletonHomeGallery slow={networkStatus === 'slow'} />
+            )
           ) : (
             <>
               {/* ✨ SLEEK COMPACT STUDIO HEADER (Loads with Gallery — Zero Bulky Box) */}
