@@ -1214,10 +1214,83 @@
     const auth = firebase.auth();
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
-    // 🔊 INSTANT FIRST-TAP PREMIUM STUDIO SOUND ENGINE (Zero Lag, Clearly Audible, Never Misses 1st Click)
+    // 🔊 PRE-LOADED INSTANT STUDIO SOUND ENGINE (Zero 1st-Click Lag + Instant Success Chime)
     const StudioSound = (() => {
         let ctx = null;
         let master = null;
+        let isWarm = false;
+
+        // Pre-synthesize tiny in-memory PCM WAV clips at page load (Zero external files, 100% offline)
+        const buildWavAudio = (sampleRate, durationSec, sampleFn) => {
+            try {
+                const len = Math.floor(sampleRate * durationSec);
+                const buf = new ArrayBuffer(44 + len * 2);
+                const view = new DataView(buf);
+                const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+                writeStr(0, 'RIFF');
+                view.setUint32(4, 36 + len * 2, true);
+                writeStr(8, 'WAVE');
+                writeStr(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, 1, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                writeStr(36, 'data');
+                view.setUint32(40, len * 2, true);
+                for (let i = 0; i < len; i++) {
+                    const t = i / sampleRate;
+                    const s = Math.max(-1, Math.min(1, sampleFn(t)));
+                    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                }
+                const el = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+                el.preload = 'auto';
+                el.volume = 0.85;
+                return el;
+            } catch (e) { return null; }
+        };
+
+        // Pre-ready Tap Clip (Fixes 1st-click delay on 18+ checkbox & buttons)
+        const tapClip = buildWavAudio(22050, 0.075, (t) => {
+            const env = Math.exp(-t * 52) * Math.min(1, t / 0.003);
+            const f1 = 620 - 300 * Math.min(1, t / 0.055);
+            const f2 = 1240 - 360 * Math.min(1, t / 0.04);
+            return (Math.sin(2 * Math.PI * f1 * t) * 0.38 + Math.sin(2 * Math.PI * f2 * t) * 0.14) * env;
+        });
+
+        // Pre-ready Luxury 4-Note Success Chime Clip (Fires instantly when "Welcome!" popup opens)
+        const successClip = buildWavAudio(22050, 0.68, (t) => {
+            const notes = [
+                { f: 523.25, st: 0.00, dur: 0.20, amp: 0.24 },
+                { f: 659.25, st: 0.075, dur: 0.22, amp: 0.24 },
+                { f: 783.99, st: 0.15, dur: 0.25, amp: 0.26 },
+                { f: 1046.5, st: 0.225, dur: 0.44, amp: 0.32 }
+            ];
+            let out = 0;
+            for (let i = 0; i < notes.length; i++) {
+                const n = notes[i];
+                const dt = t - n.st;
+                if (dt >= 0 && dt < n.dur) {
+                    const attack = Math.min(1, dt / 0.006);
+                    const decay = Math.exp(-dt * (i === 3 ? 6.0 : 10.2));
+                    out += (Math.sin(2 * Math.PI * n.f * dt) + 0.24 * Math.sin(2 * Math.PI * n.f * 2 * dt)) * n.amp * attack * decay;
+                }
+            }
+            return out;
+        });
+
+        const playClip = (el) => {
+            if (!el) return Promise.reject();
+            try {
+                el.currentTime = 0;
+                const p = el.play();
+                return (p && typeof p.then === 'function') ? p : Promise.resolve();
+            } catch (e) {
+                return Promise.reject(e);
+            }
+        };
 
         const initAudio = () => {
             try {
@@ -1233,13 +1306,21 @@
             } catch (e) { return null; }
         };
 
-        // Pre-unlock audio engine on the VERY FIRST pointerdown/touchstart (fires BEFORE click!)
+        const markWarm = (audio) => {
+            if (!audio || isWarm) return;
+            if (audio.state === 'running') {
+                setTimeout(() => { isWarm = true; }, 140);
+            }
+        };
+
         const unlockAudio = () => {
             const audio = initAudio();
             if (!audio) return;
             try {
                 if (audio.state === 'suspended') {
-                    audio.resume().catch(() => {});
+                    audio.resume().then(() => markWarm(audio)).catch(() => {});
+                } else {
+                    markWarm(audio);
                 }
                 const buf = audio.createBuffer(1, 1, 22050);
                 const src = audio.createBufferSource();
@@ -1258,15 +1339,17 @@
             if (!audio || !master) return;
             if (audio.state === 'suspended') {
                 audio.resume().then(() => {
+                    markWarm(audio);
                     try { fn(audio, master); } catch (e) {}
                 }).catch(() => {});
             } else {
+                markWarm(audio);
                 try { fn(audio, master); } catch (e) {}
             }
         };
 
         const tone = (audio, dest, { freq, endFreq, start = 0, dur = 0.1, type = 'sine', gain = 0.22, attack = 0.005 }) => {
-            const t0 = audio.currentTime + start;
+            const t0 = audio.currentTime + 0.012 + start;
             const osc = audio.createOscillator();
             const g = audio.createGain();
             osc.type = type;
@@ -1283,47 +1366,62 @@
             osc.stop(t0 + dur + 0.02);
         };
 
+        const playSuccessWebAudio = (audio, dest) => {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((f, idx) => {
+                const st = idx * 0.075;
+                tone(audio, dest, { freq: f, endFreq: f, start: st, dur: idx === 3 ? 0.38 : 0.18, type: 'sine', gain: idx === 3 ? 0.28 : 0.22, attack: 0.006 });
+                tone(audio, dest, { freq: f * 2, endFreq: f * 2, start: st, dur: 0.14, type: 'triangle', gain: 0.07, attack: 0.005 });
+            });
+        };
+
         return {
-            // Crisp tactile Apple-style pop for buttons, eye icon, checkbox
+            // Instant tactile pop (uses pre-loaded WAV on 1st click so 18+ checkbox NEVER lags or misses)
             tap() {
-                runWithAudio((audio, dest) => {
-                    tone(audio, dest, { freq: 620, endFreq: 310, dur: 0.048, type: 'sine', gain: 0.20, attack: 0.003 });
-                    tone(audio, dest, { freq: 1240, endFreq: 860, dur: 0.032, type: 'triangle', gain: 0.08, attack: 0.002 });
-                });
+                const audio = initAudio();
+                if (audio && audio.state === 'running' && isWarm && master) {
+                    tone(audio, master, { freq: 620, endFreq: 310, dur: 0.06, type: 'sine', gain: 0.22, attack: 0.003 });
+                    tone(audio, master, { freq: 1240, endFreq: 860, dur: 0.04, type: 'triangle', gain: 0.09, attack: 0.002 });
+                } else {
+                    unlockAudio();
+                    playClip(tapClip).catch(() => {
+                        runWithAudio((a, d) => {
+                            tone(a, d, { freq: 620, endFreq: 310, dur: 0.06, type: 'sine', gain: 0.22, attack: 0.003 });
+                        });
+                    });
+                }
             },
             // Smooth glass tick for Sign In ↔ Sign Up slide
             tab() {
                 runWithAudio((audio, dest) => {
-                    tone(audio, dest, { freq: 520, endFreq: 740, dur: 0.075, type: 'sine', gain: 0.20, attack: 0.004 });
-                    tone(audio, dest, { freq: 1040, endFreq: 1320, start: 0.025, dur: 0.07, type: 'triangle', gain: 0.09, attack: 0.004 });
+                    tone(audio, dest, { freq: 520, endFreq: 740, dur: 0.08, type: 'sine', gain: 0.21, attack: 0.004 });
+                    tone(audio, dest, { freq: 1040, endFreq: 1320, start: 0.025, dur: 0.075, type: 'triangle', gain: 0.09, attack: 0.004 });
                 });
             },
             // Crystalline shimmer chord for Light ↔ Dark particle morph
             theme(toDark) {
                 runWithAudio((audio, dest) => {
                     if (toDark) {
-                        // Smooth descending nightfall shimmer
                         tone(audio, dest, { freq: 784, endFreq: 660, start: 0, dur: 0.14, type: 'sine', gain: 0.22, attack: 0.005 });
                         tone(audio, dest, { freq: 587.3, endFreq: 493.9, start: 0.055, dur: 0.17, type: 'sine', gain: 0.20, attack: 0.005 });
                         tone(audio, dest, { freq: 1174.6, endFreq: 987.7, start: 0.055, dur: 0.13, type: 'triangle', gain: 0.07, attack: 0.005 });
                     } else {
-                        // Bright ascending sunrise shimmer
                         tone(audio, dest, { freq: 523.25, endFreq: 659.25, start: 0, dur: 0.12, type: 'sine', gain: 0.21, attack: 0.005 });
                         tone(audio, dest, { freq: 783.99, endFreq: 1046.5, start: 0.055, dur: 0.17, type: 'sine', gain: 0.22, attack: 0.005 });
                         tone(audio, dest, { freq: 1568, endFreq: 1760, start: 0.065, dur: 0.12, type: 'triangle', gain: 0.07, attack: 0.004 });
                     }
                 });
             },
-            // Rich luxury 4-note chime on Login / Sign Up Success
+            // Instant luxury 4-note chime right when Success popup appears
             success() {
-                runWithAudio((audio, dest) => {
-                    const notes = [523.25, 659.25, 783.99, 1046.5];
-                    notes.forEach((f, idx) => {
-                        const st = idx * 0.072;
-                        tone(audio, dest, { freq: f, endFreq: f, start: st, dur: idx === 3 ? 0.34 : 0.16, type: 'sine', gain: idx === 3 ? 0.26 : 0.20, attack: 0.006 });
-                        tone(audio, dest, { freq: f * 2, endFreq: f * 2, start: st, dur: 0.12, type: 'triangle', gain: 0.06, attack: 0.005 });
+                const audio = initAudio();
+                if (audio && audio.state === 'running' && isWarm && master) {
+                    playSuccessWebAudio(audio, master);
+                } else {
+                    playClip(successClip).catch(() => {
+                        runWithAudio((a, d) => playSuccessWebAudio(a, d));
                     });
-                });
+                }
             },
             // Pleasant 2-note bell for Forgot Password sent
             info() {
