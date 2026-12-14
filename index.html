@@ -2419,7 +2419,7 @@
           if (directArt && directArt.id === id) return directArt;
           return undefined;
       };
-
+      
       useEffect(() => {
           if (view !== 'artwork_detail' || !selectedArtId) {
               document.title = 'Raja Gupta Arts | Professional Colour Pencil Studio';
@@ -2443,12 +2443,44 @@
           }
 
           let isMounted = true;
-          let unsubDoc = null;
-          let timeoutId = null;
+          let activeController = null;
 
           const cleanup = () => {
-              if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
-              if (unsubDoc) { try { unsubDoc(); } catch(e) {} unsubDoc = null; }
+              if (activeController) {
+                  try { activeController.abort(); } catch(e) {}
+                  activeController = null;
+              }
+          };
+
+          const parseFirestoreRestValue = (val) => {
+              if (!val || typeof val !== 'object') return null;
+              if ('stringValue' in val) return val.stringValue;
+              if ('booleanValue' in val) return Boolean(val.booleanValue);
+              if ('integerValue' in val) return Number(val.integerValue);
+              if ('doubleValue' in val) return Number(val.doubleValue);
+              if ('nullValue' in val) return null;
+              if ('timestampValue' in val) return val.timestampValue;
+              if ('arrayValue' in val) {
+                  const arr = val.arrayValue && Array.isArray(val.arrayValue.values) ? val.arrayValue.values : [];
+                  return arr.map(parseFirestoreRestValue);
+              }
+              if ('mapValue' in val) {
+                  const out = {};
+                  const fields = (val.mapValue && val.mapValue.fields) || {};
+                  Object.keys(fields).forEach(k => { out[k] = parseFirestoreRestValue(fields[k]); });
+                  return out;
+              }
+              return null;
+          };
+
+          const scheduleGalleryWarmup = () => {
+              if (lastArtDocRef.current || initialArtUnsubRef.current || galleryDelayTimerRef.current) return;
+              galleryDelayTimerRef.current = setTimeout(() => {
+                  galleryDelayTimerRef.current = null;
+                  if (!lastArtDocRef.current && !initialArtUnsubRef.current) {
+                      loadInitialArtworks();
+                  }
+              }, 600);
           };
 
           const handleFound = (fetched) => {
@@ -2457,47 +2489,44 @@
               setDirectArt(fetched);
               setDirectArtStatus('found');
               document.title = `${fetched.title} | Raja Gupta Arts`;
+              scheduleGalleryWarmup();
           };
 
-          const withShortTimeout = (promise, ms = 10000) => Promise.race([
+          const withShortTimeout = (promise, ms = 12000) => Promise.race([
               promise,
               new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
           ]);
 
-          const runFallbackFetch = async () => {
-              if (!isMounted) return;
-              if (!navigator.onLine) {
-                  setDirectArtStatus('offline');
-                  return;
-              }
+          const fetchViaRest = async () => {
+              const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/RajaStudio/${encodeURIComponent(cleanId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}&_t=${Date.now()}`;
+              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+              activeController = ctrl;
+              const timer = setTimeout(() => {
+                  if (ctrl) { try { ctrl.abort(); } catch(e) {} }
+              }, 12000);
               try {
-                  const snap = await withShortTimeout(
-                      db.collection('RajaStudio').where(firebase.firestore.FieldPath.documentId(), '==', cleanId).limit(1).get({ source: 'server' }),
-                      10000
-                  );
-                  if (!isMounted) return;
-                  if (snap && snap.docs && snap.docs.length > 0) {
-                      const d = snap.docs[0];
-                      handleFound({ id: d.id, ...d.data() });
-                      return;
-                  }
-                  const directCheck = await withShortTimeout(
-                      db.collection('RajaStudio').doc(cleanId).get({ source: 'server' }),
-                      10000
-                  );
-                  if (!isMounted) return;
-                  if (directCheck && directCheck.exists) {
-                      handleFound({ id: directCheck.id, ...directCheck.data() });
-                  } else {
-                      setDirectArtStatus('not_found');
-                  }
-              } catch (err) {
-                  if (!isMounted) return;
-                  setDirectArtStatus(navigator.onLine ? 'error' : 'offline');
+                  const res = await fetch(url, {
+                      method: 'GET',
+                      cache: 'no-store',
+                      signal: ctrl ? ctrl.signal : undefined
+                  });
+                  clearTimeout(timer);
+                  if (res.status === 404) return { status: 'not_found' };
+                  if (!res.ok) return { status: 'retry_sdk' };
+                  const json = await res.json();
+                  if (!json || !json.fields) return { status: 'not_found' };
+                  const parsed = { id: cleanId };
+                  Object.keys(json.fields).forEach(k => {
+                      parsed[k] = parseFirestoreRestValue(json.fields[k]);
+                  });
+                  return { status: 'found', art: parsed };
+              } catch (e) {
+                  clearTimeout(timer);
+                  return { status: 'retry_sdk' };
               }
           };
 
-          const loadSingleArtworkFast = () => {
+          const loadSingleArtworkFast = async () => {
               cleanup();
               if (!navigator.onLine) {
                   if (isMounted) setDirectArtStatus('offline');
@@ -2505,31 +2534,37 @@
               }
               if (isMounted) setDirectArtStatus('loading');
 
-              timeoutId = setTimeout(() => {
-                  if (!isMounted) return;
-                  cleanup();
-                  runFallbackFetch();
-              }, 8000);
+              // 1. Direct independent fetch (Zero Firestore queue congestion)
+              const restRes = await fetchViaRest();
+              if (!isMounted) return;
+              if (restRes.status === 'found' && restRes.art) {
+                  handleFound(restRes.art);
+                  return;
+              }
+              if (restRes.status === 'not_found') {
+                  setDirectArtStatus('not_found');
+                  return;
+              }
 
+              // 2. Clean Firestore SDK fallback
+              if (!navigator.onLine) {
+                  setDirectArtStatus('offline');
+                  return;
+              }
               try {
-                  unsubDoc = db.collection('RajaStudio').doc(cleanId).onSnapshot({ includeMetadataChanges: true }, (artDoc) => {
-                      if (!isMounted || !artDoc) return;
-                      if (artDoc.exists) {
-                          handleFound({ id: artDoc.id, ...artDoc.data() });
-                          return;
-                      }
-                      if (!artDoc.metadata || !artDoc.metadata.fromCache) {
-                          cleanup();
-                          setDirectArtStatus('not_found');
-                      }
-                  }, () => {
-                      if (!isMounted) return;
-                      cleanup();
-                      runFallbackFetch();
-                  });
-              } catch (e) {
-                  cleanup();
-                  runFallbackFetch();
+                  const doc = await withShortTimeout(
+                      db.collection('RajaStudio').doc(cleanId).get({ source: 'server' }),
+                      12000
+                  );
+                  if (!isMounted) return;
+                  if (doc && doc.exists) {
+                      handleFound({ id: doc.id, ...doc.data() });
+                  } else {
+                      setDirectArtStatus('not_found');
+                  }
+              } catch (err) {
+                  if (!isMounted) return;
+                  setDirectArtStatus(navigator.onLine ? 'error' : 'offline');
               }
           };
 
@@ -2542,6 +2577,7 @@
               window.removeEventListener('online', onOnlineReload);
           };
       }, [view, selectedArtId, artworks, directArtRetry]);
+      
 
       const [isLoadingGallery, setIsLoadingGallery] = useState(() => !sessionRestoreRef.current.active);
       const [showEmptyGallery, setShowEmptyGallery] = useState(false);
