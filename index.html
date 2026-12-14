@@ -11742,7 +11742,34 @@
               </div>
 
             </div>
+
+            {/* ✨ DESIGN 3: ZERO-OVERLAP SLOW CONNECTION FLOW RIBBON */}
+            {(() => {
+              const isSkeletonLoading =
+                (view === 'gallery' && (isLoadingGallery || !isDataLoaded)) ||
+                ((view === 'originals' || view === 'prints') && (isLoadingGallery || !isDataLoaded)) ||
+                (view === 'artwork_detail' && !findArtById(selectedArtId) && directArtStatus !== 'not_found' && directArtStatus !== 'offline' && directArtStatus !== 'error');
+              const isSlowRibbonOpen = networkStatus === 'slow' && isSkeletonLoading;
+              return (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  aria-hidden={!isSlowRibbonOpen}
+                  className={`rga-flow-ribbon ${isSlowRibbonOpen ? 'is-open' : ''}`}
+                >
+                  <div className="rga-flow-ribbon-inner">
+                    <div className="rga-flow-ribbon-bar">
+                      <span className="rga-flow-dot" aria-hidden="true"></span>
+                      <span className="rga-flow-text">
+                        Slow connection detected &bull; {view === 'artwork_detail' ? 'Opening artwork...' : 'Loading artworks...'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </header>
+
 
                               
           {(profileMenuOpen || currencyMenuOpen) ? (
