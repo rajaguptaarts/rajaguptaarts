@@ -5543,13 +5543,18 @@
       useEffect(() => {
         let unsubAnn = () => {};
         let unsubBg = () => {};
+        const openedOnDirectArt = Boolean(sanitizeArtId(new URLSearchParams(window.location.search).get('art')));
 
         const handleBackOnline = () => {
-            if (!lastArtDocRef.current) loadInitialArtworks();
+            if (!lastArtDocRef.current && !initialArtUnsubRef.current && !window.location.search.includes('art=')) {
+                loadInitialArtworks();
+            }
         };
 
         try {
-            loadInitialArtworks();
+            if (!openedOnDirectArt) {
+                loadInitialArtworks();
+            }
             window.addEventListener('online', handleBackOnline);
 
             unsubAnn = db.collection("announcements").onSnapshot({ includeMetadataChanges: true }, snap => {
@@ -5572,12 +5577,14 @@
         }
 
         return () => {
+            if (galleryDelayTimerRef.current) { clearTimeout(galleryDelayTimerRef.current); galleryDelayTimerRef.current = null; }
             if (galleryRetryTimerRef.current) { clearTimeout(galleryRetryTimerRef.current); galleryRetryTimerRef.current = null; }
             if (initialArtUnsubRef.current) { try { initialArtUnsubRef.current(); } catch(e) {} initialArtUnsubRef.current = null; }
             window.removeEventListener('online', handleBackOnline);
             unsubAnn(); unsubBg();
         };
       }, []);
+
 
       // 🔄 SIRF CART AUR WISHLIST ITEMS PAR LIVE SYNC (Gallery Load Hone Ke Baad Automatic Start)
       const cartWishIdsKey = Array.from(new Set([
